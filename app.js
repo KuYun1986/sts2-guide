@@ -1,4 +1,4 @@
-import {turnDefaults,recommendTurn} from './turn.js?v=8'
+import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=9'
 import {routes,builds} from './builds.js?v=8'
 import {styles,recordShopCards,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=8'
 import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=8'
@@ -240,9 +240,6 @@ function chapterPanel(){
 }
 function combatPanel(){
   const hand=state.hand||[]
-  const values={...turnDefaults(state),...state.turn}
-  const fields={energy:'剩餘能量',incoming:'敵人攻擊',target:'敵方血量＋格擋',block:'目前格擋',strength:'力量',vulnerable:'敵人易傷層數',
-    ...({regent:{stars:'星辰'},fool:{aim:'瞄準',arrows:'可用箭矢',pierced:'距拔箭還需擊中'},defect:{lightning:'可激發的閃電球'},necrobinder:{osty:'奧斯提生命'}}[state.hero]||{})}
   const existing=new Map(state.deck.map((e,i)=>[e.id+e.plus,i]))
   return `<div class="head"><h3>目前手牌 · ${hand.length} / 10</h3>${button('handCard','＋ 手動加牌','',hand.length>=10?'disabled':'')}</div>
     <details class="quickHand" ${!hand.length?'open':''}><summary>從我的牌組選取手牌</summary>
@@ -256,19 +253,114 @@ function combatPanel(){
        <label>費用 <input data-hand-cost="${i}" type="number" min="0" max="99" placeholder="${cost(c,plus)??'—'}" value="${energy??''}"></label>
        <div class="head">${canUpgrade(c)?button('handPlus '+i,plus?'還原':'升級','link'):''}${button('dropHand '+i,'移除','link')}</div></div>`
     }).join('')}</div>
-    <div class="turnFields">${Object.entries(fields).map(([key,label])=>`<label>${label}<input type="number" min="0" max="9999" data-turn="${key}" value="${values[key]}"></label>`).join('')}</div>
-    <small>請核對本回合數值。敵方血量填 0 代表未知，敵人攻擊填本回合預計總傷害。</small>
-    <div id="turnPlan" aria-live="polite"></div>
-    <small>單一目標估算，僅計算部分直接傷害、格擋和連動。未完整模擬敵人能力、抽棄牌、充能球、遺物與特殊條件。抽牌或戰況改變後請更新手牌。</small>`
+    <div class="head"><h3>本回合戰況</h3><a href="#simulate/${state.hero}">查看模擬範例 ›</a></div>
+    ${turnFields(state)}
+    <div id="turnPlan" aria-live="polite"></div><small>${disclaimer}</small>`
+}
+let demoRun=null,manualOrder=null,frame=null
+const samples={
+  fool:['HEAVY_SHOT','NOCK','DEFEND_FOOL'],
+  ironclad:['STRIKE_IRONCLAD','BASH','DEFEND_IRONCLAD'],
+  silent:['STRIKE_SILENT','NEUTRALIZE','DEADLY_POISON','DEFEND_SILENT'],
+  defect:['DUALCAST','ZAP','COLD_SNAP','DEFEND_DEFECT'],
+  regent:['COMET','VENERATE','STRIKE_REGENT','DEFEND_REGENT'],
+  necrobinder:['UNLEASH','BODYGUARD','DEFEND_NECROBINDER']
+}
+const disclaimer='單一目標、本回合估算。傷害含打在格擋上的部分，敵方生命另計。抽棄牌、特殊條件、敵方能力、隊友及部分遺物效果需自行核對。'
+function turnFields(s){
+  const values={...turnDefaults(s),...s.turn}
+  const fields={energy:'剩餘能量',block:'目前格擋',target:'敵方生命',enemyBlock:'敵方格擋',incoming:'敵方每擊傷害',hits:'攻擊次數',
+    ...({regent:{stars:'星辰'},fool:{aim:'瞄準',arrows:'可用箭矢',pierced:'距拔箭還需擊中',stretch:'伸展'},
+      defect:{lightning:'閃電球',frost:'冰霜球',focus:'集中',slots:'充能球欄位'},necrobinder:{osty:'奧斯提生命',doom:'敵方惡兆'},
+      silent:{poison:'敵方中毒'},ironclad:{strength:'力量',vulnerable:'敵方易傷'}}[s.hero])}
+  const more={strength:'力量',dex:'敏捷',vigor:'活力',vulnerable:'敵方易傷',weak:'敵方虛弱',poison:'敵方中毒',doom:'敵方惡兆',
+    attacks:'已出攻擊牌數',skills:'已出技能牌數'}
+  for(const k in fields)delete more[k]
+  const grid=obj=>`<div class="turnFields">${Object.entries(obj).map(([key,label])=>{
+    const max=({energy:99,hits:20,lightning:20,frost:20,slots:20,skills:999,attacks:999})[key]||9999
+    const min=key==='hits'?1:['dex','strength','focus'].includes(key)?-99:0
+    return `<label>${label}<input type="number" min="${min}" max="${max}" data-turn="${key}" value="${Math.max(min,Math.min(max,values[key]))}"></label>`
+  }).join('')}</div>`
+  return `${grid(fields)}<details class="turnMore"><summary>其他狀態與遺物計數</summary>${grid(more)}
+      ${s.hand?.some(c=>c.id==='GRAND_FINALE')?`<label><input type="checkbox" data-turn="emptyDraw" ${values.emptyDraw?'checked':''}> 已確認抽牌堆為空</label>`:''}
+    </details>
+    <small>敵方生命填 0 代表未知。每擊傷害請填套用虛弱前的數值。${s.hero==='defect'?'預設先激發閃電，再激發冰霜。':''}</small>`
+}
+function demo(hero){
+  demoRun={...start(hero),hand:samples[hero].map(id=>({id,plus:false})),turn:{target:55,incoming:8}}
+  const s=demoRun
+  $('h1').textContent='出牌模擬'
+  $('#sub').textContent='試排一回合，比較傷害與剩餘生命。範例不會改動你的冒險紀錄。'
+  $('#app').innerHTML=`<div class="demoLayout">
+    <section class="panel"><div class="head"><h2>${icon('settings')}範例戰況</h2>${button('resetDemo','重設','link')}</div>
+      <select id="sampleHero" aria-label="範例職業">${options(heroes,s.hero)}</select>
+      <div class="sampleStats">${icon('heart')} 生命 ${s.hp}　${art(relics.get(s.relics[0]))} ${relics.get(s.relics[0]).name}</div>
+      ${turnFields(s)}</section>
+    <section class="panel"><div class="head"><h2>${icon('deck')}範例手牌</h2>${button('useHand','用我的手牌 ›','link')}</div>
+    <div class="sampleCards">${s.hand.map(({id})=>{
+      const c=cards.get(id)
+      return `<div>${portrait(c)}<b>${name(c,false,true)}</b><small>${cost(c,false)} 費${c.stars?' · '+c.stars+' 星辰':''}</small></div>`
+    }).join('')}</div>
+    <div id="turnPlan" aria-live="polite"></div><small>${disclaimer}</small></section></div>`
+  showTurn()
+}
+function manualPanel(s,plan,rec){
+  const delta=v=>v>0?'+'+v:v<0?'−'+(-v):'相同'
+  const order=manualOrder
+  const title=i=>name(cards.get(s.hand[i].id),s.hand[i].plus,true)
+  return `<div class="manual">
+    <div class="head"><small>點牌加入順序，按 ↑ 提前或 × 移除。</small>${button('emptyOrder','清空重排','link')}</div>
+    <div class="orderEdit">${order.map((i,j)=>`<div class="${j===plan.steps.length&&plan.problem?'invalid':''}"><b>${j+1}</b><span>${title(i)}</span>
+    ${j?button('earlier '+j,'↑','',`aria-label="提前第 ${j+1} 張"`):''}
+    ${button('unplay '+j,'×','',`aria-label="移除第 ${j+1} 張"`)}</div>`).join('')}
+    ${s.hand.map((e,i)=>order.includes(i)?'':button('play '+i,'＋ <span>'+title(i)+'</span>','addPlay')).join('')}</div>
+    ${plan.problem?`<div class="warn">第 ${plan.steps.length+1} 張「${title(plan.problem.index)}」無法打出，${plan.problem.reason}。僅結算前面的牌。</div>`:
+      order.length>plan.steps.length?'<small>已擊倒目標，後續手牌不再打出。</small>':''}
+    <div class="comparison">與推薦順序相比　傷害 ${delta(plan.damage-rec.damage)}　我方生命 ${delta(plan.outcome.hp-rec.outcome.hp)}</div>
+    </div>`
 }
 function showTurn(){
-  const plan=recommendTurn(state,cards)
-  $('#turnPlan').innerHTML=`<h3>${icon('sword')} 建議出牌順序</h3>
-    ${!state.hand?.length?'貼上戰鬥截圖，或從牌組點選這回合抽到的牌。':!plan.steps.length?'目前沒有可建議的出牌。請核對能量、卡牌條件與敵人意圖。':
-      plan.steps.map(({index,spend,remaining,effects},i)=>{
-        const e=state.hand[index],c=cards.get(e.id)
-        return `<div class="turnStep"><b class="rank">${i+1}</b>${art(c)}<div><b>${name(c,e.plus,true)}</b><small>${effects}</small></div><span>${spend} 費<br>剩 ${remaining}</span></div>`
-      }).join('')+`<p>估計傷害 ${plan.damage}　總格擋 ${plan.block}　剩餘能量 ${plan.energy}</p>`}`
+  const s=demoRun||state,root=$('#turnPlan')
+  if(!s.hand?.length){
+    root.innerHTML='<h3>單回合模擬</h3>貼上戰鬥截圖，或從牌組點選這回合抽到的牌。'
+    return
+  }
+  const rec=recommendTurn(s,cards)
+  const plan=manualOrder?simulateTurn(s,cards,manualOrder):rec
+  const {initial,steps,outcome:o}=plan
+  const end=steps.length+1
+  const view=frame==null?end:Math.min(frame,end)
+  const finished=view===end
+  const p=view===0?initial:steps[Math.min(view,steps.length)-1]?.after||initial
+  const now=finished?o:p
+  const result=o.hp===0?'本回合可能倒下':o.preKill?'敵方行動前擊倒':o.doomKill?'敵方行動後惡兆生效':o.enemy===0?'反擊擊倒目標':o.received?'承受 '+o.received+' 點傷害':initial.incoming?'完全擋下攻擊':'未設定敵方攻擊'
+  const stage=finished?'回合結算':view===0?'出牌前':'第 '+view+' 張後'
+  root.innerHTML=`<div class="planTitle"><h3>${icon('sword')}單回合模擬</h3>
+    <div class="switch">${button('autoOrder','推薦順序',!manualOrder?'on':'',`aria-pressed="${!manualOrder}"`)}
+    ${button('customOrder','自排順序',manualOrder?'on':'',`aria-pressed="${!!manualOrder}"`)}</div></div>
+    ${manualOrder?manualPanel(s,plan,rec):''}
+    <div class="stage">
+      <div class="head"><b>${stage}</b><div class="playback">
+      ${button('stage 0','開頭','',!view?'disabled':'')}
+      ${button('stage '+(view-1),'上一步','',!view?'disabled':'')}
+      ${button('stage '+(view+1),'下一步','',finished?'disabled':'')}
+      ${button('stage '+end,'結算','',finished?'disabled':'')}</div></div>
+      <div class="metrics"><b>估計傷害 ${now.damage}</b><b>總格擋 ${now.block}</b><b>剩餘能量 ${p.energy}</b></div>
+      <div class="life"><span>我方生命 <b>${initial.hp} → ${now.hp}</b></span>
+        <span>敵方生命 <b>${initial.enemy==null?'未知':initial.enemy+' → '+now.enemy}</b></span>
+        <span>敵方格擋 <b>${now.enemyBlock}</b></span></div>
+      ${finished?`<div class="resolve"><strong class="${!o.hp?'warn':'good'}">${result}</strong>
+      ${o.extraDamage?' · 結算追加傷害 '+o.extraDamage:''}${!o.preKill&&initial.incoming?' · 來襲 '+o.incoming+' · 格擋抵消 '+o.blocked+(o.absorbed?' · 奧斯提承受 '+o.absorbed:''):''}
+      ${o.selfLoss?' · 出牌失去生命 '+o.selfLoss:''}</div>`:
+      `<small>${({fool:'瞄準 '+p.aim+'　可用箭矢 '+p.arrows+'　貫穿 '+p.pierced,regent:'星辰 '+p.stars,necrobinder:'奧斯提 '+p.osty+'　惡兆 '+p.doom,defect:'充能球 '+(p.orbs.replaceAll('L','雷').replaceAll('F','冰')||'無'),silent:'中毒 '+p.poison,ironclad:'力量 '+p.strength})[s.hero]}　敵方易傷 ${p.vulnerable}　虛弱 ${p.weak}</small>`}
+    </div>
+    ${steps.map(({index,spend,remaining,effects,after},i)=>{
+      const e=s.hand[index],c=cards.get(e.id)
+      return `<div class="turnStep ${view===i+1?'playing':view<=i?'pending':''}"><b class="rank">${i+1}</b>${portrait(c,e.plus)}<div>
+      ${button('stage '+(i+1),name(c,e.plus,true),'stepName')}
+      <small>${effects}</small><small>累計傷害 ${after.damage} · 格擋 ${after.block}${after.enemy!=null?' · 敵方剩 '+after.enemy+' 生命':''}</small></div><span>${spend} 費<br>剩 ${remaining}</span></div>`
+    }).join('')||`<small>${manualOrder?'選取手牌後開始試算。':'目前建議保留能量，請核對手牌條件和敵人意圖。'}</small>`}
+    ${plan.warnings.map(w=>`<small class="warn">${w}</small>`).join('')}`
 }
 function pick(){
   const advice=evaluate(state)
@@ -304,8 +396,12 @@ function deck(){
 }
 function render(){
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'pick'
+  manualOrder=frame=demoRun=null
+  const sample=location.hash.match(/^#simulate(?:\/([a-z]+))?$/)
+  if(sample)page='simulate'
   file.multiple=page==='deck'
   $('nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a class="${id===page?'current':''}" href="#${id}">${icon(id)}${label}</a>`).join('')
+  if(sample)return demo(heroes.includes(sample[1])?sample[1]:'fool')
   $('h1').textContent=pages[page]
   $('#sub').textContent=({pick:'依照你的牌組與冒險狀態，找出適合下一戰的卡牌。',deck:'管理持有卡牌、升級與遺物。每個職業的進度會分開儲存。',cards:'收錄 '+db.cards.length+' 張卡牌，可搜尋效果並比較升級前後的差異。',potions:'收錄 '+db.potions.length+' 種藥水，可搜尋名稱與效果。',relics:'收錄 '+db.relics.length+' 件遺物，可搜尋名稱與效果。'})[page]
   if(db[page]){
@@ -394,6 +490,7 @@ function openList(mode,n){
 }
 let frames=[],current,scan,undo,checkedScan
 function showScan(files){
+  if(demoRun)return toast('請先按「用我的手牌」，再貼上戰鬥截圖。')
   if(!files.length)return
   if(modal.open){
     if(page==='deck'&&$('#pages'))appendFrames(files)
@@ -620,7 +717,7 @@ document.addEventListener('click',e=>{
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入戰鬥截圖或加入手牌。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
     case 'reset':if(!confirm('要重設'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
@@ -632,6 +729,25 @@ document.addEventListener('click',e=>{
     case 'fromDeck':
       if((s.hand?.length||0)<10)(s.hand??=[]).push({...s.deck[n]})
       break
+    case 'resetDemo':return render()
+    case 'useHand':
+      s.shopping=s.chapter=false
+      s.combat=true
+      persist()
+      location.hash='pick'
+      return
+    case 'stage':
+      frame=n
+      return showTurn()
+    case 'autoOrder':case 'customOrder':case 'emptyOrder':case 'earlier':case 'unplay':case 'play':
+      if(action==='autoOrder')manualOrder=null
+      if(action==='customOrder')manualOrder??=(demoRun||s).hand.map((_,i)=>i)
+      if(action==='emptyOrder')manualOrder=[]
+      if(action==='earlier')manualOrder.splice(n-1,0,manualOrder.splice(n,1)[0])
+      if(action==='unplay')manualOrder.splice(n,1)
+      if(action==='play')manualOrder.push(n)
+      frame=null
+      return showTurn()
     case 'clearHand':s.hand=[];s.turn={};break
     case 'dropHand':s.hand.splice(n,1);break
     case 'handPlus':s.hand[n].plus=!s.hand[n].plus;delete s.hand[n].energy;break
@@ -768,12 +884,14 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const el=e.target
   if(el.matches('[data-turn],[data-hand-cost]')){
-    const value=Math.min(+el.max,Math.max(0,Math.floor(+el.value)))
-    if(el.value!==''&&value!==+el.value)el.value=value
-    if(el.hasAttribute('data-turn'))(state.turn??={})[el.dataset.turn]=value
+    const run=demoRun||state
+    const value=el.type==='checkbox'?el.checked:Math.min(+el.max,Math.max(+el.min,Math.floor(+el.value)))
+    if(el.type!=='checkbox'&&el.value!==''&&value!==+el.value)el.value=value
+    if(el.hasAttribute('data-turn'))(run.turn??={})[el.dataset.turn]=value
     else if(el.value==='')delete state.hand[+el.dataset.handCost].energy
     else state.hand[+el.dataset.handCost].energy=value
-    persist()
+    if(!demoRun)persist()
+    frame=null
     return showTurn()
   }
   if(el.id==='gold'||el.id==='potionSlots'||el.hasAttribute('data-price')){
@@ -794,6 +912,8 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',e=>{
   const {id,value}=e.target
+  if(e.target.type==='number'&&e.target.hasAttribute('data-turn')&&value==='')e.target.value=(demoRun||state).turn[e.target.dataset.turn]
+  if(id==='sampleHero'){location.hash='simulate/'+value;return}
   if(e.target.matches('.shopCheck'))return syncShopping()
   if(e.target.matches('.coreCheck')){
     const n=selectedValues('.coreCheck').length
@@ -829,7 +949,8 @@ document.addEventListener('drop',e=>{
   showScan([...e.dataTransfer.files])
 })
 window.addEventListener('hashchange',()=>{
-  if(page!==location.hash.slice(1)){modal.close();render()}
+  if(demoRun||page!==location.hash.slice(1)){modal.close();render()}
   window.scrollTo(0,0)
 })
-update()
+if(location.hash.startsWith('#simulate'))render()
+else update()
