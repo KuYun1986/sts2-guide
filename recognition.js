@@ -175,3 +175,36 @@ export function mergeDeck(deck,visible){
   }
   return result
 }
+
+// Overlapping deck screenshots show the same cards more than once.
+// Keep the largest visible count for each upgrade state unless pages are disjoint.
+export function analyzePages(pages,db,currentHero,mode,lang,keep=false,addCounts=false){
+  const heroes=new Set(pages.map(p=>p.hud?.hero).filter(Boolean))
+  const hero=keep?currentHero:[...heroes].at(-1)||currentHero
+  const combined={hero,mode,conflict:!keep&&heroes.size>1,hp:null,act:null,team:null}
+  const relics=new Map(),groups=new Map()
+  for(const {text,hud} of pages){
+    const part=analyze(text,hud?{...hud,hero}:null,db,hero,mode,lang)
+    combined.mode=part.mode
+    for(const key of ['hp','act','team'])combined[key]=part[key]??combined[key]
+    for(const r of part.found)if(!relics.has(r.id)||!r.uncertain)relics.set(r.id,r)
+    if(pages.length===1)return part
+    const counts=new Map()
+    for(const hit of part.hits){
+      const key=hit.id+':'+hit.plus
+      if(!counts.has(key))counts.set(key,[])
+      counts.get(key).push(hit)
+    }
+    for(const [key,seen] of counts){
+      const prior=groups.get(key)||[]
+      const all=[...prior,...seen]
+      if(addCounts)groups.set(key,all)
+      else{
+        const total=Math.max(prior.length,seen.length)
+        const certain=Math.max(...[prior,seen].map(list=>list.filter(h=>!h.uncertain).length))
+        groups.set(key,Array.from({length:total},(_,i)=>({...seen[0],uncertain:i>=certain})))
+      }
+    }
+  }
+  return {...combined,found:[...relics.values()],hits:[...groups.values()].flat()}
+}

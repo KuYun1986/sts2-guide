@@ -163,3 +163,10 @@ dialog:has(#batch) #matches{margin:0 0 10px}
   #batch .primary{padding:10px}
   .quantity button{height:40px;width:40px}
 }
+.scanTools,#pages{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.scanTools{justify-content:space-between;margin:12px 0;color:#b5d5dc;font-size:14px}
+#pages{flex:1;min-width:100px}
+#pages button{padding:6px 10px}
+#pages .on{border-color:var(--gold);color:var(--gold);background:#382f28}
+#overlap{padding:10px 14px;border-radius:8px;background:#0d1929;font-size:14px}
+#overlap p{margin:4px 0 0;font-size:13px}
