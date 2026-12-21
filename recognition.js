@@ -1,5 +1,5 @@
 import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=8'
-import {findPortraits} from './cardVision.js?v=8'
+import {findPortraits} from './cardVision.js?v=10'
 import {canUpgrade} from './engine.js?v=8'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
@@ -52,7 +52,7 @@ export function matchText(raw,items,hero,lang){
       for(let n=0;n<count&&hits.length<200;n++)hits.push({id:c.id,plus:line.includes('+')&&canUpgrade(c),uncertain})
     }
     if(names.has(s)){put(names.get(s),collisions.has(s)&&!['chi_sim','chi_tra'].includes(lang));continue}
-    // OCR sometimes joins the three reward labels into one line.
+    // OCR sometimes joins several reward labels into one line.
     let rest=s
     const chain=[]
     while(rest.length){
@@ -280,7 +280,7 @@ export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
   for(const r of [...(hud?.relics||[]),...relicText]){
     if(!found.has(r.id)||!r.uncertain)found.set(r.id,r)
   }
-  const isDeck=/^(?:我的牌組|牌組|牌组|卡組|卡组|主牌組|(?:master|your)?deck)(?:[（(]?\d+[)）]?)?$/im.test(raw.replace(/[ \t]/g,''))
+  const isDeck=/^(?:(?:我的|主)?[牌卡][組组]|(?:master|your)?deck)(?:[（(]?\d+[)）]?)?$/im.test(raw.replace(/[ \t]/g,''))
   const bottomHand=visual?.portraits.length&&visual.portraits.every(h=>h.y>.84)
   const isBattle=bottomHand||/end\s*turn|結束回合|结束回合/i.test(raw)||hud?.hand&&matchText(hud.hand,db.cards,player).hits.length>=2
   if(mode==='hand'&&correction==null){
@@ -291,8 +291,14 @@ export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
   if(mode==='auto'){
     if(isDeck)mode='merge'
     else if(isBattle||!hits.length)mode='status'
-    else if(/選擇一張牌|选择一张牌|chooseacard/i.test(raw.replace(/\s/g,'')))mode='offer'
-    else mode=hits.length>3?'merge':'offer'
+    else {
+      // A cropped reward row often has no banner. Only infer a deck from
+      // a grid, never from the number of names in a row or an OCR correction.
+      const banner=/選擇一張牌|选择一张牌|chooseacard/i.test(raw.replace(/\s/g,''))
+      const first=visual?.portraits[0]
+      const grid=first&&visual.portraits.some(h=>Math.abs(h.y-first.y)>first.width*visual.aspect*.8)
+      mode=!banner&&grid&&hits.length>3?'merge':'offer'
+    }
   }
   return {mode,hero:player,hits,found:mode==='hand'?hud?.relics||[]:[...found.values()],hp:hud?hud.hp:hp,
     act:hud?.act??act,team:hud?.team??team}

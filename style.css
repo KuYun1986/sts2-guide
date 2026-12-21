@@ -71,6 +71,25 @@ kbd{border-radius:5px;border:1px solid #54717e;padding:1px 5px;font:12px system-
 .divider{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:13px;letter-spacing:1px;margin:21px 0 16px}
 .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
 .slots{gap:15px}
+.offerTools{margin:20px 0 13px;flex-wrap:wrap}
+.offerTools button{border-color:#92774e;color:var(--gold);padding:6px 11px}
+.offerTools button .icon{width:16px;height:16px}
+.offerTools+.verdict{margin:0 0 14px;background:#243039;border-radius:8px;padding:10px 12px}
+.offerSlots.filled{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+.offerSlots .candidate{min-width:0}
+.offerSlots .candidate>.head{gap:5px;flex-wrap:wrap}
+.offerSlots .candidate>.head button{margin-left:auto}
+@media(max-width:500px){
+  .offerTools h3{font-size:15px}
+  .offerTools button{font-size:13px;padding:6px 9px}
+  .offerSlots.filled .candidate{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:8px}
+  .offerSlots .candidate>*{grid-column:1/-1}
+  .offerSlots .candidate>.portrait{grid-area:2/1/4/2}
+  .offerSlots .candidate>.cardName{grid-column:2;align-self:end;font-size:16px}
+  .offerSlots .candidate>.cardName+small{grid-column:2;align-self:start}
+  .offerSlots .candidate p{margin:0}
+  .offerSlots .candidate .reasons div{padding:2px 0}
+}
 .empty{border:1px dashed #455772;flex-direction:column;min-height:146px;gap:12px;color:#afbed3;background:#111d2c;border-radius:11px}
 .empty i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#233247;color:#cad7e7}
 .empty .icon{width:23px;height:23px}

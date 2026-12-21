@@ -63,11 +63,10 @@ function coarse(image,width,ref,results){
     if(normalized<.64)results.push({id,x:(x+.5)*image.width/w,y:(y+.5)*image.height/h,width,error:normalized})
   }
 }
-function refine(ctx,image,ref,hit,fine=false){
+function refine(ctx,image,ref,hit,fine=false,offsets=fine?[-2,0,2]:[-4,0,4]){
   const {x,y,width,id}=hit
   const k=id*samples.length*3
   let best=null
-  const offsets=fine?[-2,0,2]:[-4,0,4]
   for(const scale of fine?[.96,1,1.04]:[.93,1,1.07]){
     const size=width*scale,h=size*.76
     ctx.clearRect(0,0,81,81)
@@ -143,10 +142,28 @@ async function detailScores(image,hits,signal){
     hit.detail=dot/Math.sqrt(aa*bb||1)
   }
 }
-// Recheck empty intersections of known deck rows and columns at their actual
-// scale. The coarse pass can otherwise miss fine or unusually dark artwork.
+// In a cropped reward row there is no second row to identify missing
+// columns. Use spacing only to locate patches to verify against the atlas.
+function rewardColumns(xs,width,imageWidth){
+  xs.sort((a,b)=>a-b)
+  const gaps=xs.slice(1).map((x,i)=>x-xs[i])
+  const steps=gaps.filter(d=>d>width&&d<width*1.95).sort((a,b)=>a-b)
+  const pitch=steps[Math.floor(steps.length/2)]||width*1.35
+  const missing=[]
+  for(const [i,gap] of gaps.entries()){
+    const count=Math.round(gap/pitch)
+    if(count<2||Math.abs(gap/count-pitch)>pitch*.18)continue
+    for(let n=1;n<count;n++)missing.push(xs[i]+gap*n/count)
+  }
+  // Also check the two outer edges when a complete card would fit.
+  for(const x of [xs[0]-pitch,xs.at(-1)+pitch]){
+    if(x>=width*.45&&x<=imageWidth-width*.45)missing.push(x)
+  }
+  return missing
+}
+// Recheck missing art at the observed scale, including single-row rewards.
 function checkGrid(ctx,image,cards,refs,verified){
-  if(verified.length<4)return []
+  if(verified.length<2)return []
   const width=verified.map(h=>h.width).sort((a,b)=>a-b)[Math.floor(verified.length/2)]
   const grid=verified.filter(h=>Math.abs(h.width-width)<width*.15)
   function axis(prop){
@@ -159,8 +176,10 @@ function checkGrid(ctx,image,cards,refs,verified){
     return groups.map(g=>g.reduce((a,b)=>a+b,0)/g.length)
   }
   const xs=axis('x'),ys=axis('y'),extra=[]
-  if(xs.length<2||ys.length<2||xs.length*ys.length>grid.length*2)return []
-  for(const x of xs)for(const y of ys){
+  if(xs.length<2||xs.length*ys.length>grid.length*2)return []
+  if(ys.length>1&&grid.length<4)return []
+  const columns=ys.length===1?rewardColumns(xs,width,image.width):xs
+  for(const x of columns)for(const y of ys){
     if(verified.some(hit=>overlaps(hit,{x,y,width})))continue
     const h=width*.76
     ctx.clearRect(0,0,9,9)
@@ -177,7 +196,9 @@ function checkGrid(ctx,image,cards,refs,verified){
       if(error<best){best=error;id=i}
     }
     if(id===-1)continue
-    const hit=refine(ctx,image,refs,{x,y,width,id},true)
+    // Estimated centres can be off by a few pixels. Sample intermediate
+    // offsets before applying the same colour and edge checks.
+    const hit=refine(ctx,image,refs,{x,y,width,id},true,[-2,-1,0,1,2])
     if(hit?.score>.69&&hit.corr>.86)extra.push({...hit,id:cards[id].id,plus:upgraded(image,hit)})
   }
   return extra
