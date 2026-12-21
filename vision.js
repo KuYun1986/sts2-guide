@@ -1,7 +1,7 @@
 // The HUD is laid out relative to a 1920 x 1080 canvas.
 // Only the top strip is sampled. Never treat a random red enemy HP bar as player HP.
 let references
-async function loadReferences(){
+export async function loadReferences(){
   if(references)return references
   const data=await fetch('./vision.json?v=6').then(r=>r.json())
   for(const key of ['heroes','relics','bosses','potions','cards']){
@@ -11,7 +11,7 @@ async function loadReferences(){
       for(let i=0;i<pixels.length;i+=4){
         if(pixels[i+3]>175)cells.push([i,pixels[i],pixels[i+1],pixels[i+2]])
       }
-      return {id,cells}
+      return {id,cells,pixels}
     }).filter(r=>r.cells.length>=8)
   }
   return references=data
@@ -178,4 +178,61 @@ export async function marketImage(image){
     return slot
   })
   return {gold,slots:slots.filter(Boolean)}
+}
+
+// Ancient choices have gold titles in a vertical column. Locate the column
+// first so a cropped list and a full game screen use the same coordinates.
+export async function rewardImage(image){
+  const scale=Math.min(1,2000/image.width,1200/image.height)
+  const w=Math.round(image.width*scale),h=Math.round(image.height*scale)
+  const ctx=canvas(w,h)
+  ctx.drawImage(image,0,0,w,h)
+  const d=ctx.getImageData(0,0,w,h).data
+  const rows=[]
+  for(let y=0;y<h;y++){
+    const row=[]
+    for(let x=0,i=y*w*4;x<w;x++,i+=4){
+      if(d[i]>194&&d[i+1]>143&&d[i+1]<234&&d[i+2]<126&&d[i]-d[i+1]>22&&d[i+1]-d[i+2]>60)row.push(x)
+    }
+    rows.push(row)
+  }
+  // Group adjacent gold pixels. One title should begin at the same
+  // horizontal position in each row, even if descriptions wrap.
+  const labels=[]
+  for(let y=0;y<h;y++){
+    if(rows[y].length<3)continue
+    const top=y,points=[]
+    while(y<h&&(rows[y].length>=3||rows[y+1]?.length>=3))points.push(...rows[y++])
+    const height=y-top
+    if(height<7||height>60||points.length<height*2)continue
+    points.sort((a,b)=>a-b)
+    for(let i=0;i<points.length;){
+      const x=points[i++]
+      while(i<points.length&&points[i]-points[i-1]<height*.72)i++
+      const width=points[i-1]-x
+      if(width>=height*.9&&width<=height*16)labels.push({x,y:top,height,width})
+    }
+  }
+  const triples=[]
+  for(const a of labels){
+    const below=labels.filter(b=>Math.abs(a.x-b.x)<a.height*.45&&b.y>a.y+2.7*a.height&&b.y<a.y+14*a.height&&Math.abs(a.height-b.height)<a.height*.4)
+    for(const b of below){
+      const dy=b.y-a.y
+      if(dy>a.height*7)continue
+      for(const c of below){
+        const delta=Math.abs(c.y-b.y-dy)
+        if(delta<dy*.25)triples.push({labels:[a,b,c],dy,err:delta+Math.abs(a.x-b.x)+Math.abs(a.x-c.x)+Math.abs(dy-4.2*a.height)*.25})
+      }
+    }
+  }
+  if(!triples.length)return null
+  const ref=await loadReferences()
+  const {labels:titles,dy}=triples.sort((a,b)=>a.err-b.err)[0]
+  const step=Math.max(1,dy*.032)
+  return titles.map(({x,y,width,height})=>{
+    const cx=x-.43*dy,cy=y+.30*dy
+    const m=cx>0?matches(ctx.canvas,ref.relics,grid(cx,cy,step*3,step*3,step),[.46,.50,.54,.58,.62,.66,.70,.74].map(k=>k*dy)):null
+    const title=cropDigits(ctx,Math.round(x-2),y-2,width+5,height+4,yellow)
+    return {title,id:m&&m.error<31&&m.gap>4?m.id:null,uncertain:!m||m.error>22||m.gap<7}
+  })
 }

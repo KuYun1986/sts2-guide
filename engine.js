@@ -1,3 +1,4 @@
+import {routes,builds} from './builds.js?v=7'
 export const styles = {
   ironclad:['力量','消耗','格擋','失血'],
   silent:['中毒','小刀','棄牌','敏捷'],
@@ -5,6 +6,7 @@ export const styles = {
   necrobinder:['召喚','惡兆','靈魂','虛無'],
   defect:['閃電','冰霜','充能球','零費']
 }
+for(const {hero,style} of builds)if(!styles[hero].includes(style))styles[hero].push(style)
 const traits = {
   '力量':/力量|造成 [2-9] 次|造成 X 次/,'消耗':/消耗/,'格擋':/格擋|壁壘/,
   '失血':/失去.{0,5}生命|失去生命時/,'中毒':/中毒/,'小刀':/小刀/,'棄牌':/丟棄|奇巧/,
@@ -51,10 +53,10 @@ function relicEffect(id,f,c) {
     case 'STRIKE_DUMMY': return c.name.includes('打擊')?10:0
     case 'BRIMSTONE': case 'VAJRA': case 'AKABEKO': return multi?12:attack?3:0
     case 'BONE_FLUTE': return /奧斯提.*造成/.test(t)?13:0
-    case 'BOUND_PHYLACTERY':return /奧斯提/.test(t)?6:0
-    case 'GALACTIC_DUST': case 'DIVINE_RIGHT':return c.stars?9:0
+    case 'PHYLACTERY_UNBOUND':case 'BOUND_PHYLACTERY':return /奧斯提/.test(t)?6:0
+    case 'GALACTIC_DUST': case 'DIVINE_DESTINY':case 'DIVINE_RIGHT':return c.stars?9:0
     case 'DATA_DISK':case 'RUNIC_CAPACITOR':return /凝聚/.test(t)?11:0
-    case 'CRACKED_CORE':return /激發|集中/.test(t)?7:0
+    case 'INFUSED_CORE':case 'CRACKED_CORE':return /激發|集中/.test(t)?7:0
     case 'TUNGSTEN_ROD': case 'SELF_FORMING_CLAY':return /失去 \d+ 點生命/.test(t)?8:0
     case 'LETTER_OPENER':return c.type==='技能'&&energy<=1?7:0
     default:return 0
@@ -69,6 +71,7 @@ export function createEngine(db){
   }
   function evaluate(s,upgrade=false){
     const deck=s.deck.map(e=>features(cards.get(e.id),e.plus))
+    const {chosen}=routes(s)
     const ratio=k=>deck.filter(f=>f[k]).length/Math.max(deck.length,1)
     const hurt=s.hp/s.max<=.4
     const threshold=45+Math.max(0,Math.min(15,deck.length-17))
@@ -102,6 +105,9 @@ export function createEngine(db){
         if(c.up.block)add(Math.min(12,parseInt(c.up.block)*2),'增加格擋量')
         if(c.id.startsWith('STRIKE_')||c.id.startsWith('DEFEND_'))add(-12,'基本牌通常較早被移除')
       }
+      if(chosen?.core.includes(c.id)&&(upgrade||!s.deck.some(e=>e.id===c.id)))
+        add(upgrade?6:12,(upgrade?'強化':'補上')+chosen.name+'核心牌')
+      if(!f.has(s.style)&&chosen?.support.includes(c.id))add(7,'支援'+chosen.name)
       if(f.has(s.style))add(14,'符合'+s.style+'流')
       const synergy=styles[s.hero].map(k=>[k,f.has(k)?deck.filter(d=>d.has(k)).length:0])
         .sort((a,b)=>b[1]-a[1])[0]
@@ -200,4 +206,134 @@ export function recommendShop(s,engine){
     })
   }
   return {rows,...plans.sort((a,b)=>b.value-a.value||a.cost-b.cost)[0]}
+}
+
+const ancientStarter={
+  DIVINE_RIGHT:'DIVINE_DESTINY',BURNING_BLOOD:'BLACK_BLOOD',
+  BOUND_PHYLACTERY:'PHYLACTERY_UNBOUND',CRACKED_CORE:'INFUSED_CORE',
+  RING_OF_THE_SNAKE:'RING_OF_THE_DRAKE'
+}
+export function recommendRewards(s,engine){
+  const {cards,relics,start}=engine
+  const deck=s.deck.map(e=>features(cards.get(e.id),e.plus))
+  const high=deck.filter(f=>f.energy>=2).length
+  const draws=deck.filter(f=>f.draw).length
+  const powers=deck.filter(f=>f.power).length
+  const basics=s.deck.filter(e=>/^(STRIKE|DEFEND)_/.test(e.id)).length
+  const hurt=s.hp/s.max<=.4
+  const starter=start(s.hero).relics[0]
+  const {focus}=routes(s)
+  const early=s.act<3
+  const attacks=deck.filter(f=>f.attack).length
+  const guards=deck.filter(f=>f.guard).length
+  const cheap=deck.filter(f=>f.energy===0).length
+  const unupgraded=s.deck.filter(e=>!e.plus&&canUpgrade(cards.get(e.id))).length
+  const potions=!s.relics.includes('SOZU')
+  const specific={
+    TRI_BOOMERANG:[attacks>=3?9:-8,'檢查是否有三張值得附魔的攻擊牌'],
+    PAELS_CLAW:[s.deck.filter(e=>e.id.startsWith('DEFEND_')).length*3,'效益取決於剩餘防禦牌數'],
+    PAELS_EYE:[hurt?-10:4,'需要能安全空過的回合'],
+    PAELS_HORN:[hurt||high>=2?21:13,'放鬆能格擋，並補充下回合手牌與能量'],
+    PAELS_GROWTH:[focus.owned.length?16:7,'優先附魔在可重複利用的關鍵牌上'],
+    PAELS_LEGION:[guards>=3?8:1,'適合高格擋牌，需考慮沉睡兩回合的代價'],
+    CLAWS:[Math.min(18,basics*3),'以基礎牌換取連續使用會增傷的猛襲'],
+    CROSSBOW:[s.style==='力量'?18:12,'免費攻擊可節省輸出所需能量'],
+    SCROLL_BOXES:[focus.owned.length>=2?-6:9,'整組加入卡牌，先確認是否會稀釋現有核心'],
+    TANXS_WHISTLE:[hurt?23:15,'吹哨能擊暈敵人並造成 33 點傷害'],
+    DUSTY_TOME:[10,'可補強牌組，但遠古牌內容未知'],
+    ARCANE_SCROLL:[deck.length>20?2:8,'隨機稀有牌可能不符合流派'],
+    SMALL_CAPSULE:[9,'不增加牌組張數，遺物效果隨機'],
+    LARGE_CAPSULE:[focus.owned.length>=2?2:11,'兩件遺物的代價是額外兩張基本牌'],
+    DOWSING_ROD:[early?4:-13,'探尋需經過五個問號房才會轉化'],
+    ELECTRIC_SHRYMP:[deck.some(f=>!f.attack&&!f.power&&f.energy>=2)?14:4,'優先考慮高費技能'],
+    STORYBOOK:[hurt?-5:12,'至明烈焰能抽牌和補能量，但會降低最大生命'],
+    TOASTY_MITTENS:[['力量','消耗'].includes(s.style)?19:5,'能累積力量，需保留足夠手牌用來消耗'],
+    WINGED_BOOTS:[hurt?14:7,'可調整路線，避開連續危險戰鬥'],
+    FUR_COAT:[hurt?19:12,'標記房間可降低戰損，仍須核對路線'],
+    SEA_GLASS:[10,'可只拿能補足目前需求的牌'],
+    NEOWS_SACRIFICE:[potions&&hurt?18:-6,'龍涎香可救急，但愧疚會影響抽牌'],
+    NEOWS_TORMENT:[focus.owned.length?15:10,'可從棄牌堆取回關鍵牌'],
+    NUTRITIOUS_SOUP:[s.deck.filter(e=>e.id.startsWith('STRIKE_')).length*3,'效益取決於剩餘打擊牌數'],
+    NUTRITIOUS_OYSTER:[7,'增加生命上限，提升容錯'],
+    TOY_BOX:[early?8:12,'短期獲得多件遺物，效果會逐步消失'],
+    JEWELRY_BOX:[Math.min(26,unupgraded*2),'神化可升級目前 '+unupgraded+' 張未升級牌'],
+    BRILLIANT_SCARF:[draws+cheap>=4?15:3,'需要足夠過牌或低費牌才能經常打出第五張'],
+    RUNIC_PYRAMID:[s.relics.some(id=>id.endsWith('SNECKO_EYE'))?-24:high>=4?4:19,'能保留關鍵牌，留意高費牌占滿手牌'],
+    BEAUTIFUL_BRACELET:[draws<2?13:7,'迅捷附魔可改善過牌'],
+    LOOMING_FRUIT:[18,'大幅提高生命上限，提升容錯'],
+    DELICATE_FROND:[!potions?-25:s.potionSlots===0?1:15,'需要空藥水欄，且不能持有添水'],
+    PHIAL_HOLSTER:[potions?10:-21,'可補充藥水，持有添水時受限'],
+    CURSED_PEARL:[early?6:-5,'需靠商店利用金幣，並處理貪婪'],
+    CHOICES_PARADOX:[12,'開場可依戰況補一張保留牌'],
+    SAI:[guards<deck.length*.35?22:16,'每回合固定格擋，減少防禦的能量需求'],
+    LEAD_PAPERWEIGHT:[7,'無色牌有機會補足目前職業缺少的效果'],
+    ALCHEMICAL_COFFER:[potions?16:-22,'適合為菁英與頭目戰準備藥水，添水會阻止取得藥水'],
+    IRON_CLUB:[attacks>=deck.length*.4||s.style==='小刀'?14:6,'攻擊頻率越高，額外抽牌越多'],
+    DIAMOND_DIADEM:[guards<3?18:12,'前兩回合可利用開場格擋準備能力牌'],
+    MUSIC_BOX:[attacks>3?15:6,'第一張攻擊可複製，優先安排高價值攻擊'],
+    LORDS_PARASOL:[early?18:7,'需安排途經商人的路線'],
+    THROWING_AXE:[high?18:12,'第一張牌可打出兩次，適合高費開場'],
+    SEAL_OF_GOLD:[s.gold!=null&&s.gold<15?-6:high>=2?13:5,'每回合需有足夠金幣換取能量'],
+    GOLDEN_PEARL:[early?11:4,'若後續有商人，可保留金幣購買缺少的核心牌'],
+    GOLDEN_COMPASS:[s.act<=2?5:-30,'只有第二章能利用這條路徑'],
+    BLACK_STAR:[hurt?2:early?16:8,'需安排菁英戰，低血量時不宜冒險']
+  }
+  return (s.rewards||[]).flatMap((id,index)=>{
+    const c=relics.get(id)
+    if(!c)return []
+    let score=50,blocked=false,replace,receive=id
+    const reasons=[]
+    const add=(n,why)=>{score+=n;reasons.push({n,why})}
+    if(s.relics.includes(id)){blocked=true;add(-100,'已持有此遺物')}
+    if(id==='TOUCH_OF_OROBAS'){
+      replace=starter
+      receive=ancientStarter[starter]
+      if(!s.relics.includes(starter)||s.relics.includes(receive)){
+        blocked=true;add(-100,'請先核對起始遺物，目前無法替換')
+      }else{
+        add(18,relics.get(starter).name+' → '+relics.get(receive).name+'。'+relics.get(receive).text)
+        if(s.hero==='regent'&&(s.style==='星辰'||deck.some(f=>f.has('星辰'))))add(13,'現有卡牌可直接花費額外星辰')
+        if(s.hero==='ironclad'&&hurt)add(13,'血量偏低，戰後多回復 6 點生命')
+        if(s.hero==='defect'&&['充能球','閃電'].includes(s.style))add(12,'開場即可填入閃電球')
+        if(s.hero==='necrobinder'&&(s.style==='召喚'||hurt))add(12,'召喚能提高奧斯提的生存力')
+        if(s.hero==='silent'&&draws<2)add(10,'前幾回合能更快找到關鍵牌')
+      }
+    }else if(id==='GLASS_EYE'){
+      if(s.act===1&&deck.length<=12&&!focus.owned.length)add(14,'第一章牌少，能一次補入五張牌，但內容隨機')
+      else add(-12,'五張隨機牌可能拖慢抽到核心牌的速度')
+      if(focus.owned.length>=2||deck.length>=22)add(-12,'牌組已有方向或張數偏多，優先維持循環')
+    }else if(id==='RADIANT_PEARL'){
+      add(12,'幽光可保留，零費換 2 能量，用後消耗')
+      if(high>=2||draws>=3)add(15,'可支援高費牌或抽牌後的連續出牌')
+      if(hurt)add(6,'低血量時能及早打出防禦牌')
+      if(s.style==='消耗'||s.relics.includes('CHARONS_ASHES'))add(8,'幽光能觸發消耗效果')
+    }else{
+      const synergy=deck.reduce((n,f,i)=>n+relicEffect(id,f,cards.get(s.deck[i].id)),0)
+      if(synergy)add(Math.max(-20,Math.min(20,synergy/2)),synergy>0?'能配合現有牌組':'可能限制現有牌組')
+      const t=c.text
+      if(specific[id])add(...specific[id])
+      if(/每回合開始時.*獲得.*能量|每場戰鬥開始時.*能量|額外獲得.*能量/.test(t))
+        add(high>=2?22:12,high>=2?'額外能量能支援 '+high+' 張高費牌':'額外能量增加出牌彈性')
+      if(/額外抽/.test(t))add(draws<2?17:8,'增加過牌速度')
+      if(/從你的牌組中移除|轉化.*(?:起始|打擊|張牌)/.test(t)&&basics>=3)add(Math.min(18,basics*2),'可優先處理牌組裡的基礎牌')
+      if(/升級/.test(t)&&s.deck.some(e=>!e.plus&&canUpgrade(cards.get(e.id))))add(10,'牌組仍有可升級的卡牌')
+      if(hurt&&/恢復|最大生命.*提高|格擋/.test(t))add(16,'目前低血量，優先改善生存能力')
+      if(/失去.*生命|詛咒|加入.*暈眩|受傷加入/.test(t))add(hurt?-16:-8,'留意生命或負面卡牌的代價')
+      if(/卡牌獎勵|休息處|每當你擊殺/.test(t))add(s.act===3?-5:8,s.act===3?'第三章觸發機會較少':'後續章節仍有機會反覆利用')
+      if(id==='FIDDLE'&&draws)add(-Math.min(30,draws*9),'回合內無法抽牌，會影響 '+draws+' 張抽牌卡')
+      if(id==='VELVET_CHOKER'&&['小刀','零費','棄牌','造牌'].includes(s.style))add(-30,'六張上限會限制連續出牌')
+      if(id==='JEWELED_MASK')add(powers?16:-25,powers?'開場可免費打出能力牌':'目前沒有能力牌')
+      if(id==='SPIKED_GAUNTLETS'&&powers)add(-Math.min(24,6*powers),'能力牌費用上升')
+      if(id==='SNECKO_EYE'&&s.relics.includes('RUNIC_PYRAMID'))add(-30,'高費牌可能留在手上造成卡手')
+      if(id==='MASSIVE_SCROLL')add(s.team?12:-25,s.team?'能挑選支援隊友的牌':'單人難以發揮多人效果')
+      if(id==='SOZU')add(-10,'後續無法補充藥水')
+      if(id==='PHILOSOPHERS_STONE')add(hurt?-19:-7,'敵人額外力量會提高多段攻擊的威脅')
+      if(id==='ECTOPLASM')add(s.act===1?-15:-5,'後續無法再賺取金幣')
+      if(id==='WHISPERING_EARRING'&&hurt)add(-16,'無法控制第一回合，低血量時有風險')
+      if(id==='SIGNET_RING')add(s.act<3?25:9,'若路線還能經過商店，可換取多項商品')
+      if(id==='LAVA_ROCK')add(s.act===1?20:-45,s.act===1?'第一章頭目可多取得一件遺物':'已過第一章，無法再取得這份獎勵')
+      if(!reasons.length)add(0,'目前沒有明顯搭配，請比較效果與代價')
+    }
+    return [{c,index,score:blocked?0:Math.round(Math.min(100,Math.max(0,score))),reasons,blocked,receive,replace}]
+  }).sort((a,b)=>b.score-a.score)
 }

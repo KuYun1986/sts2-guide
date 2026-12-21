@@ -18,3 +18,6 @@ https://github.com/Sandman-OC/slay-the-spire-2-guide/tree/8fa966bd40295cc5932e65
 遊戲圖像版權屬於 Mega Crit，僅供非官方攻略辨識與參考。
 建置時使用 opencc-js 產生繁簡辨識別名。顯示名稱仍採用遊戲的繁中及簡中資料。
 https://github.com/nk2028/opencc-js
+
+流派與核心、輔助牌清單採用 https://slaythespire2.net/zh-TW/build 的 Live v0.107.1 快照（2026-11-08）。
+https://github.com/kaku1130/slaythespire2/blob/6332ae0698d18fb24a875627ebd31b1f0ebbd25e/data/cards/source/builds.json
