@@ -300,7 +300,7 @@ function play(p,a,ctx){
 }
 
 // Resolve passives, poison, individual hits and finally Doom.
-function settle(p,{has,s}){
+function settle(p,{has,s,initial}){
   const n={...p}
   if(n.enemy!==0){
     if(!n.block&&has('ORICHALCUM'))n.block=6
@@ -308,7 +308,8 @@ function settle(p,{has,s}){
     hit(n,n.poison,true)
   }
   const block=n.block,preKill=n.enemy===0
-  const weakFactor=p.weak?(has('PAPER_KRANE') ? 0.6 : 0.75):1
+  const alreadyWeak=initial.displayedAttack&&initial.weak>0
+  const weakFactor=p.weak&&!alreadyWeak?(has('PAPER_KRANE') ? 0.6 : 0.75):1
   const perHit=Math.min(p.intangible?1:Infinity,Math.floor(Math.max(0,p.incoming-p.reduction)*weakFactor*
     (p.notes.length===3&&has('CONDUCTORS_BATON') ? 0.75 : 1)))
   let incoming=0,blocked=0,absorbed=0,received=0
@@ -386,11 +387,14 @@ function grade(p,ctx){
 // Keep a bounded group of candidate orders. Different copies have separate bits.
 export function recommendTurn(s,cards){
   const ctx=prepare(s,cards)
-  let best={p:ctx.initial,order:[],score:grade(ctx.initial,ctx)}
+  // Prefer applying free Weak first only when the simulated outcomes tie.
+  // A lethal line or a better setup (e.g. Vulnerable first) still wins.
+  const compare=(a,b)=>b.score-a.score||b.freeWeak-a.freeWeak
+  let best={p:ctx.initial,order:[],score:grade(ctx.initial,ctx),freeWeak:0}
   let beam=[best]
   for(let depth=0;depth<ctx.actions.length&&beam.length;depth++){
     const candidates=new Map()
-    for(const {p,order} of beam){
+    for(const {p,order,freeWeak} of beam){
       const seen=new Set()
       for(const a of ctx.actions){
         if(reason(p,a,ctx))continue
@@ -399,15 +403,16 @@ export function recommendTurn(s,cards){
         seen.add(copy)
         const n=play(p,a,ctx)
         const score=grade(n,ctx)
-        const candidate={p:n,score,order:[...order,a.i]}
-        if(score>best.score)best=candidate
+        const opensWithWeak=depth===0&&!p.weak&&a.weak>0&&spendFor(p,a,ctx)===0
+        const candidate={p:n,score,order:[...order,a.i],freeWeak:opensWithWeak?1:freeWeak}
+        if(compare(candidate,best)<0)best=candidate
         if(!n.remaining||n.enemy===0)continue
         const key=[n.mask,n.energy,n.stars,n.aim,n.pierced,n.arrows,n.orbs,n.block,n.osty,n.hp,n.strength,n.dex,
           n.vigor,n.stretch,n.notes,n.quiet,n.exposeShot,n.poison,n.doom,n.enemyBlock,n.remaining,n.energySpent].join(',')
-        if(!candidates.has(key)||candidates.get(key).score<score)candidates.set(key,candidate)
+        if(!candidates.has(key)||compare(candidate,candidates.get(key))<0)candidates.set(key,candidate)
       }
     }
-    beam=[...candidates.values()].sort((a,b)=>b.score-a.score).slice(0,100)
+    beam=[...candidates.values()].sort(compare).slice(0,100)
   }
   return simulateTurn(s,cards,best.order)
 }

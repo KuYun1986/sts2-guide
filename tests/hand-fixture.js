@@ -2,14 +2,28 @@ export const seven=['SURVIVOR','STRIKE_SILENT','PREPARED','BACKFLIP','SUCKER_PUN
 export const ten=[...seven,'DEFEND_SILENT','DASH','DEFEND_SILENT']
 
 // The game displays only the tops of cards in a curved, overlapping row.
-export async function handFixture(p,ids,width=1280,crop=false,plus=-1){
-  const buffer=await p.evaluate(async({ids,width,crop,plus})=>{
+export async function handFixture(p,ids,width=1280,crop=false,plus=-1,enemies=[]){
+  const buffer=await p.evaluate(async({ids,width,crop,plus,enemies})=>{
     const h=crop?164:720
     const canvas=Object.assign(document.createElement('canvas'),{width,height:Math.round(h*width/1280)})
     const g=canvas.getContext('2d')
     g.scale(width/1280,width/1280)
     g.fillStyle='#101322'
     g.fillRect(0,0,1280,h)
+    if(enemies.length){
+      g.textAlign='center'
+      g.font='bold 16px Arial'
+      for(const [x,hp,intent] of [[255,'41/70'],...enemies]){
+        g.fillStyle='#e43240'
+        g.fillRect(x-77,496,154,7)
+        g.lineWidth=4;g.strokeStyle='#6d0904';g.strokeText(hp,x,505)
+        g.fillStyle='#fff4da';g.fillText(hp,x,505)
+        if(!intent)continue
+        g.strokeStyle='#fb5460'
+        g.beginPath();g.moveTo(x-14,260);g.lineTo(x+9,283);g.stroke()
+        g.fillText(intent,x-16,290)
+      }
+    }
     const cards=await fetch('data.json').then(r=>r.json()).then(d=>d.cards)
     for(const [i,id] of ids.entries()){
       const c=cards.find(c=>c.id===id)
@@ -38,6 +52,6 @@ export async function handFixture(p,ids,width=1280,crop=false,plus=-1){
       g.restore()
     }
     return canvas.toDataURL('image/jpeg',.89).split(',')[1]
-  },{ids,width,crop,plus})
+  },{ids,width,crop,plus,enemies})
   return {name:'hand.jpg',mimeType:'image/jpeg',buffer:Buffer.from(buffer,'base64')}
 }

@@ -1,7 +1,7 @@
-import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=9'
+import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=12'
 import {routes,builds} from './builds.js?v=8'
 import {styles,recordShopCards,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=8'
-import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=11'
+import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=12'
 import {icon} from './icons.js?v=8'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=8').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
@@ -290,7 +290,8 @@ function turnFields(s){
   return `${grid(fields)}<details class="turnMore"><summary>其他狀態與遺物計數</summary>${grid(more)}
       ${s.hand?.some(c=>c.id==='GRAND_FINALE')?`<label><input type="checkbox" data-turn="emptyDraw" ${values.emptyDraw?'checked':''}> 已確認抽牌堆為空</label>`:''}
     </details>
-    <small>敵方生命填 0 代表未知。每擊傷害請填套用虛弱前的數值。${s.hero==='defect'?'預設先激發閃電，再激發冰霜。':''}</small>`
+    <label><input type="checkbox" data-turn="displayedAttack" ${values.displayedAttack?'checked':''}> 每擊傷害採用畫面數值（已計入現有虛弱）</label>
+    <small>敵方生命填 0 代表未知。新施加的虛弱會自動減傷。${s.hero==='defect'?'預設先激發閃電，再激發冰霜。':''}</small>`
 }
 function demo(hero){
   demoRun={...start(hero),hand:samples[hero].map(id=>({id,plus:false})),turn:{target:55,incoming:8}}
@@ -571,7 +572,7 @@ function removeFrame(){
 function retry(all=false){
   controller?.abort()
   controller=null
-  for(const frame of all?frames:[current])Object.assign(frame,{done:false,edited:false,text:'',hud:null,market:null,prizes:null,visual:null,correction:null,ocrFailed:false,error:null})
+  for(const frame of all?frames:[current])Object.assign(frame,{done:false,edited:false,text:'',enemies:null,enemyIndex:null,hud:null,market:null,prizes:null,visual:null,correction:null,ocrFailed:false,error:null})
   selectFrame(current)
   runOCR()
 }
@@ -613,6 +614,23 @@ function scannedCard(h,i,on,hand){
     <label><input type="checkbox" name="card${i}" ${on?'checked':''}>${art(c)}
       ${hand?`<small>第 ${i+1} 張</small>`:''}<b id="scanName${i}">${scanName(h)}</b></label>
     ${canUpgrade(c)?button('flipScan '+i,h.plus?'還原':'標為已升級','link'):''}</div>`
+}
+function enemyReview(){
+  const enemies=current.enemies||[]
+  if(!enemies.length)return '<p>未讀到敵方血條，保留原戰況。完整截圖請包含敵人上方的攻擊圖示及下方血條。</p>'
+  const index=current.enemyIndex??(enemies.length===1?0:-1)
+  const enemy=enemies[index]
+  const choose=enemies.length>1?`<label>模擬目標（由左至右）<select id="enemySelect">
+    <option value="-1">請選擇一名敵人</option>
+    ${enemies.map((e,i)=>`<option value="${i}" ${index===i?'selected':''}>第 ${i+1} 名 · 生命 ${e.target}/${e.max} · ${e.incoming!=null?'攻擊 '+e.incoming+' × '+e.hits:'攻擊待確認'}</option>`).join('')}</select></label>`:''
+  if(!enemy)return choose
+  return choose+`<div class="enemyLine"><label><input type="checkbox" name="enemy" ${enemy.enabled===false?'':'checked'}> 套用敵方戰況 · 生命 ${enemy.target}/${enemy.max}</label>
+    <img src="${enemy.preview}" alt="敵方血條與意圖數字"></div>
+    <div class="turnFields">
+      ${[['target','敵方生命',9999],['incoming','每擊傷害',9999],['hits','攻擊次數',20]].map(([key,label,max])=>
+        `<label>${label}<input type="number" data-enemy="${key}" min="${key==='hits'?1:0}" max="${max}" placeholder="待確認" value="${enemy.edits?.[key]??enemy[key]??(key==='hits'?1:'')}"></label>`).join('')}
+    </div>
+    <small>${enemy.incoming==null?'未讀到攻擊數字，留空會清除上回合的攻擊。':'請核對每擊傷害及次數。'}若敵人已有虛弱，請在「其他狀態與遺物計數」確認剩餘層數。</small>`
 }
 function review(){
   if(controller)return
@@ -662,6 +680,7 @@ function review(){
   $('#review').innerHTML=`<h3>${labels[hero]} · ${summary[mode]}</h3>
     ${hero!==state.hero?'<p class="warn">將切換到辨識出的職業，保留目前職業的紀錄。</p>':''}
     <div class="scanGrid">${fields.join('')}</div>
+    ${mode==='hand'?'<div id="enemyReview">'+enemyReview()+'</div>':''}
     ${found.length?'<b>遺物</b><div class="scanGrid">'+found.map((h,i)=>target.relics.includes(h.id)?`<small>${name(relics.get(h.id))}（已持有）</small>`:check('relic'+i,name(relics.get(h.id))+(h.uncertain?'（待確認）':''),!h.uncertain)).join('')+'</div>':''}
     ${chapter?`<p>核對三個候選獎勵。未辨識的項目可在套用後手動補上，選定前不會加入持有遺物。</p>
       ${[0,1,2].map(i=>{
@@ -694,6 +713,13 @@ function applyScan(){
   if(mode==='hand'){
     state.chapter=state.shopping=false
     if(selected.length)state.hand=selected
+    if(checked.has('enemy')){
+      state.turn??={}
+      for(const el of document.querySelectorAll('#review [data-enemy]')){
+        state.turn[el.dataset.enemy]=Math.min(+el.max,Math.max(+el.min,Math.floor(+el.value)))
+      }
+      state.turn.displayedAttack=true
+    }
   }
   if(mode==='chapter'){
     state.shopping=false
@@ -734,7 +760,7 @@ document.addEventListener('click',e=>{
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖或裁切下方整排手牌，最多 10 張。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
     case 'reset':if(!confirm('要重設'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
@@ -912,6 +938,12 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
   const el=e.target
+  if(el.matches('[data-enemy],[name="enemy"]')){
+    const enemy=current.enemies[current.enemyIndex??0]
+    if(el.name==='enemy')enemy.enabled=el.checked
+    else (enemy.edits??={})[el.dataset.enemy]=el.value
+    return
+  }
   if(el.matches('[data-turn],[data-hand-cost]')){
     const run=demoRun||state
     const value=el.type==='checkbox'?el.checked:Math.min(+el.max,Math.max(+el.min,Math.floor(+el.value)))
@@ -942,6 +974,11 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const {id,value}=e.target
   if(e.target.type==='number'&&e.target.hasAttribute('data-turn')&&value==='')e.target.value=(demoRun||state).turn[e.target.dataset.turn]
+  if(id==='enemySelect'){
+    current.enemyIndex=Number(value)
+    $('#enemyReview').innerHTML=enemyReview()
+    return
+  }
   if(id==='sampleHero'){location.hash='simulate/'+value;return}
   if(e.target.matches('.shopCheck'))return syncShopping()
   if(e.target.matches('.coreCheck')){

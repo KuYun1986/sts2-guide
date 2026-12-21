@@ -1,3 +1,4 @@
+import {readEnemies} from './enemyVision.js?v=12'
 import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=8'
 import {findHand} from './handVision.js?v=11'
 import {findPortraits} from './cardVision.js?v=10'
@@ -162,9 +163,9 @@ export function marketStock(market,raw,db,hero,lang){
 export async function recognize(file,lang,progress,signal,contrast=true,handMode=false){
   if(!file || !/^image\/(jpeg|png|webp|bmp)$/.test(file.type)||file.size>20000000)throw Error('請使用 20 MB 以內的 PNG、JPEG、WebP 或 BMP 圖片。')
   const bitmap=await createImageBitmap(file)
-  let canvas,hud,market,prizes,visualTask,aspect
+  let canvas,hud,market,prizes,visualTask,aspect,image
   try{
-    const image=playArea(bitmap)
+    image=playArea(bitmap)
     aspect=image.width/image.height
     canvas=prepare(image,contrast)
     hud=await scanHUD(image).catch(()=>null)
@@ -211,11 +212,17 @@ export async function recognize(file,lang,progress,signal,contrast=true,handMode
       delete hud.health
       hud={...hud,hp,hand}
     }
+    let enemies=[]
+    if(handMode){
+      progress('正在核對敵方血條與攻擊意圖…')
+      enemies=await readEnemies(image,worker,signal).catch(()=>[])
+      signal.throwIfAborted()
+    }
     const [portraits,handArt]=await visualTask||[[],[]]
     const visual=portraits.length||handArt.length?{portraits,handArt,aspect,lines:lines.map(({text,bbox:b})=>({
       text,x:(b.x0+b.x1)/2/canvas.width,y:(b.y0+b.y1)/2/canvas.height,w:(b.x1-b.x0)/canvas.width
     }))}:null
-    return {text:data.text,market,hud,visual,prizes}
+    return {text:data.text,market,hud,visual,prizes,enemies}
   }
   try{
     return await Promise.race([task(),new Promise((_,reject)=>{
@@ -314,7 +321,7 @@ export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
       mode=!banner&&grid&&hits.length>3?'merge':'offer'
     }
   }
-  return {mode,hero:player,hits,found:mode==='hand'?hud?.relics||[]:[...found.values()],hp:hud?hud.hp:hp,
+  return {mode,hero:player,hits,found:mode==='hand'?hud?.relics||[]:[...found.values()],hp:hud?hud.hp:mode==='hand'?null:hp,
     act:hud?.act??act,team:hud?.team??team}
 }
 

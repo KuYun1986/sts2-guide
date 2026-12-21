@@ -147,3 +147,30 @@ test('整手消耗後停止，未確認抽牌堆時不能預設可打出華麗�
   g.turn.emptyDraw=true
   assert.equal(play(g).damage,60)
 })
+
+test('同分時先出零費中和，虛弱不重複減傷，能直接擊倒時不繞路',()=>{
+  const s=run('silent',['SURVIVOR','STRIKE_SILENT','PREPARED','BACKFLIP','SUCKER_PUNCH','NEUTRALIZE','STRIKE_SILENT'],{target:42,incoming:9})
+  s.hp=41
+  for(const incoming of [0,9]){
+    s.turn.incoming=incoming
+    const plan=recommendTurn(s,cards)
+    assert.equal(plan.order[0],5)
+    assert.equal(plan.steps[0].after.weak,1)
+    assert.equal(plan.outcome.incoming,incoming?6:0)
+  }
+  s.turn.target=8
+  assert.deepEqual(recommendTurn(s,cards).order,[4])
+  s.hand=[{id:'BASH'},{id:'NEUTRALIZE'}]
+  s.turn.target=42
+  assert.deepEqual(recommendTurn(s,cards).order,[0,1])
+})
+
+test('畫面意圖含現有虛弱時不再減傷，只有新施加的虛弱才折算',()=>{
+  const s=run('silent',['NEUTRALIZE'],{incoming:9,hits:2,weak:1,displayedAttack:true})
+  assert.equal(play(s).outcome.incoming,18)
+  s.turn.weak=0
+  assert.equal(play(s).outcome.incoming,12)
+  s.turn.weak=1
+  s.turn.displayedAttack=false
+  assert.equal(play(s).outcome.incoming,12)
+})

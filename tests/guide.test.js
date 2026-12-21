@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import db from '../site/data.json' with {type:'json'}
 import {createEngine,recommendShop,styles,autoUpgrade,canUpgrade,describe,cost} from '../site/engine.js'
+import {parseIntent} from '../site/enemyVision.js'
 import {matchText,analyzePages} from '../site/recognition.js'
 const {start,cards,relics,evaluate}=createEngine(db)
 const item=(id,plus=false)=>({id,plus})
@@ -386,4 +387,13 @@ test('戰鬥手牌依左右位置合併扇形與直立卡圖，手動修正優�
   assert.deepEqual(read().map(h=>[h.id,h.plus]),[['STRIKE_SILENT',false],['NEUTRALIZE',false],['STRIKE_SILENT',true]])
   assert.equal(read('打击\n'.repeat(10)).length,10)
   assert.deepEqual(read('后空翻+').map(h=>[h.id,h.plus]),[['BACKFLIP',true]])
+})
+
+test('戰鬥意圖區分數字、連擊及血條，敵方血量不會誤套到我方',()=>{
+  assert.deepEqual(parseIntent('９'),{incoming:9,hits:1})
+  assert.deepEqual(parseIntent('5 × 3'),{incoming:5,hits:3})
+  assert.deepEqual(parseIntent('12x2'),{incoming:12,hits:2})
+  for(const text of ['42/42','7×0','7×21','9+3',''])assert.equal(parseIntent(text),null)
+  const scan=analyzePages([{text:'42/42'}],db,'silent','hand')
+  assert.equal(scan.hp,null)
 })
