@@ -1,6 +1,6 @@
 本工具供非商業遊戲攻略及社群參考。Slay the Spire 2 與遊戲資料 © Mega Crit Games。
 卡牌、遺物、藥水和職業資料節錄整理自 Spire Codex，非官方版本，遊戲更新後可能有差異。
-https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/data
+https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/data-beta/v0.115.0
 Required Notice: Copyright © 2025-present Peter Lord and Spire Codex contributors.
 https://polyformproject.org/licenses/noncommercial/1.0.0
 
@@ -19,5 +19,13 @@ https://github.com/Sandman-OC/slay-the-spire-2-guide/tree/8fa966bd40295cc5932e65
 建置時使用 opencc-js 產生繁簡辨識別名。顯示名稱仍採用遊戲的繁中及簡中資料。
 https://github.com/nk2028/opencc-js
 
-流派與核心、輔助牌清單採用 https://slaythespire2.net/zh-TW/build 的 Live v0.107.1 快照（2026-11-08）。
-https://github.com/kaku1130/slaythespire2/blob/6332ae0698d18fb24a875627ebd31b1f0ebbd25e/data/cards/source/builds.json
+流派分級、名稱及代表牌依據玩家提供的 Beta 總覽截圖。
+https://slaythespire2.net/zh-TW/build?v=beta
+25 套流派的核心、輔助牌與關鍵遺物依 SpireSight 收錄的同站 Beta 攻略快照（2026-10-25），按遊戲 ID 對照繁簡名稱。快照與最新攻略可能有差異。愚者五套流派和出牌評估由本站自行整理。
+https://github.com/EternityQAQ2/SpireSight/tree/1ec465dc80cb5d2baa24535bc0124ae06b20e7a3/guides/builds
+
+愚者與其他 Beta 新增資料採用 Spire Codex Beta v0.115.0。堆肥的說明依英語資料翻譯。
+https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/data-beta/v0.115.0
+新增插畫與圖示主要由 kaku1130 整理。精密藥水圖示取自 Spire Folio v0.115.0。
+https://github.com/kaku1130/slaythespire2/tree/6332ae0698d18fb24a875627ebd31b1f0ebbd25e/assets
+https://github.com/quality1441/spire-folio/tree/2f87f5017676e74935e3cc062aad676f2d98e884/v0.115.0/potions/fool

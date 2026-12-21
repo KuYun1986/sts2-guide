@@ -3,7 +3,7 @@
 let references
 export async function loadReferences(){
   if(references)return references
-  const data=await fetch('./vision.json?v=6').then(r=>r.json())
+  const data=await fetch('./vision.json?v=8').then(r=>r.json())
   for(const key of ['heroes','relics','bosses','potions','cards']){
     data[key]=Object.entries(data[key]).map(([id,encoded])=>{
       const pixels=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))

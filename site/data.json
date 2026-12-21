@@ -1,5 +1,6 @@
 {
  "revision": "4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0",
+ "channel": "data-beta/v0.115.0",
  "heroes": [
   {
    "id": "defect",
@@ -19,6 +20,26 @@
    ],
    "relics": [
     "CRACKED_CORE"
+   ]
+  },
+  {
+   "id": "fool",
+   "name": "愚者",
+   "hp": 77,
+   "deck": [
+    "STRIKE_FOOL",
+    "STRIKE_FOOL",
+    "STRIKE_FOOL",
+    "STRIKE_FOOL",
+    "STRIKE_FOOL",
+    "DEFEND_FOOL",
+    "DEFEND_FOOL",
+    "DEFEND_FOOL",
+    "DEFEND_FOOL",
+    "FOOLISH_SHOT"
+   ],
+   "relics": [
+    "SONG_BOW"
    ]
   },
   {
@@ -500,7 +521,7 @@
    "en": "Conflagration",
    "cn": "焚烧",
    "color": "ironclad",
-   "text": "對所有敵人造成 4 次 2 點傷害。",
+   "text": "對所有敵人造成 2 點傷害 4 次。",
    "aliases": [
     "焚燒"
    ],
@@ -510,9 +531,9 @@
    "team": false,
    "keywords": [],
    "up": {
-    "repeat": "+1"
+    "hitcount": "+1"
    },
-   "improved": "對所有敵人造成 5 次 2 點傷害。"
+   "improved": "對所有敵人造成 2 點傷害 5 次。"
   },
   {
    "id": "CORRUPTION",
@@ -557,7 +578,7 @@
    "en": "Cruelty",
    "cn": "残酷",
    "color": "ironclad",
-   "text": "易傷狀態的敵人受到的傷害提高 25%。",
+   "text": "易傷狀態的敵人額外受到 25% 的傷害。",
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -566,7 +587,7 @@
    "up": {
     "crueltypower": "+25"
    },
-   "improved": "易傷狀態的敵人受到的傷害提高 50%。"
+   "improved": "易傷狀態的敵人額外受到 50% 的傷害。"
   },
   {
    "id": "DARK_EMBRACE",
@@ -705,7 +726,7 @@
    "en": "Evil Eye",
    "cn": "邪眼",
    "color": "ironclad",
-   "text": "獲得 8 點格擋。 你本回合每消耗過一張牌，就獲得額外 8 點格擋。",
+   "text": "獲得 8 點格擋。 若你本回合消耗過卡牌，就獲得額外 8 點格擋。",
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -714,7 +735,7 @@
    "up": {
     "block": "+3"
    },
-   "improved": "獲得 11 點格擋。 你本回合每消耗過一張牌，就獲得額外 11 點格擋。"
+   "improved": "獲得 11 點格擋。 若你本回合消耗過卡牌，就獲得額外 11 點格擋。"
   },
   {
    "id": "EXPECT_A_FIGHT",
@@ -723,7 +744,7 @@
    "en": "Expect a Fight",
    "cn": "跃跃欲试",
    "color": "ironclad",
-   "text": "獲得 15 點格擋。 你每有一層力量，就額外獲得 5 點格擋。",
+   "text": "獲得 15 點格擋。 你的手牌中的攻擊牌在打出前耗能減少 1 能量。",
    "aliases": [
     "躍躍欲試",
     "整装待战"
@@ -734,10 +755,9 @@
    "team": false,
    "keywords": [],
    "up": {
-    "calculationbase": "+1",
-    "calculationextra": "+3"
+    "block": "+5"
    },
-   "improved": "獲得 16 點格擋。 你每有一層力量，就額外獲得 8 點格擋。"
+   "improved": "獲得 20 點格擋。 你的手牌中的攻擊牌在打出前耗能減少 1 能量。"
   },
   {
    "id": "FEED",
@@ -805,7 +825,7 @@
    "en": "Fight Me!",
    "cn": "与我一战！",
    "color": "ironclad",
-   "text": "造成 2 次 5 點傷害。 獲得 3 層力量。 敵人獲得 1 層力量。",
+   "text": "造成 5 點傷害 2 次。 獲得 3 層力量。 敵人獲得 1 層力量。",
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -815,7 +835,7 @@
     "damage": "+1",
     "strength": "+1"
    },
-   "improved": "造成 2 次 6 點傷害。 獲得 4 層力量。 敵人獲得 1 層力量。"
+   "improved": "造成 6 點傷害 2 次。 獲得 4 層力量。 敵人獲得 1 層力量。"
   },
   {
    "id": "FLAME_BARRIER",
@@ -843,7 +863,7 @@
    "en": "Forgotten Ritual",
    "cn": "被遗忘的仪式",
    "color": "ironclad",
-   "text": "獲得 3 能量。",
+   "text": "如果你本回合消耗了一張牌，則獲得 3 能量。",
    "aliases": [
     "被遺忘的儀式",
     "失传仪式"
@@ -858,7 +878,7 @@
    "up": {
     "energy": "+1"
    },
-   "improved": "獲得 4 能量。"
+   "improved": "如果你本回合消耗了一張牌，則獲得 4 能量。"
   },
   {
    "id": "HAVOC",
@@ -1082,7 +1102,7 @@
    "en": "Juggling",
    "cn": "杂耍",
    "color": "ironclad",
-   "text": "將你每回合打出的第三張攻擊牌的一張複製品會加入你的手牌。",
+   "text": "每回合你打出第三張攻擊牌時，將該牌的一張複製品加入你的手牌。",
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1474,7 +1494,7 @@
    "team": false,
    "keywords": [],
    "up": {
-    "repeat": "+1"
+    "hitcount": "+1"
    },
    "improved": "造成 5 點傷害。 若你本回合失去過生命， 則此牌會擊中 3 次。"
   },
@@ -1585,7 +1605,7 @@
    "en": "Sword Boomerang",
    "cn": "飞剑回旋镖",
    "color": "ironclad",
-   "text": "對一名隨機敵人造成 3 次 3 點傷害。",
+   "text": "對一名隨機敵人造成 3 點傷害 3 次。",
    "aliases": [
     "飛劍迴旋鏢",
     "回力剑"
@@ -1596,9 +1616,9 @@
    "team": false,
    "keywords": [],
    "up": {
-    "repeat": "+1"
+    "hitcount": "+1"
    },
-   "improved": "對一名隨機敵人造成 4 次 3 點傷害。"
+   "improved": "對一名隨機敵人造成 3 點傷害 4 次。"
   },
   {
    "id": "TANK",
@@ -1669,7 +1689,7 @@
    "en": "Thrash",
    "cn": "痛殴",
    "color": "ironclad",
-   "text": "造成 2 次 4 點傷害。 隨機消耗你手牌中的一張攻擊牌，並將其傷害加到此牌上。",
+   "text": "造成 4 點傷害 2 次。 消耗你手牌中的一張隨機攻擊牌，並將其傷害加到此牌上。",
    "aliases": [
     "痛毆",
     "狂击"
@@ -1682,7 +1702,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "造成 2 次 6 點傷害。 隨機消耗你手牌中的一張攻擊牌，並將其傷害加到此牌上。"
+   "improved": "造成 6 點傷害 2 次。 消耗你手牌中的一張隨機攻擊牌，並將其傷害加到此牌上。"
   },
   {
    "id": "THUNDERCLAP",
@@ -1755,7 +1775,7 @@
    "en": "Twin Strike",
    "cn": "双重打击",
    "color": "ironclad",
-   "text": "造成 2 次 5 點傷害。",
+   "text": "造成 5 點傷害 2 次。",
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -1764,7 +1784,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "造成 2 次 7 點傷害。"
+   "improved": "造成 7 點傷害 2 次。"
   },
   {
    "id": "UNMOVABLE",
@@ -1990,7 +2010,7 @@
    "en": "Anticipate",
    "cn": "预判",
    "color": "silent",
-   "text": "在本回合獲得 2 層敏捷。",
+   "text": "本回合獲得 2 層敏捷。",
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -1999,7 +2019,7 @@
    "up": {
     "dexterity": "+2"
    },
-   "improved": "在本回合獲得 4 層敏捷。"
+   "improved": "本回合獲得 4 層敏捷。"
   },
   {
    "id": "ASSASSINATE",
@@ -2146,7 +2166,7 @@
    "en": "Bouncing Flask",
    "cn": "弹跳药瓶",
    "color": "silent",
-   "text": "對一名隨機敵人施加 3 層中毒，重複 3 次。",
+   "text": "對隨機敵人施加 3 層中毒 3 次。",
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -2155,7 +2175,7 @@
    "up": {
     "repeat": "+1"
    },
-   "improved": "對一名隨機敵人施加 3 層中毒，重複 4 次。"
+   "improved": "對隨機敵人施加 3 層中毒 4 次。"
   },
   {
    "id": "BUBBLE_BUBBLE",
@@ -2259,7 +2279,7 @@
    "en": "Concoct",
    "cn": "调制",
    "color": "silent",
-   "text": "選擇另一名玩家。本回合每當該玩家的攻擊造成未被格擋的傷害時，就會施加 3 層中毒。",
+   "text": "選擇另一名玩家。本回合每當該玩家的攻擊牌造成未被格擋的傷害時，就會施加 3 層中毒。",
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -2268,7 +2288,7 @@
    "up": {
     "concoctpower": "+1"
    },
-   "improved": "選擇另一名玩家。本回合每當該玩家的攻擊造成未被格擋的傷害時，就會施加 4 層中毒。"
+   "improved": "選擇另一名玩家。本回合每當該玩家的攻擊牌造成未被格擋的傷害時，就會施加 4 層中毒。"
   },
   {
    "id": "CORROSIVE_WAVE",
@@ -2295,7 +2315,7 @@
    "en": "Dagger Spray",
    "cn": "匕首雨",
    "color": "silent",
-   "text": "對所有敵人造成 2 次 4 點傷害。",
+   "text": "對所有敵人造成 4 點傷害 2 次。",
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -2304,7 +2324,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "對所有敵人造成 2 次 6 點傷害。"
+   "improved": "對所有敵人造成 6 點傷害 2 次。"
   },
   {
    "id": "DAGGER_THROW",
@@ -2482,7 +2502,7 @@
    "en": "Expertise",
    "cn": "独门技术",
    "color": "silent",
-   "text": "抽 2 張牌。 這些牌會在本回合獲得保留。",
+   "text": "抽 2 張牌。 本回合保留你的手牌。",
    "aliases": [
     "獨門技術",
     "专业知识"
@@ -2495,7 +2515,7 @@
    "up": {
     "cards": "+1"
    },
-   "improved": "抽 3 張牌。 這些牌會在本回合獲得保留。"
+   "improved": "抽 3 張牌。 本回合保留你的手牌。"
   },
   {
    "id": "EXPOSE",
@@ -2855,17 +2875,18 @@
    "en": "Memento Mori",
    "cn": "铭记死亡",
    "color": "silent",
-   "text": "造成 9 點傷害。 本回合每丟棄過一張牌，就額外造成 4 點傷害。",
+   "text": "對生命最低的敵人造成 19 點傷害。",
    "type": "攻擊",
-   "cost": 1,
+   "cost": 3,
    "stars": null,
    "team": false,
-   "keywords": [],
+   "keywords": [
+    "奇巧"
+   ],
    "up": {
-    "calculationbase": "+2",
-    "extradamage": "+1"
+    "damage": "+4"
    },
-   "improved": "造成 9 點傷害。 本回合每丟棄過一張牌，就額外造成 5 點傷害。"
+   "improved": "對生命最低的敵人造成 23 點傷害。"
   },
   {
    "id": "MIRAGE",
@@ -2934,7 +2955,7 @@
    "en": "Nightmare",
    "cn": "夜魇",
    "color": "silent",
-   "text": "選擇一張牌。 下回合，將該牌的 3 張複製牌加入你的手牌。",
+   "text": "選擇一張牌。 下回合，將該牌的 3 張複製品加入你的手牌。",
    "aliases": [
     "夜魘",
     "梦魇"
@@ -2998,7 +3019,7 @@
    "en": "Phantom Blades",
    "cn": "幻影之刃",
    "color": "silent",
-   "text": "小刀獲得保留。 你每回合打出的第一張小刀額外造成 9 點傷害。",
+   "text": "小刀獲得保留。 你每回合打出的第一張小刀額外造成 8 點傷害。",
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -3007,7 +3028,7 @@
    "up": {
     "phantombladespower": "+3"
    },
-   "improved": "小刀獲得保留。 你每回合打出的第一張小刀額外造成 12 點傷害。"
+   "improved": "小刀獲得保留。 你每回合打出的第一張小刀額外造成 11 點傷害。"
   },
   {
    "id": "PIERCING_WAIL",
@@ -3180,7 +3201,7 @@
    "en": "Ricochet",
    "cn": "连续反弹",
    "color": "silent",
-   "text": "對一名隨機敵人造成 4 次 3 點傷害。",
+   "text": "對一名隨機敵人造成 3 點傷害 4 次。",
    "aliases": [
     "連續反彈",
     "弹射"
@@ -3193,9 +3214,9 @@
     "奇巧"
    ],
    "up": {
-    "repeat": "+1"
+    "hitcount": "+1"
    },
-   "improved": "對一名隨機敵人造成 5 次 3 點傷害。"
+   "improved": "對一名隨機敵人造成 3 點傷害 5 次。"
   },
   {
    "id": "SERPENT_FORM",
@@ -3225,7 +3246,7 @@
    "en": "Shadowmeld",
    "cn": "融入暗影",
    "color": "silent",
-   "text": "在本回合你的格擋獲得量加倍。",
+   "text": "本回合你的格擋獲得量加倍。",
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -3355,7 +3376,7 @@
    "en": "Speedster",
    "cn": "速行者",
    "color": "silent",
-   "text": "每當你在自己的回合抽一張牌時，對所有敵人造成 2 點傷害。",
+   "text": "每當你在自己的回合抽一張牌時，對所有敵人造成 3 點傷害。",
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -3558,7 +3579,7 @@
    "en": "Tracking",
    "cn": "跟踪",
    "color": "silent",
-   "text": "虛弱狀態的敵人受到攻擊牌的傷害增加 50%。",
+   "text": "虛弱狀態的敵人受到你攻擊牌的傷害增加 50%。",
    "aliases": [
     "跟蹤",
     "追踪"
@@ -3699,7 +3720,7 @@
    "en": "Astral Pulse",
    "cn": "星界脉冲",
    "color": "regent",
-   "text": "對所有敵人造成 2 次 6 點傷害。",
+   "text": "對所有敵人造成 6 點傷害 2 次。",
    "type": "攻擊",
    "cost": 0,
    "stars": 3,
@@ -3708,7 +3729,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "對所有敵人造成 2 次 8 點傷害。"
+   "improved": "對所有敵人造成 8 點傷害 2 次。"
   },
   {
    "id": "BEAT_INTO_SHAPE",
@@ -3717,7 +3738,7 @@
    "en": "Beat into Shape",
    "cn": "锻打成型",
    "color": "regent",
-   "text": "造成 5 點傷害。 鑄造 5。 在本回合內每擊中過此敵人一次，就額外鑄造 5。",
+   "text": "造成 5 點傷害。 鑄造 5。 本回合內，此前你每擊中過此敵人一次，就額外鑄造 5。",
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -3728,7 +3749,7 @@
     "calculationbase": "+2",
     "calculationextra": "+2"
    },
-   "improved": "造成 7 點傷害。 鑄造 7。 在本回合內每擊中過此敵人一次，就額外鑄造 7。"
+   "improved": "造成 7 點傷害。 鑄造 7。 本回合內，此前你每擊中過此敵人一次，就額外鑄造 7。"
   },
   {
    "id": "BEGONE",
@@ -3863,16 +3884,16 @@
    "en": "Celestial Might",
    "cn": "天穹之力",
    "color": "regent",
-   "text": "造成 3 次 6 點傷害。",
+   "text": "造成 6 點傷害 3 次。",
    "type": "攻擊",
    "cost": 2,
    "stars": null,
    "team": false,
    "keywords": [],
    "up": {
-    "repeat": "+1"
+    "hitcount": "+1"
    },
-   "improved": "造成 4 次 6 點傷害。"
+   "improved": "造成 6 點傷害 4 次。"
   },
   {
    "id": "CHARGE",
@@ -4016,7 +4037,7 @@
    "en": "Convergence",
    "cn": "汇流",
    "color": "regent",
-   "text": "下回合， 獲得 1 能量 和 1 星辰。 在本回合保留你的手牌。",
+   "text": "下回合， 獲得 1 能量 和 1 星辰。 本回合保留你的手牌。",
    "aliases": [
     "匯流",
     "收敛"
@@ -4029,7 +4050,7 @@
    "up": {
     "stars": "+1"
    },
-   "improved": "下回合， 獲得 1 能量 和 2 星辰。 在本回合保留你的手牌。"
+   "improved": "下回合， 獲得 1 能量 和 2 星辰。 本回合保留你的手牌。"
   },
   {
    "id": "COSMIC_INDIFFERENCE",
@@ -4074,7 +4095,7 @@
    "en": "Crescent Spear",
    "cn": "新月长矛",
    "color": "regent",
-   "text": "造成 8 點傷害。 你的牌中每有一張耗能為 1 星辰 的牌，就額外造成 2 點傷害。",
+   "text": "造成 8 點傷害。 你每擁有一張需花費 1 星辰 的牌，就額外造成 2 點傷害。",
    "type": "攻擊",
    "cost": 1,
    "stars": 1,
@@ -4083,7 +4104,7 @@
    "up": {
     "extradamage": "+1"
    },
-   "improved": "造成 8 點傷害。 你的牌中每有一張耗能為 1 星辰 的牌，就額外造成 3 點傷害。"
+   "improved": "造成 8 點傷害。 你每擁有一張需花費 1 星辰 的牌，就額外造成 3 點傷害。"
   },
   {
    "id": "CRUSH_UNDER",
@@ -4567,7 +4588,7 @@
    "en": "Knockout Blow",
    "cn": "决胜一击",
    "color": "regent",
-   "text": "造成 30 點傷害。 若此牌殺死敵人，就獲得 5 星辰。",
+   "text": "造成 30 點傷害。 若此牌殺死一名敵人，就獲得 5 星辰。",
    "aliases": [
     "決勝一擊",
     "终结重拳"
@@ -4580,7 +4601,7 @@
    "up": {
     "damage": "+8"
    },
-   "improved": "造成 38 點傷害。 若此牌殺死敵人，就獲得 5 星辰。"
+   "improved": "造成 38 點傷害。 若此牌殺死一名敵人，就獲得 5 星辰。"
   },
   {
    "id": "KNOW_THY_PLACE",
@@ -4728,7 +4749,7 @@
    "en": "Monologue",
    "cn": "独白",
    "color": "regent",
-   "text": "本回合每當你打出一張牌時，獲得 1 層力量。",
+   "text": "本回合每當你打出一張牌時，本回合內獲得 1 層力量。",
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -4881,7 +4902,7 @@
    "en": "Pillar of Creation",
    "cn": "创世之柱",
    "color": "regent",
-   "text": "你每次創造一張牌時，獲得 2 點格擋。",
+   "text": "每當你創造一張牌時，獲得 2 點格擋。",
    "aliases": [
     "創世之柱",
     "创造之柱"
@@ -4894,7 +4915,7 @@
    "up": {
     "block": "+1"
    },
-   "improved": "你每次創造一張牌時，獲得 3 點格擋。"
+   "improved": "每當你創造一張牌時，獲得 3 點格擋。"
   },
   {
    "id": "PLOT",
@@ -4997,7 +5018,7 @@
    "en": "Reflect",
    "cn": "倒映",
    "color": "regent",
-   "text": "獲得 15 點格擋。 在本回合將被格擋的攻擊傷害反射給攻擊者。",
+   "text": "獲得 15 點格擋。 本回合將被格擋的攻擊傷害反射給攻擊者。",
    "type": "技能",
    "cost": 1,
    "stars": 3,
@@ -5006,7 +5027,7 @@
    "up": {
     "block": "+5"
    },
-   "improved": "獲得 20 點格擋。 在本回合將被格擋的攻擊傷害反射給攻擊者。"
+   "improved": "獲得 20 點格擋。 本回合將被格擋的攻擊傷害反射給攻擊者。"
   },
   {
    "id": "RESONANCE",
@@ -5104,7 +5125,7 @@
    "en": "Seven Stars",
    "cn": "七星",
    "color": "regent",
-   "text": "對所有敵人造成 7 次 7 點傷害。",
+   "text": "對所有敵人造成 7 點傷害 7 次。",
    "type": "攻擊",
    "cost": 2,
    "stars": 7,
@@ -5199,7 +5220,7 @@
    "en": "Stardust",
    "cn": "星尘",
    "color": "regent",
-   "text": "對一名隨機敵人造成 X 次 5 點傷害。",
+   "text": "對一名隨機敵人造成 5 點傷害 X 次。",
    "type": "攻擊",
    "cost": 0,
    "stars": "X",
@@ -5208,7 +5229,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "對一名隨機敵人造成 X 次 7 點傷害。"
+   "improved": "對一名隨機敵人造成 7 點傷害 X 次。"
   },
   {
    "id": "STRIKE_REGENT",
@@ -5373,7 +5394,7 @@
    "en": "Tyranny",
    "cn": "暴政",
    "color": "regent",
-   "text": "在你的回合開始時，抽 1 張牌並消耗你手牌中的 1 張牌。",
+   "text": "在你的回合開始時，抽 1 張牌並從你的手牌中消耗 1 張牌。",
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -5411,7 +5432,7 @@
    "en": "Void Form",
    "cn": "虚空形态",
    "color": "regent",
-   "text": "結束你的回合。 你每回合打出的第一張牌均可免費打出。",
+   "text": "結束你的回合。 你每回合打出的前 2 張牌均可免費打出。",
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -5488,7 +5509,7 @@
    "en": "Blight Strike",
    "cn": "荒疫打击",
    "color": "necrobinder",
-   "text": "造成 8 點傷害。 施加與所造成傷害等量的惡兆。",
+   "text": "造成 9 點傷害。 施加與所造成傷害等量的惡兆。",
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -5497,7 +5518,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "造成 10 點傷害。 施加與所造成傷害等量的惡兆。"
+   "improved": "造成 11 點傷害。 施加與所造成傷害等量的惡兆。"
   },
   {
    "id": "BODYGUARD",
@@ -5740,7 +5761,7 @@
    "en": "Death's Door",
    "cn": "死亡之门",
    "color": "necrobinder",
-   "text": "獲得 6 點格擋。 若你本回合有施加過惡兆，就額外獲得 2 次格擋。",
+   "text": "獲得 6 點格擋。 若你本回合有施加過惡兆，則額外獲得 2 次格擋。",
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -5749,7 +5770,7 @@
    "up": {
     "block": "+1"
    },
-   "improved": "獲得 7 點格擋。 若你本回合有施加過惡兆，就額外獲得 2 次格擋。"
+   "improved": "獲得 7 點格擋。 若你本回合有施加過惡兆，則額外獲得 2 次格擋。"
   },
   {
    "id": "DEATH_MARCH",
@@ -5758,17 +5779,17 @@
    "en": "Death March",
    "cn": "死亡行军",
    "color": "necrobinder",
-   "text": "造成 8 點傷害。 本回合每抽一張牌，就額外造成 4 點傷害。",
+   "text": "造成 4 點傷害。 本回合每抽一張牌，就額外造成 4 點傷害。",
    "type": "攻擊",
-   "cost": 1,
+   "cost": 0,
    "stars": null,
    "team": false,
    "keywords": [],
    "up": {
-    "calculationbase": "+1",
+    "calculationbase": "+2",
     "extradamage": "+2"
    },
-   "improved": "造成 8 點傷害。 本回合每抽一張牌，就額外造成 6 點傷害。"
+   "improved": "造成 4 點傷害。 本回合每抽一張牌，就額外造成 6 點傷害。"
   },
   {
    "id": "DEBILITATE",
@@ -6071,12 +6092,12 @@
    "en": "Fear",
    "cn": "恐惧",
    "color": "necrobinder",
-   "text": "造成 7 點傷害。 施加 1 層易傷。",
+   "text": "施加 2 層易傷。",
    "aliases": [
     "恐懼",
     "惊惧"
    ],
-   "type": "攻擊",
+   "type": "技能",
    "cost": 1,
    "stars": null,
    "team": false,
@@ -6084,10 +6105,9 @@
     "虛無"
    ],
    "up": {
-    "damage": "+1",
     "vulnerable": "+1"
    },
-   "improved": "造成 8 點傷害。 施加 2 層易傷。"
+   "improved": "施加 3 層易傷。"
   },
   {
    "id": "FETCH",
@@ -6640,7 +6660,7 @@
    "en": "Rattle",
    "cn": "猛晃",
    "color": "necrobinder",
-   "text": "奧斯提造成 7 點傷害。 本回合內他每攻擊過一次，就額外擊中一次。",
+   "text": "奧斯提造成 7 點傷害。 本回合內此前他每攻擊過一次，就額外擊中一次。",
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6649,7 +6669,7 @@
    "up": {
     "ostydamage": "+2"
    },
-   "improved": "奧斯提造成 9 點傷害。 本回合內他每攻擊過一次，就額外擊中一次。"
+   "improved": "奧斯提造成 9 點傷害。 本回合內此前他每攻擊過一次，就額外擊中一次。"
   },
   {
    "id": "REANIMATE",
@@ -6756,7 +6776,7 @@
    "en": "Sacrifice",
    "cn": "牺牲",
    "color": "necrobinder",
-   "text": "若奧斯提存活，他會死亡，且你獲得等量於其最大生命三倍的格擋。",
+   "text": "若奧斯提存活，他會死亡，且你獲得相當於其最大生命三倍的格擋。",
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -6795,16 +6815,17 @@
    "en": "Sculpting Strike",
    "cn": "雕琢打击",
    "color": "necrobinder",
-   "text": "造成 9 點傷害。 為你手牌中的一張牌附加虛無。",
+   "text": "造成 9 點傷害。 為你手牌中的 1 張牌附加虛無。",
    "type": "攻擊",
    "cost": 1,
    "stars": null,
    "team": false,
    "keywords": [],
    "up": {
-    "damage": "+3"
+    "damage": "+3",
+    "cards": "+1"
    },
-   "improved": "造成 12 點傷害。 為你手牌中的一張牌附加虛無。"
+   "improved": "造成 12 點傷害。 為你手牌中的 2 張牌附加虛無。"
   },
   {
    "id": "SEANCE",
@@ -7012,18 +7033,18 @@
    "en": "Sow",
    "cn": "播种",
    "color": "necrobinder",
-   "text": "對所有敵人造成 8 點傷害。",
+   "text": "對所有敵人造成 12 點傷害。",
    "type": "攻擊",
-   "cost": 1,
+   "cost": 2,
    "stars": null,
    "team": false,
    "keywords": [
     "保留"
    ],
    "up": {
-    "damage": "+3"
+    "damage": "+4"
    },
-   "improved": "對所有敵人造成 11 點傷害。"
+   "improved": "對所有敵人造成 16 點傷害。"
   },
   {
    "id": "SPIRIT_OF_ASH",
@@ -7190,7 +7211,7 @@
    "en": "Underworld",
    "cn": "幽冥之界",
    "color": "necrobinder",
-   "text": "在本回合每當其他玩家造成攻擊傷害時，施加等量惡兆。",
+   "text": "本回合每當其他玩家造成攻擊傷害時，施加等量惡兆。",
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -7641,16 +7662,12 @@
   },
   {
    "id": "COOLANT",
-   "name": "冷卻液",
+   "name": "冷卻劑",
    "rarity": "稀有",
    "en": "Coolant",
    "cn": "冷却剂",
    "color": "defect",
    "text": "在你的回合開始時，你每擁有一種不同的充能球，就獲得 2 點格擋。",
-   "aliases": [
-    "冷卻劑",
-    "冷却液"
-   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -8041,7 +8058,7 @@
    "en": "Gunk Up",
    "cn": "污秽攻击",
    "color": "defect",
-   "text": "造成 3 次 4 點傷害。 將一張黏液覆體加入你的棄牌堆。",
+   "text": "造成 4 點傷害 3 次。 將一張黏液覆體加入你的棄牌堆。",
    "aliases": [
     "污穢攻擊",
     "污泥覆体"
@@ -8054,7 +8071,7 @@
    "up": {
     "damage": "+1"
    },
-   "improved": "造成 3 次 5 點傷害。 將一張黏液覆體加入你的棄牌堆。"
+   "improved": "造成 5 點傷害 3 次。 將一張黏液覆體加入你的棄牌堆。"
   },
   {
    "id": "HAILSTORM",
@@ -8063,7 +8080,7 @@
    "en": "Hailstorm",
    "cn": "冰雹风暴",
    "color": "defect",
-   "text": "在你的回合結束時，若你擁有冰霜，對所有敵人造成 6 點傷害。",
+   "text": "在你的回合結束時，若你擁有冰霜，則對所有敵人造成 6 點傷害。",
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -8072,7 +8089,7 @@
    "up": {
     "hailstormpower": "+2"
    },
-   "improved": "在你的回合結束時，若你擁有冰霜，對所有敵人造成 8 點傷害。"
+   "improved": "在你的回合結束時，若你擁有冰霜，則對所有敵人造成 8 點傷害。"
   },
   {
    "id": "HELIX_DRILL",
@@ -8166,7 +8183,7 @@
    "en": "Hyperbeam",
    "cn": "超能光束",
    "color": "defect",
-   "text": "對所有敵人造成 24 點傷害。 失去 3 層集中。",
+   "text": "對所有敵人造成 24 點傷害。 本回合失去 3 層集中。",
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -8175,7 +8192,7 @@
    "up": {
     "damage": "+6"
    },
-   "improved": "對所有敵人造成 30 點傷害。 失去 3 層集中。"
+   "improved": "對所有敵人造成 30 點傷害。 本回合失去 3 層集中。"
   },
   {
    "id": "ICE_LANCE",
@@ -8246,7 +8263,7 @@
    "en": "Iteration",
    "cn": "迭代",
    "color": "defect",
-   "text": "每回合第一次抽到狀態牌時，抽 2 張牌。",
+   "text": "你每回合第一次抽到狀態牌時，抽 2 張牌。",
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -8255,7 +8272,7 @@
    "up": {
     "iterationpower": "+1"
    },
-   "improved": "每回合第一次抽到狀態牌時，抽 3 張牌。"
+   "improved": "你每回合第一次抽到狀態牌時，抽 3 張牌。"
   },
   {
    "id": "LEAP",
@@ -8282,7 +8299,7 @@
    "en": "Lightning Rod",
    "cn": "引雷针",
    "color": "defect",
-   "text": "獲得 4 點格擋。 下回合開始時，凝聚 1 個閃電。",
+   "text": "獲得 4 點格擋。 接下來 2 個回合開始時，凝聚 1 個閃電。",
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8291,7 +8308,7 @@
    "up": {
     "block": "+3"
    },
-   "improved": "獲得 7 點格擋。 下回合開始時，凝聚 1 個閃電。"
+   "improved": "獲得 7 點格擋。 接下來 2 個回合開始時，凝聚 1 個閃電。"
   },
   {
    "id": "LOOP",
@@ -8542,7 +8559,7 @@
    "en": "Refract",
    "cn": "折射",
    "color": "defect",
-   "text": "造成 2 次 10 點傷害。 凝聚 2 個玻璃。",
+   "text": "造成 10 點傷害 2 次。 凝聚 2 個玻璃。",
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -8551,7 +8568,7 @@
    "up": {
     "damage": "+3"
    },
-   "improved": "造成 2 次 13 點傷害。 凝聚 2 個玻璃。"
+   "improved": "造成 13 點傷害 2 次。 凝聚 2 個玻璃。"
   },
   {
    "id": "ROCKET_PUNCH",
@@ -8800,7 +8817,7 @@
    "en": "Sunder",
    "cn": "分离",
    "color": "defect",
-   "text": "造成 26 點傷害。 若此牌殺死敵人，就獲得 3 能量。",
+   "text": "造成 26 點傷害。 若此牌殺死一名敵人，就獲得 3 能量。",
    "aliases": [
     "分離"
    ],
@@ -8812,7 +8829,7 @@
    "up": {
     "damage": "+8"
    },
-   "improved": "造成 34 點傷害。 若此牌殺死敵人，就獲得 3 能量。"
+   "improved": "造成 34 點傷害。 若此牌殺死一名敵人，就獲得 3 能量。"
   },
   {
    "id": "SUPERCRITICAL",
@@ -8867,7 +8884,7 @@
    "en": "Synchronize",
    "cn": "同步",
    "color": "defect",
-   "text": "在本回合你每擁有一種不同的充能球，就獲得 1 層集中。",
+   "text": "本回合你每擁有一種不同的充能球，就獲得 1 層集中。",
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8876,7 +8893,7 @@
    "up": {
     "calculationextra": "+1"
    },
-   "improved": "在本回合你每擁有一種不同的充能球，就獲得 2 層集中。"
+   "improved": "本回合你每擁有一種不同的充能球，就獲得 2 層集中。"
   },
   {
    "id": "SYNTHESIS",
@@ -9001,7 +9018,7 @@
    "en": "Uproar",
    "cn": "骚动",
    "color": "defect",
-   "text": "造成 2 次 6 點傷害。 打出你抽牌堆中的一張隨機攻擊牌。",
+   "text": "造成 6 點傷害 2 次。 打出你抽牌堆中的一張隨機攻擊牌。",
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -9010,7 +9027,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "造成 2 次 8 點傷害。 打出你抽牌堆中的一張隨機攻擊牌。"
+   "improved": "造成 8 點傷害 2 次。 打出你抽牌堆中的一張隨機攻擊牌。"
   },
   {
    "id": "VOLTAIC",
@@ -9072,6 +9089,1877 @@
     "cost": 0
    },
    "improved": ""
+  },
+  {
+   "id": "ALL_IS_WELL",
+   "name": "一切安好",
+   "rarity": "罕見",
+   "en": "All Is Well",
+   "cn": "万事无忧",
+   "color": "fool",
+   "text": "每當你創造一張悲傷時，獲得 4 點格擋。",
+   "aliases": [
+    "萬事無憂"
+   ],
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "alliswellpower": "+2"
+   },
+   "improved": "每當你創造一張悲傷時，獲得 6 點格擋。"
+  },
+  {
+   "id": "ANGUISH",
+   "name": "苦楚",
+   "rarity": "罕見",
+   "en": "Anguish",
+   "cn": "苦闷",
+   "color": "fool",
+   "text": "造成 6 點傷害。 本場戰鬥中你每創造一張悲傷，就額外造成 6 點傷害。",
+   "aliases": [
+    "苦悶"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "calculationbase": "+2",
+    "extradamage": "+2"
+   },
+   "improved": "造成 6 點傷害。 本場戰鬥中你每創造一張悲傷，就額外造成 8 點傷害。"
+  },
+  {
+   "id": "ARCHERY",
+   "name": "箭術",
+   "rarity": "稀有",
+   "en": "Archery",
+   "cn": "箭术",
+   "color": "fool",
+   "text": "在你的回合開始時，獲得 6 層瞄準。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "aimpower": "+2"
+   },
+   "improved": "在你的回合開始時，獲得 8 層瞄準。"
+  },
+  {
+   "id": "ARROW_STAB",
+   "name": "箭矢刺擊",
+   "rarity": "普通",
+   "en": "Arrow Stab",
+   "cn": "箭矢戳击",
+   "color": "fool",
+   "text": "造成 14 點傷害。 獲得 6 層瞄準。",
+   "aliases": [
+    "箭矢戳擊",
+    "箭矢刺击"
+   ],
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3",
+    "aimpower": "+2"
+   },
+   "improved": "造成 17 點傷害。 獲得 8 層瞄準。"
+  },
+  {
+   "id": "BLOSSOM_SHOT",
+   "name": "綻花射擊",
+   "rarity": "罕見",
+   "en": "Blossom Shot",
+   "cn": "绽放射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 14 點傷害，並獲得與造成傷害等量的伸展。",
+   "aliases": [
+    "綻放射擊",
+    "绽花射击"
+   ],
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+4"
+   },
+   "improved": "射出一支箭矢，造成 18 點傷害，並獲得與造成傷害等量的伸展。"
+  },
+  {
+   "id": "BLOT_OUT_THE_SKY",
+   "name": "遮天蔽日",
+   "rarity": "罕見",
+   "en": "Blot out the Sky",
+   "cn": "遮天蔽日",
+   "color": "fool",
+   "text": "將一張可以射出箭矢的隨機卡牌加入你的手牌。本回合可免費打出。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cost": 0
+   },
+   "improved": ""
+  },
+  {
+   "id": "BOUNCE",
+   "name": "蹦跳",
+   "rarity": "稀有",
+   "en": "Bounce",
+   "cn": "弹跳",
+   "color": "fool",
+   "text": "獲得 8 層伸展。 在你的下回合開始時，將此牌放回你的手牌。",
+   "aliases": [
+    "彈跳"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "stretchpower": "+3"
+   },
+   "improved": "獲得 11 層伸展。 在你的下回合開始時，將此牌放回你的手牌。"
+  },
+  {
+   "id": "BOW_SMACK",
+   "name": "弓身敲擊",
+   "rarity": "普通",
+   "en": "Bow Smack",
+   "cn": "持弓猛击",
+   "color": "fool",
+   "text": "造成 8 點傷害。 若敵人處於貫穿狀態，則獲得 1 能量。",
+   "aliases": [
+    "持弓猛擊",
+    "弓身敲击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "造成 11 點傷害。 若敵人處於貫穿狀態，則獲得 1 能量。"
+  },
+  {
+   "id": "BRACE",
+   "name": "穩住架勢",
+   "rarity": "罕見",
+   "en": "Brace",
+   "cn": "绷紧",
+   "color": "fool",
+   "text": "獲得 8 層瞄準 X 次。",
+   "aliases": [
+    "繃緊",
+    "稳住架势"
+   ],
+   "type": "技能",
+   "cost": "X",
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "aimpower": "+3"
+   },
+   "improved": "獲得 11 層瞄準 X 次。"
+  },
+  {
+   "id": "BRIGHTEN_UP",
+   "name": "打起精神",
+   "rarity": "稀有",
+   "en": "Brighten Up",
+   "cn": "活跃气氛",
+   "color": "fool",
+   "text": "將 2 張悲傷加入你的手牌。 將 2 張喜悅加入你的手牌。",
+   "aliases": [
+    "活躍氣氛"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "joy": "+1"
+   },
+   "improved": "將 2 張悲傷加入你的手牌。 將 3 張喜悅加入你的手牌。"
+  },
+  {
+   "id": "CHO_BARBS",
+   "name": "啾倒刺",
+   "rarity": "普通",
+   "en": "Cho Barbs",
+   "cn": "啾 尖刺",
+   "color": "fool",
+   "text": "獲得 8 點格擋。 本回合獲得 2 層荊棘。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+2",
+    "chobarbspower": "+1"
+   },
+   "improved": "獲得 10 點格擋。 本回合獲得 3 層荊棘。"
+  },
+  {
+   "id": "CHO_CHORUS",
+   "name": "啾副歌",
+   "rarity": "稀有",
+   "en": "Cho Chorus",
+   "cn": "啾 副歌",
+   "color": "fool",
+   "text": "獲得 10 點格擋。 打出你手牌中所有的「哇」和「嘰」牌。",
+   "type": "技能",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+4"
+   },
+   "improved": "獲得 14 點格擋。 打出你手牌中所有的「哇」和「嘰」牌。"
+  },
+  {
+   "id": "CHO_FIRM",
+   "name": "啾堅定",
+   "rarity": "普通",
+   "en": "Cho Firm",
+   "cn": "啾 坚定",
+   "color": "fool",
+   "text": "獲得 5 點格擋。 若你擁有箭矢，則額外獲得一次格擋。",
+   "aliases": [
+    "啾 堅定",
+    "啾坚定"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+2"
+   },
+   "improved": "獲得 7 點格擋。 若你擁有箭矢，則額外獲得一次格擋。"
+  },
+  {
+   "id": "CHO_KI",
+   "name": "啾嘰",
+   "rarity": "罕見",
+   "en": "Cho Ki",
+   "cn": "啾 叽",
+   "color": "fool",
+   "text": "獲得 8 點格擋。 重新獲得所有已消耗的伸展。",
+   "aliases": [
+    "啾 嘰",
+    "啾叽"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+3"
+   },
+   "improved": "獲得 11 點格擋。 重新獲得所有已消耗的伸展。"
+  },
+  {
+   "id": "CHO_LIMBS",
+   "name": "啾肢體",
+   "rarity": "罕見",
+   "en": "Cho Limbs",
+   "cn": "啾 四肢",
+   "color": "fool",
+   "text": "獲得 5 點格擋兩次。 若你擁有「哇」或「嘰」旋律，則此牌耗能減少 2 能量。",
+   "aliases": [
+    "啾肢体"
+   ],
+   "type": "技能",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+2"
+   },
+   "improved": "獲得 7 點格擋兩次。 若你擁有「哇」或「嘰」旋律，則此牌耗能減少 2 能量。"
+  },
+  {
+   "id": "CHO_READY",
+   "name": "啾預備",
+   "rarity": "普通",
+   "en": "Cho Ready",
+   "cn": "啾 就绪",
+   "color": "fool",
+   "text": "獲得 7 點格擋。 獲得 3 層瞄準。",
+   "aliases": [
+    "啾 就緒",
+    "啾预备"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+2",
+    "aimpower": "+1"
+   },
+   "improved": "獲得 9 點格擋。 獲得 4 層瞄準。"
+  },
+  {
+   "id": "CODA",
+   "name": "尾奏",
+   "rarity": "稀有",
+   "en": "Coda",
+   "cn": "终曲",
+   "color": "fool",
+   "text": "造成 45 點傷害。 你每擁有一種旋律，此牌耗能就減少 2 能量。",
+   "aliases": [
+    "終曲"
+   ],
+   "type": "攻擊",
+   "cost": 6,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+15"
+   },
+   "improved": "造成 60 點傷害。 你每擁有一種旋律，此牌耗能就減少 2 能量。"
+  },
+  {
+   "id": "COMPOST",
+   "name": "堆肥",
+   "rarity": "罕見",
+   "en": "Compost",
+   "cn": "堆肥",
+   "color": "fool",
+   "text": "每當任何角色死亡時，所有玩家獲得 1 能量。",
+   "type": "能力",
+   "cost": 0,
+   "stars": null,
+   "team": true,
+   "keywords": [],
+   "up": {
+    "energy": "+1"
+   },
+   "improved": "每當任何角色死亡時，所有玩家獲得 2 能量。"
+  },
+  {
+   "id": "COVERING_FIRE",
+   "name": "掩護火力",
+   "rarity": "稀有",
+   "en": "Covering Fire",
+   "cn": "火力掩护",
+   "color": "fool",
+   "text": "每當你射出箭矢時，盟友獲得 8 點格擋。",
+   "aliases": [
+    "火力掩護",
+    "掩护火力"
+   ],
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": true,
+   "keywords": [],
+   "up": {
+    "coveringfirepower": "+3"
+   },
+   "improved": "每當你射出箭矢時，盟友獲得 11 點格擋。"
+  },
+  {
+   "id": "DEEP_STRETCH",
+   "name": "深度伸展",
+   "rarity": "普通",
+   "en": "Deep Stretch",
+   "cn": "深度拉伸",
+   "color": "fool",
+   "text": "獲得 7 層伸展。 抽 1 張牌。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "stretchpower": "+3"
+   },
+   "improved": "獲得 10 層伸展。 抽 1 張牌。"
+  },
+  {
+   "id": "DEFEND_FOOL",
+   "name": "防禦",
+   "rarity": "基本",
+   "en": "Defend",
+   "cn": "防御",
+   "color": "fool",
+   "text": "獲得 5 點格擋。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+3"
+   },
+   "improved": "獲得 8 點格擋。"
+  },
+  {
+   "id": "DISLIKE_YOU",
+   "name": "討厭你",
+   "rarity": "罕見",
+   "en": "Dislike You",
+   "cn": "不喜欢你",
+   "color": "fool",
+   "text": "造成 8 點傷害。 該敵人受到的下一次射擊傷害增加 50%。",
+   "aliases": [
+    "不喜歡你",
+    "讨厌你"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1",
+    "dislikeyoupower": "+25"
+   },
+   "improved": "造成 9 點傷害。 該敵人受到的下一次射擊傷害增加 75%。"
+  },
+  {
+   "id": "DIVINE_SHOT",
+   "name": "神聖射擊",
+   "rarity": "遠古",
+   "en": "Divine Shot",
+   "cn": "神力射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 40 點傷害。",
+   "aliases": [
+    "神力射擊",
+    "神圣射击"
+   ],
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "保留"
+   ],
+   "up": {
+    "damage": "+10"
+   },
+   "improved": "射出一支箭矢，造成 50 點傷害。"
+  },
+  {
+   "id": "ECSTASY",
+   "name": "狂喜",
+   "rarity": "稀有",
+   "en": "Ecstasy",
+   "cn": "狂喜",
+   "color": "fool",
+   "text": "在你的回合開始時，將你手牌中隨機 1 張悲傷轉化為喜悅。",
+   "type": "能力",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cost": 1
+   },
+   "improved": ""
+  },
+  {
+   "id": "ENCORE",
+   "name": "安可",
+   "rarity": "稀有",
+   "en": "Encore",
+   "cn": "安可",
+   "color": "fool",
+   "text": "獲得 1 能量。 抽 2 張牌。 本回合你只能再打出 1 張牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "獲得 1 能量。 抽 3 張牌。 本回合你只能再打出 1 張牌。"
+  },
+  {
+   "id": "ENNUI",
+   "name": "百無聊賴",
+   "rarity": "稀有",
+   "en": "Ennui",
+   "cn": "倦怠",
+   "color": "fool",
+   "text": "在你的回合開始時，將 1 張悲傷加入你的手牌，並額外抽 2 張牌。",
+   "aliases": [
+    "百无聊赖"
+   ],
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "ennuipower": "+1"
+   },
+   "improved": "在你的回合開始時，將 1 張悲傷加入你的手牌，並額外抽 3 張牌。"
+  },
+  {
+   "id": "ENRAPTURE",
+   "name": "心醉神迷",
+   "rarity": "罕見",
+   "en": "Enrapture",
+   "cn": "欣喜若狂",
+   "color": "fool",
+   "text": "給予另一名玩家 6 層活力與 6 層伸展。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": true,
+   "keywords": [],
+   "up": {
+    "vigorpower": "+3",
+    "stretchpower": "+3"
+   },
+   "improved": "給予另一名玩家 9 層活力與 9 層伸展。"
+  },
+  {
+   "id": "ENSEMBLE",
+   "name": "合奏",
+   "rarity": "稀有",
+   "en": "Ensemble",
+   "cn": "大合唱",
+   "color": "fool",
+   "text": "其他玩家接下來打出的 4 張牌耗能為 0 能量。",
+   "type": "技能",
+   "cost": 3,
+   "stars": null,
+   "team": true,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "其他玩家接下來打出的 5 張牌耗能為 0 能量。"
+  },
+  {
+   "id": "EPIC_RETRIEVAL",
+   "name": "神技回收",
+   "rarity": "罕見",
+   "en": "Epic Retrieval",
+   "cn": "取箭神技",
+   "color": "fool",
+   "text": "造成 16 點傷害。 若此牌拔除了箭矢，則獲得 3 能量。",
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+5",
+    "energy": "+1"
+   },
+   "improved": "造成 21 點傷害。 若此牌拔除了箭矢，則獲得 4 能量。"
+  },
+  {
+   "id": "EXPLOSIVE_ARROWS",
+   "name": "爆炸箭矢",
+   "rarity": "罕見",
+   "en": "Explosive Arrows",
+   "cn": "爆炸箭矢",
+   "color": "fool",
+   "text": "每當你貫穿一名敵人時，對所有敵人造成 8 點傷害。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "explosivearrowspower": "+3"
+   },
+   "improved": "每當你貫穿一名敵人時，對所有敵人造成 11 點傷害。"
+  },
+  {
+   "id": "FLORESCENCE",
+   "name": "盛放",
+   "rarity": "稀有",
+   "en": "Florescence",
+   "cn": "怒放",
+   "color": "fool",
+   "text": "選擇你手牌中的一張牌，將其轉化為極致射擊。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "description_changed": true
+   },
+   "improved": "選擇你手牌中的一張牌，將其轉化為極致射擊+。"
+  },
+  {
+   "id": "FOOLISH_SHOT",
+   "name": "愚昧射擊",
+   "rarity": "基本",
+   "en": "Foolish Shot",
+   "cn": "愚蠢射击",
+   "color": "fool",
+   "text": "射出一支箭矢造成 15 點傷害。",
+   "aliases": [
+    "愚蠢射擊",
+    "愚昧射击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+5"
+   },
+   "improved": "射出一支箭矢造成 20 點傷害。"
+  },
+  {
+   "id": "GROWTH",
+   "name": "生長",
+   "rarity": "罕見",
+   "en": "Growth",
+   "cn": "生长",
+   "color": "fool",
+   "text": "獲得 9 點格擋。 將你手牌中隨機 1 張悲傷轉化為此牌的一張複製品。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+3"
+   },
+   "improved": "獲得 12 點格擋。 將你手牌中隨機 1 張悲傷轉化為此牌的一張複製品。"
+  },
+  {
+   "id": "HARMONIC_SHIELD",
+   "name": "和聲護盾",
+   "rarity": "罕見",
+   "en": "Harmonic Shield",
+   "cn": "和声之盾",
+   "color": "fool",
+   "text": "獲得 5 點格擋。 你每擁有一種旋律，就額外獲得一次格擋。",
+   "aliases": [
+    "和聲之盾",
+    "和声护盾"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+2"
+   },
+   "improved": "獲得 7 點格擋。 你每擁有一種旋律，就額外獲得一次格擋。"
+  },
+  {
+   "id": "HEAVY_SHOT",
+   "name": "沉重射擊",
+   "rarity": "罕見",
+   "en": "Heavy Shot",
+   "cn": "沉重射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 16 點傷害。 瞄準對此牌的效果為 3 倍。",
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1",
+    "aimmultiplier": "+1"
+   },
+   "improved": "射出一支箭矢，造成 17 點傷害。 瞄準對此牌的效果為 4 倍。"
+  },
+  {
+   "id": "HIDDEN_ROOTS",
+   "name": "隱藏根系",
+   "rarity": "罕見",
+   "en": "Hidden Roots",
+   "cn": "潜伏根系",
+   "color": "fool",
+   "text": "在你的回合開始時，獲得 3 層伸展。",
+   "aliases": [
+    "潛伏根系",
+    "隐藏根系"
+   ],
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "hiddenrootspower": "+1"
+   },
+   "improved": "在你的回合開始時，獲得 4 層伸展。"
+  },
+  {
+   "id": "HOBBLING_SHOT",
+   "name": "跛足射擊",
+   "rarity": "罕見",
+   "en": "Hobbling Shot",
+   "cn": "蹒跚射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 12 點傷害，並施加 1 層虛弱與易傷。",
+   "aliases": [
+    "蹣跚射擊",
+    "跛足射击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2",
+    "power": "+1"
+   },
+   "improved": "射出一支箭矢，造成 14 點傷害，並施加 2 層虛弱與易傷。"
+  },
+  {
+   "id": "HONING",
+   "name": "磨練",
+   "rarity": "稀有",
+   "en": "Honing",
+   "cn": "磨砺",
+   "color": "fool",
+   "text": "箭矢造成雙倍傷害。",
+   "aliases": [
+    "磨礪",
+    "磨练"
+   ],
+   "type": "能力",
+   "cost": 3,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cost": 2
+   },
+   "improved": ""
+  },
+  {
+   "id": "JEST",
+   "name": "戲謔",
+   "rarity": "普通",
+   "en": "Jest",
+   "cn": "说笑",
+   "color": "fool",
+   "text": "獲得 15 點格擋。 將 1 張悲傷加入你的手牌。",
+   "aliases": [
+    "說笑",
+    "戏谑"
+   ],
+   "type": "技能",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+4"
+   },
+   "improved": "獲得 19 點格擋。 將 1 張悲傷加入你的手牌。"
+  },
+  {
+   "id": "KI_CHANT",
+   "name": "嘰吟唱",
+   "rarity": "普通",
+   "en": "Ki Chant",
+   "cn": "叽 唱诵",
+   "color": "fool",
+   "text": "查看你抽牌堆頂部的 3 張牌。選擇 1 張加入你的手牌，並丟棄其餘的牌。",
+   "aliases": [
+    "嘰 唱誦",
+    "叽吟唱"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "查看你抽牌堆頂部的 4 張牌。選擇 1 張加入你的手牌，並丟棄其餘的牌。"
+  },
+  {
+   "id": "KI_HOP",
+   "name": "嘰跳躍",
+   "rarity": "普通",
+   "en": "Ki Hop",
+   "cn": "叽 跳跃",
+   "color": "fool",
+   "text": "造成 7 點傷害。 若敵人處於貫穿狀態，則抽 2 張牌。",
+   "aliases": [
+    "嘰 跳躍",
+    "叽跳跃"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1",
+    "cards": "+1"
+   },
+   "improved": "造成 8 點傷害。 若敵人處於貫穿狀態，則抽 3 張牌。"
+  },
+  {
+   "id": "KI_REST",
+   "name": "嘰休止",
+   "rarity": "罕見",
+   "en": "Ki Rest",
+   "cn": "叽 休止符",
+   "color": "fool",
+   "text": "下回合，獲得 4 能量。 若你擁有「哇」或「啾」旋律，則本回合保留你的手牌。",
+   "aliases": [
+    "嘰 休止符",
+    "叽休止"
+   ],
+   "type": "技能",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "energy": "+1"
+   },
+   "improved": "下回合，獲得 5 能量。 若你擁有「哇」或「啾」旋律，則本回合保留你的手牌。"
+  },
+  {
+   "id": "KI_VERSE",
+   "name": "嘰詩節",
+   "rarity": "稀有",
+   "en": "Ki Verse",
+   "cn": "叽 诗句",
+   "color": "fool",
+   "text": "你接下來打出的 1 張「哇」或「啾」牌會額外打出一次。",
+   "aliases": [
+    "嘰 詩句",
+    "叽诗节"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "kiversepower": "+1"
+   },
+   "improved": "你接下來打出的 2 張「哇」或「啾」牌會額外打出一次。"
+  },
+  {
+   "id": "KI_WHIP",
+   "name": "嘰鞭擊",
+   "rarity": "普通",
+   "en": "Ki Whip",
+   "cn": "叽 长鞭",
+   "color": "fool",
+   "text": "造成 5 點傷害。 下回合，獲得 2 能量。",
+   "aliases": [
+    "嘰 長鞭",
+    "叽鞭击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1",
+    "energy": "+1"
+   },
+   "improved": "造成 6 點傷害。 下回合，獲得 3 能量。"
+  },
+  {
+   "id": "LOCKED_IN",
+   "name": "全神貫注",
+   "rarity": "罕見",
+   "en": "Locked In",
+   "cn": "凝神",
+   "color": "fool",
+   "text": "將你抽牌堆中一張可以射出箭矢的牌放入你的手牌。",
+   "aliases": [
+    "全神贯注"
+   ],
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "remove_exhaust": true
+   },
+   "improved": ""
+  },
+  {
+   "id": "LOST_LUTE",
+   "name": "失落魯特琴",
+   "rarity": "遠古",
+   "en": "Lost Lute",
+   "cn": "失落鲁特琴",
+   "color": "fool",
+   "text": "每當你獲得一種旋律時，打出你抽牌堆頂部的牌。",
+   "type": "能力",
+   "cost": 3,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cost": 2
+   },
+   "improved": ""
+  },
+  {
+   "id": "LULLABY",
+   "name": "搖籃曲",
+   "rarity": "稀有",
+   "en": "Lullaby",
+   "cn": "摇篮曲",
+   "color": "fool",
+   "text": "當你集齊所有旋律時，獲得 16 點格擋。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "lullabypower": "+4"
+   },
+   "improved": "當你集齊所有旋律時，獲得 20 點格擋。"
+  },
+  {
+   "id": "MELODIC_SHOT",
+   "name": "旋律射擊",
+   "rarity": "稀有",
+   "en": "Melodic Shot",
+   "cn": "旋律射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 12 點傷害。 你每擁有一種旋律，就額外擊中一次。",
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2"
+   },
+   "improved": "射出一支箭矢，造成 14 點傷害。 你每擁有一種旋律，就額外擊中一次。"
+  },
+  {
+   "id": "MOTIF",
+   "name": "樂曲動機",
+   "rarity": "稀有",
+   "en": "Motif",
+   "cn": "曲中意",
+   "color": "fool",
+   "text": "每當你獲得一種旋律時，抽 1 張牌。",
+   "aliases": [
+    "乐曲动机"
+   ],
+   "type": "能力",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cost": 1
+   },
+   "improved": ""
+  },
+  {
+   "id": "MOURNING_BLOW",
+   "name": "哀悼之擊",
+   "rarity": "普通",
+   "en": "Mourning Blow",
+   "cn": "悲痛一击",
+   "color": "fool",
+   "text": "造成 10 點傷害。 將此牌轉化為悲傷，並放回你的手牌。",
+   "aliases": [
+    "悲痛一擊",
+    "哀悼之击"
+   ],
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+5"
+   },
+   "improved": "造成 15 點傷害。 將此牌轉化為悲傷，並放回你的手牌。"
+  },
+  {
+   "id": "MYTHIC_FORM",
+   "name": "神話形態",
+   "rarity": "稀有",
+   "en": "Mythic Form",
+   "cn": "神话形态",
+   "color": "fool",
+   "text": "在你的回合開始時，將一張隨機塔羅牌加入你的手牌。",
+   "type": "能力",
+   "cost": 3,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "虛無"
+   ],
+   "up": {
+    "remove_ethereal": true
+   },
+   "improved": ""
+  },
+  {
+   "id": "NAIL",
+   "name": "釘牢",
+   "rarity": "稀有",
+   "en": "Nail",
+   "cn": "钉住",
+   "color": "fool",
+   "text": "若敵人處於貫穿狀態，則造成 25 點傷害，並施加 2 層虛弱與易傷。",
+   "aliases": [
+    "釘住",
+    "钉牢"
+   ],
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+5",
+    "power": "+1"
+   },
+   "improved": "若敵人處於貫穿狀態，則造成 30 點傷害，並施加 3 層虛弱與易傷。"
+  },
+  {
+   "id": "NOCK",
+   "name": "搭箭",
+   "rarity": "普通",
+   "en": "Nock",
+   "cn": "搭箭",
+   "color": "fool",
+   "text": "獲得 5 層瞄準。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "aimpower": "+2"
+   },
+   "improved": "獲得 7 層瞄準。"
+  },
+  {
+   "id": "OPTIMISM",
+   "name": "樂觀",
+   "rarity": "稀有",
+   "en": "Optimism",
+   "cn": "乐观",
+   "color": "fool",
+   "text": "消耗你手牌中所有的悲傷。 每以此方式消耗一張牌，就抽 1 張牌。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "消耗你手牌中所有的悲傷。 每以此方式消耗一張牌，就抽 2 張牌。"
+  },
+  {
+   "id": "PUNCH_OF_JOY",
+   "name": "喜悅之拳",
+   "rarity": "罕見",
+   "en": "Punch of Joy",
+   "cn": "喜悦之拳",
+   "color": "fool",
+   "text": "造成 14 點傷害。 將你手牌中隨機 1 張悲傷轉化為喜悅。",
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2",
+    "cards": "+1"
+   },
+   "improved": "造成 16 點傷害。 將你手牌中隨機 2 張悲傷轉化為喜悅。"
+  },
+  {
+   "id": "QUICK_SHOT",
+   "name": "快速射擊",
+   "rarity": "普通",
+   "en": "Quick Shot",
+   "cn": "快速射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 10 點傷害。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "射出一支箭矢，造成 13 點傷害。"
+  },
+  {
+   "id": "QUIETUS",
+   "name": "靜滅",
+   "rarity": "稀有",
+   "en": "Quietus",
+   "cn": "寂灭",
+   "color": "fool",
+   "text": "本回合，你的下一次射擊造成雙倍傷害。",
+   "aliases": [
+    "寂滅",
+    "静灭"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "quietuspower": "+1"
+   },
+   "improved": "本回合，你的下一次射擊造成三倍傷害。"
+  },
+  {
+   "id": "QUIVER",
+   "name": "箭袋",
+   "rarity": "罕見",
+   "en": "Quiver",
+   "cn": "箭袋",
+   "color": "fool",
+   "text": "額外獲得 1 支箭矢。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "add_innate": true
+   },
+   "improved": ""
+  },
+  {
+   "id": "RAIN_SHOT",
+   "name": "雨幕射擊",
+   "rarity": "普通",
+   "en": "Rain Shot",
+   "cn": "散雨射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 12 點傷害。 對所有其他敵人造成等量傷害。",
+   "aliases": [
+    "散雨射擊",
+    "雨幕射击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "射出一支箭矢，造成 15 點傷害。 對所有其他敵人造成等量傷害。"
+  },
+  {
+   "id": "RECALL",
+   "name": "召回",
+   "rarity": "普通",
+   "en": "Recall",
+   "cn": "召回",
+   "color": "fool",
+   "text": "若敵人處於貫穿狀態，進行拔除。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗",
+    "保留"
+   ],
+   "up": {
+    "remove_exhaust": true
+   },
+   "improved": ""
+  },
+  {
+   "id": "REPEAT_SHOT",
+   "name": "反覆射擊",
+   "rarity": "稀有",
+   "en": "Repeat Shot",
+   "cn": "重复射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 13 點傷害 X 次。",
+   "aliases": [
+    "重複射擊",
+    "反复射击"
+   ],
+   "type": "攻擊",
+   "cost": "X",
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "射出一支箭矢，造成 16 點傷害 X 次。"
+  },
+  {
+   "id": "RHYTHM_STRIKE",
+   "name": "節奏打擊",
+   "rarity": "罕見",
+   "en": "Rhythm Strike",
+   "cn": "节奏打击",
+   "color": "fool",
+   "text": "造成 4 點傷害。 你每擁有一種旋律，就額外擊中一次。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1"
+   },
+   "improved": "造成 5 點傷害。 你每擁有一種旋律，就額外擊中一次。"
+  },
+  {
+   "id": "RUMMAGE",
+   "name": "翻找",
+   "rarity": "罕見",
+   "en": "Rummage",
+   "cn": "翻找",
+   "color": "fool",
+   "text": "抽 3 張牌。 將一張悲傷加入你的手牌。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "抽 4 張牌。 將一張悲傷加入你的手牌。"
+  },
+  {
+   "id": "SELF_DEPRECATE",
+   "name": "自嘲",
+   "rarity": "稀有",
+   "en": "Self Deprecate",
+   "cn": "自贬",
+   "color": "fool",
+   "text": "將 1 張悲傷加入你的手牌。 將 1 張喜悅加入所有盟友的手牌。",
+   "aliases": [
+    "自貶"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": true,
+   "keywords": [],
+   "up": {
+    "joy": "+1"
+   },
+   "improved": "將 1 張悲傷加入你的手牌。 將 2 張喜悅加入所有盟友的手牌。"
+  },
+  {
+   "id": "SERRATED_ARROWS",
+   "name": "鋸齒箭矢",
+   "rarity": "罕見",
+   "en": "Serrated Arrows",
+   "cn": "锯齿箭矢",
+   "color": "fool",
+   "text": "處於貫穿狀態的敵人受到你攻擊牌的傷害增加 50%。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "serratedarrowspower": "+25"
+   },
+   "improved": "處於貫穿狀態的敵人受到你攻擊牌的傷害增加 75%。"
+  },
+  {
+   "id": "SHOW_OFF",
+   "name": "炫耀",
+   "rarity": "稀有",
+   "en": "Show Off",
+   "cn": "炫技",
+   "color": "fool",
+   "text": "獲得 5 層瞄準。 若你的下一次射擊殺死一名敵人，則使此牌的瞄準永久提高 3 層。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "showoffpower": "+1"
+   },
+   "improved": "獲得 5 層瞄準。 若你的下一次射擊殺死一名敵人，則使此牌的瞄準永久提高 4 層。"
+  },
+  {
+   "id": "SIMPLETON",
+   "name": "傻瓜",
+   "rarity": "稀有",
+   "en": "Simpleton",
+   "cn": "傻瓜",
+   "color": "fool",
+   "text": "在你的回合結束時，打出你手牌中耗能最低的 1 張牌。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "simpletonpower": "+1"
+   },
+   "improved": "在你的回合結束時，打出你手牌中耗能最低的 2 張牌。"
+  },
+  {
+   "id": "SKY_SHOT",
+   "name": "凌空射擊",
+   "rarity": "稀有",
+   "en": "Sky Shot",
+   "cn": "天空射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 30 點傷害。",
+   "aliases": [
+    "天空射擊",
+    "凌空射击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗",
+    "固有"
+   ],
+   "up": {
+    "damage": "+10"
+   },
+   "improved": "射出一支箭矢，造成 40 點傷害。"
+  },
+  {
+   "id": "SONG_PATH",
+   "name": "歌之路",
+   "rarity": "罕見",
+   "en": "Song Path",
+   "cn": "歌之道",
+   "color": "fool",
+   "text": "每當你獲得「啾」旋律時，獲得 4 點格擋。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "songpathpower": "+2"
+   },
+   "improved": "每當你獲得「啾」旋律時，獲得 6 點格擋。"
+  },
+  {
+   "id": "SORROWFUL_STRIKE",
+   "name": "悲愴打擊",
+   "rarity": "普通",
+   "en": "Sorrowful Strike",
+   "cn": "哀伤打击",
+   "color": "fool",
+   "text": "造成 13 點傷害。 將 1 張悲傷加入你的手牌。",
+   "aliases": [
+    "哀傷打擊",
+    "悲怆打击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+4"
+   },
+   "improved": "造成 17 點傷害。 將 1 張悲傷加入你的手牌。"
+  },
+  {
+   "id": "STEADY_CADENCE",
+   "name": "平穩韻律",
+   "rarity": "罕見",
+   "en": "Steady Cadence",
+   "cn": "平稳韵律",
+   "color": "fool",
+   "text": "你每擁有一種旋律，就抽 1 張牌。 失去所有旋律。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "remove_exhaust": true
+   },
+   "improved": ""
+  },
+  {
+   "id": "STRIKE_FOOL",
+   "name": "打擊",
+   "rarity": "基本",
+   "en": "Strike",
+   "cn": "打击",
+   "color": "fool",
+   "text": "造成 6 點傷害。",
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "造成 9 點傷害。"
+  },
+  {
+   "id": "TIMBER",
+   "name": "樹要倒啦",
+   "rarity": "罕見",
+   "en": "Timber",
+   "cn": "大树将倾",
+   "color": "fool",
+   "text": "造成 22 點傷害。 若此牌殺死一名敵人，則對所有敵人造成 30 點傷害。",
+   "aliases": [
+    "大樹將傾",
+    "树要倒啦"
+   ],
+   "type": "攻擊",
+   "cost": 3,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+5",
+    "onkilldamage": "+5"
+   },
+   "improved": "造成 27 點傷害。 若此牌殺死一名敵人，則對所有敵人造成 35 點傷害。"
+  },
+  {
+   "id": "TRICK_SHOT",
+   "name": "巧技射擊",
+   "rarity": "罕見",
+   "en": "Trick Shot",
+   "cn": "花样射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成 13 點傷害，並抽 2 張牌。",
+   "aliases": [
+    "花樣射擊",
+    "巧技射击"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2",
+    "cards": "+1"
+   },
+   "improved": "射出一支箭矢，造成 15 點傷害，並抽 3 張牌。"
+  },
+  {
+   "id": "TUNE",
+   "name": "調音",
+   "rarity": "罕見",
+   "en": "Tune",
+   "cn": "调音",
+   "color": "fool",
+   "text": "每當你獲得「嘰」旋律時，獲得 8 層瞄準。",
+   "type": "能力",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "tunepower": "+3"
+   },
+   "improved": "每當你獲得「嘰」旋律時，獲得 11 層瞄準。"
+  },
+  {
+   "id": "TWIN_SHOT",
+   "name": "雙重射擊",
+   "rarity": "普通",
+   "en": "Twin Shot",
+   "cn": "双重射击",
+   "color": "fool",
+   "text": "射出一支箭矢，造成兩次 8 點傷害。",
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "射出一支箭矢，造成兩次 11 點傷害。"
+  },
+  {
+   "id": "UPROOT",
+   "name": "連根拔起",
+   "rarity": "罕見",
+   "en": "Uproot",
+   "cn": "连根拔起",
+   "color": "fool",
+   "text": "若敵人處於貫穿狀態，進行拔除，並施加 3 層易傷。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "vulnerable": "+1"
+   },
+   "improved": "若敵人處於貫穿狀態，進行拔除，並施加 4 層易傷。"
+  },
+  {
+   "id": "VIOLENT_CHORD",
+   "name": "狂暴和弦",
+   "rarity": "罕見",
+   "en": "Violent Chord",
+   "cn": "暴力和弦",
+   "color": "fool",
+   "text": "每當你獲得「哇」旋律時，對一名隨機敵人造成 7 點傷害。",
+   "aliases": [
+    "暴力和絃"
+   ],
+   "type": "能力",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "violentchordpower": "+2"
+   },
+   "improved": "每當你獲得「哇」旋律時，對一名隨機敵人造成 9 點傷害。"
+  },
+  {
+   "id": "VITRIOL",
+   "name": "惡言",
+   "rarity": "罕見",
+   "en": "Vitriol",
+   "cn": "刻薄",
+   "color": "fool",
+   "text": "施加 2 層虛弱。 將 2 張悲傷加入你的手牌。",
+   "aliases": [
+    "恶言"
+   ],
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "weak": "+1"
+   },
+   "improved": "施加 3 層虛弱。 將 2 張悲傷加入你的手牌。"
+  },
+  {
+   "id": "WAH_BLAST",
+   "name": "哇轟擊",
+   "rarity": "罕見",
+   "en": "Wah Blast",
+   "cn": "哇 爆破",
+   "color": "fool",
+   "text": "對所有敵人造成 14 點傷害。 若你擁有「啾」或「嘰」旋律，則此牌會擊中兩次。",
+   "aliases": [
+    "哇轰击"
+   ],
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+4"
+   },
+   "improved": "對所有敵人造成 18 點傷害。 若你擁有「啾」或「嘰」旋律，則此牌會擊中兩次。"
+  },
+  {
+   "id": "WAH_CHO",
+   "name": "哇啾",
+   "rarity": "罕見",
+   "en": "Wah Cho",
+   "cn": "哇 啾",
+   "color": "fool",
+   "text": "獲得 3 點格擋。 造成 3 點傷害。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2",
+    "block": "+2"
+   },
+   "improved": "獲得 5 點格擋。 造成 5 點傷害。"
+  },
+  {
+   "id": "WAH_CHO_KI",
+   "name": "哇啾嘰",
+   "rarity": "稀有",
+   "en": "Wah Cho Ki",
+   "cn": "哇 啾 叽",
+   "color": "fool",
+   "text": "造成 8 點傷害。 獲得 8 點格擋。 抽 1 張牌。",
+   "aliases": [
+    "哇 啾 嘰",
+    "哇啾叽"
+   ],
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2",
+    "block": "+2",
+    "cards": "+1"
+   },
+   "improved": "造成 10 點傷害。 獲得 10 點格擋。 抽 2 張牌。"
+  },
+  {
+   "id": "WAH_HAMMER",
+   "name": "哇重鎚",
+   "rarity": "普通",
+   "en": "Wah Hammer",
+   "cn": "哇 战锤",
+   "color": "fool",
+   "text": "造成 9 點傷害。 對處於貫穿狀態的敵人造成雙倍傷害。",
+   "aliases": [
+    "哇 戰錘",
+    "哇重锤"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2"
+   },
+   "improved": "造成 11 點傷害。 對處於貫穿狀態的敵人造成雙倍傷害。"
+  },
+  {
+   "id": "WAH_KI",
+   "name": "哇嘰",
+   "rarity": "罕見",
+   "en": "Wah Ki",
+   "cn": "哇 叽",
+   "color": "fool",
+   "text": "造成 2 次 3 點傷害。 將你棄牌堆中的一張牌放到你的抽牌堆頂部。",
+   "aliases": [
+    "哇 嘰",
+    "哇叽"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1"
+   },
+   "improved": "造成 2 次 4 點傷害。 將你棄牌堆中的一張牌放到你的抽牌堆頂部。"
+  },
+  {
+   "id": "WAH_SWEEP",
+   "name": "哇橫掃",
+   "rarity": "普通",
+   "en": "Wah Sweep",
+   "cn": "哇 横扫",
+   "color": "fool",
+   "text": "對所有敵人造成 8 點傷害。",
+   "aliases": [
+    "哇 橫掃",
+    "哇横扫"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+3"
+   },
+   "improved": "對所有敵人造成 11 點傷害。"
+  },
+  {
+   "id": "WAH_SYMPHONY",
+   "name": "哇交響曲",
+   "rarity": "稀有",
+   "en": "Wah Symphony",
+   "cn": "哇 交响乐",
+   "color": "fool",
+   "text": "對所有敵人造成 6 點傷害。 你每有一張「啾」或「嘰」牌，就額外造成 4 點傷害。",
+   "aliases": [
+    "哇 交響樂",
+    "哇交响曲"
+   ],
+   "type": "攻擊",
+   "cost": 2,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "extradamage": "+2"
+   },
+   "improved": "對所有敵人造成 6 點傷害。 你每有一張「啾」或「嘰」牌，就額外造成 6 點傷害。"
+  },
+  {
+   "id": "WAH_TOUCH",
+   "name": "哇觸碰",
+   "rarity": "普通",
+   "en": "Wah Touch",
+   "cn": "哇 触碰",
+   "color": "fool",
+   "text": "造成 6 點傷害。 施加 1 層易傷。",
+   "aliases": [
+    "哇 觸碰",
+    "哇触碰"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+2",
+    "vulnerable": "+1"
+   },
+   "improved": "造成 8 點傷害。 施加 2 層易傷。"
+  },
+  {
+   "id": "WHISTLING_ARROWS",
+   "name": "鳴鏑箭矢",
+   "rarity": "罕見",
+   "en": "Whistling Arrows",
+   "cn": "呼哨箭矢",
+   "color": "fool",
+   "text": "獲得 3 點格擋。 每當你射出一支箭矢時，將此牌從棄牌堆放回你的手牌。",
+   "aliases": [
+    "鸣镝箭矢"
+   ],
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+1"
+   },
+   "improved": "獲得 4 點格擋。 每當你射出一支箭矢時，將此牌從棄牌堆放回你的手牌。"
+  },
+  {
+   "id": "WREST",
+   "name": "奮力拔取",
+   "rarity": "罕見",
+   "en": "Wrest",
+   "cn": "拧下",
+   "color": "fool",
+   "text": "若敵人處於貫穿狀態，進行拔除，並抽 2 張牌。",
+   "aliases": [
+    "擰下",
+    "奋力拔取"
+   ],
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "若敵人處於貫穿狀態，進行拔除，並抽 3 張牌。"
+  },
+  {
+   "id": "YAH",
+   "name": "呀！",
+   "rarity": "稀有",
+   "en": "Yah!",
+   "cn": "呀！",
+   "color": "fool",
+   "text": "每當你拔出一支箭矢時，獲得 1 能量。",
+   "type": "能力",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "cost": 0
+   },
+   "improved": ""
+  },
+  {
+   "id": "YOGA",
+   "name": "瑜伽",
+   "rarity": "罕見",
+   "en": "Yoga",
+   "cn": "瑜伽",
+   "color": "fool",
+   "text": "所有玩家獲得 6 層伸展。",
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": true,
+   "keywords": [],
+   "up": {
+    "stretchpower": "+2"
+   },
+   "improved": "所有玩家獲得 8 層伸展。"
   },
   {
    "id": "ALCHEMIZE",
@@ -9195,7 +11083,7 @@
    "en": "Bolas",
    "cn": "流星锤",
    "color": "colorless",
-   "text": "造成 3 點傷害。 下回合開始時，將此牌放回你的手牌。",
+   "text": "造成 3 點傷害。 在你的下回合開始時，將此牌放回你的手牌。",
    "aliases": [
     "流星錘"
    ],
@@ -9207,7 +11095,7 @@
    "up": {
     "damage": "+1"
    },
-   "improved": "造成 4 點傷害。 下回合開始時，將此牌放回你的手牌。"
+   "improved": "造成 4 點傷害。 在你的下回合開始時，將此牌放回你的手牌。"
   },
   {
    "id": "CALAMITY",
@@ -9783,6 +11671,27 @@
    "improved": ""
   },
   {
+   "id": "MY_SHINIES",
+   "name": "我的亮晶晶",
+   "rarity": "稀有",
+   "en": "My Shinies",
+   "cn": "我的小钱钱",
+   "color": "colorless",
+   "text": "造成 2 點傷害。你每擁有 25 枚金幣，就額外擊中一次。",
+   "aliases": [
+    "我的小錢錢"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+1"
+   },
+   "improved": "造成 3 點傷害。你每擁有 25 枚金幣，就額外擊中一次。"
+  },
+  {
    "id": "NOSTALGIA",
    "name": "懷舊",
    "rarity": "稀有",
@@ -10056,7 +11965,7 @@
    "en": "Salvo",
    "cn": "箭雨",
    "color": "colorless",
-   "text": "造成 12 點傷害。 本回合保留你的手牌。",
+   "text": "造成 10 點傷害。 本回合保留你的手牌。",
    "aliases": [
     "齐射"
    ],
@@ -10068,7 +11977,7 @@
    "up": {
     "damage": "+4"
    },
-   "improved": "造成 16 點傷害。 本回合保留你的手牌。"
+   "improved": "造成 14 點傷害。 本回合保留你的手牌。"
   },
   {
    "id": "SCRAWL",
@@ -10264,7 +12173,7 @@
    "en": "The Bomb",
    "cn": "炸弹",
    "color": "colorless",
-   "text": "3 個回合後，對所有敵人造成 40 點傷害。",
+   "text": "在第 3 個回合結束時，對所有敵人造成 40 點傷害。",
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -10273,7 +12182,7 @@
    "up": {
     "bombdamage": "+10"
    },
-   "improved": "3 個回合後，對所有敵人造成 50 點傷害。"
+   "improved": "在第 3 個回合結束時，對所有敵人造成 50 點傷害。"
   },
   {
    "id": "THE_GAMBIT",
@@ -10378,7 +12287,7 @@
    "en": "Volley",
    "cn": "连射",
    "color": "colorless",
-   "text": "對一名隨機敵人造成 X 次 10 點傷害。",
+   "text": "對一名隨機敵人造成 10 點傷害 X 次。",
    "type": "攻擊",
    "cost": "X",
    "stars": null,
@@ -10387,7 +12296,7 @@
    "up": {
     "damage": "+4"
    },
-   "improved": "對一名隨機敵人造成 X 次 14 點傷害。"
+   "improved": "對一名隨機敵人造成 14 點傷害 X 次。"
   },
   {
    "id": "ASCENDERS_BANE",
@@ -10520,7 +12429,7 @@
    "en": "Doubt",
    "cn": "疑虑",
    "color": "curse",
-   "text": "在你的回合結束時，若此牌在你的手牌中，就獲得 1 層虛弱。",
+   "text": "在你的回合結束時，若此牌在你的手牌中，則獲得 1 層虛弱。",
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -10690,7 +12599,7 @@
    "en": "Shame",
    "cn": "羞耻",
    "color": "curse",
-   "text": "在你的回合結束時，若此牌在你的手牌中，就獲得 1 層脆弱。",
+   "text": "在你的回合結束時，若此牌在你的手牌中，則獲得 1 層脆弱。",
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -10885,6 +12794,22 @@
    "improved": "只有在你手牌中的每張牌都是攻擊牌時才能打出。 造成 18 點傷害。"
   },
   {
+   "id": "DINGY_DAGGER",
+   "name": "DingyDagger",
+   "rarity": "事件",
+   "en": "DingyDagger",
+   "cn": "DingyDagger",
+   "color": "event",
+   "text": "造成 7 點傷害。 可以無限次升級。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": null,
+   "improved": ""
+  },
+  {
    "id": "DISTRACTION",
    "name": "聲東擊西",
    "rarity": "事件",
@@ -10934,9 +12859,7 @@
    "cost": 0,
    "stars": null,
    "team": false,
-   "keywords": [
-    "消耗"
-   ],
+   "keywords": [],
    "up": {
     "description_changed": true
    },
@@ -11005,6 +12928,24 @@
    "improved": "本回合獲得 7 層力量。"
   },
   {
+   "id": "GOD_BYRD",
+   "name": "異鳥猛擊",
+   "rarity": "事件",
+   "en": "God Byrd",
+   "cn": "异鸟猛击",
+   "color": "event",
+   "text": "在你的下回合開始時，對所有敵人造成 30 點傷害。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+10"
+   },
+   "improved": "在你的下回合開始時，對所有敵人造成 40 點傷害。"
+  },
+  {
    "id": "HELLO_WORLD",
    "name": "你好世界",
    "rarity": "事件",
@@ -11047,7 +12988,7 @@
    "en": "Maul",
    "cn": "撕咬",
    "color": "event",
-   "text": "造成 2 次 5 點傷害。 本場戰鬥中，所有猛襲牌的傷害提高 2 點。",
+   "text": "造成 5 點傷害 2 次。 本場戰鬥中，所有猛襲牌的傷害提高 2 點。",
    "aliases": [
     "猛袭"
    ],
@@ -11060,7 +13001,7 @@
     "damage": "+1",
     "increase": "+1"
    },
-   "improved": "造成 2 次 6 點傷害。 本場戰鬥中，所有猛襲牌的傷害提高 3 點。"
+   "improved": "造成 6 點傷害 2 次。 本場戰鬥中，所有猛襲牌的傷害提高 3 點。"
   },
   {
    "id": "METAMORPHOSIS",
@@ -11069,7 +13010,7 @@
    "en": "Metamorphosis",
    "cn": "羽化",
    "color": "event",
-   "text": "將 3 張隨機攻擊牌加入你的抽牌堆。本場戰鬥中可免費打出。",
+   "text": "將 3 張隨機攻擊牌加入你的抽牌堆。本場戰鬥可免費打出。",
    "aliases": [
     "蜕变"
    ],
@@ -11083,7 +13024,49 @@
    "up": {
     "cards": "+2"
    },
-   "improved": "將 5 張隨機攻擊牌加入你的抽牌堆。本場戰鬥中可免費打出。"
+   "improved": "將 5 張隨機攻擊牌加入你的抽牌堆。本場戰鬥可免費打出。"
+  },
+  {
+   "id": "MIGHTY_SHIELD",
+   "name": "威猛之盾",
+   "rarity": "事件",
+   "en": "Mighty Shield",
+   "cn": "强悍护盾",
+   "color": "event",
+   "text": "獲得 20 點格擋。 將 3 張暈眩加入你的抽牌堆。",
+   "aliases": [
+    "強悍護盾"
+   ],
+   "type": "技能",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "block": "+5"
+   },
+   "improved": "獲得 25 點格擋。 將 3 張暈眩加入你的抽牌堆。"
+  },
+  {
+   "id": "MIGHTY_WEAPON",
+   "name": "威猛武器",
+   "rarity": "事件",
+   "en": "Mighty Weapon",
+   "cn": "强悍武器",
+   "color": "event",
+   "text": "對所有敵人造成 25 點傷害。 將 2 張暈眩加入你的抽牌堆。",
+   "aliases": [
+    "強悍武器"
+   ],
+   "type": "攻擊",
+   "cost": 1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": {
+    "damage": "+5"
+   },
+   "improved": "對所有敵人造成 30 點傷害。 將 2 張暈眩加入你的抽牌堆。"
   },
   {
    "id": "NEOWS_FURY",
@@ -11141,7 +13124,7 @@
    "team": false,
    "keywords": [],
    "up": {
-    "repeat": "+1"
+    "hitcount": "+1"
    },
    "improved": "造成 4 次 2 點傷害。"
   },
@@ -11196,7 +13179,7 @@
    "en": "Rip and Tear",
    "cn": "狂乱撕扯",
    "color": "event",
-   "text": "對一名隨機敵人造成 2 次 7 點傷害。",
+   "text": "對一名隨機敵人造成 7 點傷害 2 次。",
    "aliases": [
     "狂亂撕扯"
    ],
@@ -11208,7 +13191,7 @@
    "up": {
     "damage": "+2"
    },
-   "improved": "對一名隨機敵人造成 2 次 9 點傷害。"
+   "improved": "對一名隨機敵人造成 9 點傷害 2 次。"
   },
   {
    "id": "SQUASH",
@@ -11346,7 +13329,7 @@
    "en": "Dowsing",
    "cn": "探寻",
    "color": "quest",
-   "text": "再進入 5 個？房間後，轉化為富足。",
+   "text": "再進入 4 個？房間後，轉化為富足。",
    "type": "任務",
    "cost": -1,
    "stars": null,
@@ -11506,6 +13489,25 @@
    "improved": ""
   },
   {
+   "id": "SADNESS",
+   "name": "悲傷",
+   "rarity": "狀態",
+   "en": "Sadness",
+   "cn": "悲伤",
+   "color": "status",
+   "text": "",
+   "type": "狀態",
+   "cost": -1,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "保留",
+    "無法打出"
+   ],
+   "up": null,
+   "improved": ""
+  },
+  {
    "id": "SLIMED",
    "name": "黏液覆體",
    "rarity": "狀態",
@@ -11626,6 +13628,42 @@
    "improved": ""
   },
   {
+   "id": "AMNESIA",
+   "name": "失憶",
+   "rarity": "狀態",
+   "en": "Amnesia",
+   "cn": "失忆",
+   "color": "token",
+   "text": "本回合少抽 2 張牌，並失去 1 能量。",
+   "type": "狀態",
+   "cost": -1,
+   "stars": null,
+   "team": false,
+   "keywords": [],
+   "up": null,
+   "improved": ""
+  },
+  {
+   "id": "DEATH",
+   "name": "死亡",
+   "rarity": "衍生",
+   "en": "Death",
+   "cn": "死神",
+   "color": "token",
+   "text": "施加 66 層惡兆。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "doom": "+15"
+   },
+   "improved": "施加 81 層惡兆。"
+  },
+  {
    "id": "DISINTEGRATION",
    "name": "崩解",
    "rarity": "狀態",
@@ -11680,6 +13718,66 @@
    "improved": "造成 24 點傷害。"
   },
   {
+   "id": "JOY",
+   "name": "喜悅",
+   "rarity": "衍生",
+   "en": "Joy",
+   "cn": "喜悦",
+   "color": "token",
+   "text": "獲得 1 能量。 抽 1 張牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "energy": "+1"
+   },
+   "improved": "獲得 2 能量。 抽 1 張牌。"
+  },
+  {
+   "id": "JUDGEMENT",
+   "name": "審判",
+   "rarity": "衍生",
+   "en": "Judgement",
+   "cn": "审判",
+   "color": "token",
+   "text": "若敵人的生命不高於 30，則將其生命設為 0。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "threshold": "+10"
+   },
+   "improved": "若敵人的生命不高於 40，則將其生命設為 0。"
+  },
+  {
+   "id": "JUSTICE",
+   "name": "正義",
+   "rarity": "衍生",
+   "en": "Justice",
+   "cn": "正义",
+   "color": "token",
+   "text": "造成 30 點傷害。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "damage": "+5"
+   },
+   "improved": "造成 35 點傷害。"
+  },
+  {
    "id": "LUMINESCE",
    "name": "幽光",
    "rarity": "衍生",
@@ -11727,7 +13825,7 @@
    "en": "Minion Dive Bomb",
    "cn": "仆从俯冲",
    "color": "token",
-   "text": "造成 13 點傷害。",
+   "text": "造成 11 點傷害。",
    "aliases": [
     "僕從俯衝",
     "手下坠击"
@@ -11740,9 +13838,9 @@
     "消耗"
    ],
    "up": {
-    "damage": "+3"
+    "damage": "+2"
    },
-   "improved": "造成 16 點傷害。"
+   "improved": "造成 13 點傷害。"
   },
   {
    "id": "MINION_SACRIFICE",
@@ -11858,7 +13956,7 @@
    "en": "Sovereign Blade",
    "cn": "君王之剑",
    "color": "token",
-   "text": "造成 10 點傷害。",
+   "text": "造成 10 點傷害[HitCount.PreviewValue]。",
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -11870,6 +13968,26 @@
     "cost": 1
    },
    "improved": ""
+  },
+  {
+   "id": "STRENGTH",
+   "name": "力量",
+   "rarity": "衍生",
+   "en": "Strength",
+   "cn": "力量",
+   "color": "token",
+   "text": "獲得 4 層力量。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "strengthpower": "+1"
+   },
+   "improved": "獲得 5 層力量。"
   },
   {
    "id": "SWEEPING_GAZE",
@@ -11893,6 +14011,373 @@
    "improved": "奧斯提對一名隨機敵人造成 15 點傷害。"
   },
   {
+   "id": "TEMPERANCE",
+   "name": "節制",
+   "rarity": "衍生",
+   "en": "Temperance",
+   "cn": "节制",
+   "color": "token",
+   "text": "獲得 20 點格擋。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "block": "+5"
+   },
+   "improved": "獲得 25 點格擋。"
+  },
+  {
+   "id": "THE_CHARIOT",
+   "name": "戰車",
+   "rarity": "衍生",
+   "en": "The Chariot",
+   "cn": "战车",
+   "color": "token",
+   "text": "對所有敵人造成 25 點傷害。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "damage": "+5"
+   },
+   "improved": "對所有敵人造成 30 點傷害。"
+  },
+  {
+   "id": "THE_DEVIL",
+   "name": "惡魔",
+   "rarity": "衍生",
+   "en": "The Devil",
+   "cn": "恶魔",
+   "color": "token",
+   "text": "消耗你的手牌。 每以此方式消耗一張牌，就打出你抽牌堆頂部的牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "description_changed": true
+   },
+   "improved": "消耗你的手牌。 每以此方式消耗一張牌，就升級並打出你抽牌堆頂部的牌。"
+  },
+  {
+   "id": "THE_EMPEROR",
+   "name": "皇帝",
+   "rarity": "衍生",
+   "en": "The Emperor",
+   "cn": "皇帝",
+   "color": "token",
+   "text": "獲得 3 能量。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "energy": "+1"
+   },
+   "improved": "獲得 4 能量。"
+  },
+  {
+   "id": "THE_EMPRESS",
+   "name": "皇后",
+   "rarity": "衍生",
+   "en": "The Empress",
+   "cn": "女皇",
+   "color": "token",
+   "text": "施加 3 層虛弱。 施加 3 層易傷。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "power": "+1"
+   },
+   "improved": "施加 4 層虛弱。 施加 4 層易傷。"
+  },
+  {
+   "id": "THE_FOOL",
+   "name": "愚者",
+   "rarity": "衍生",
+   "en": "The Fool",
+   "cn": "愚者",
+   "color": "token",
+   "text": "從你的手牌中打出 2 張隨機卡牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "從你的手牌中打出 3 張隨機卡牌。"
+  },
+  {
+   "id": "THE_HANGED_MAN",
+   "name": "倒吊人",
+   "rarity": "衍生",
+   "en": "The Hanged Man",
+   "cn": "倒吊人",
+   "color": "token",
+   "text": "失去 6 點生命。 本回合之後獲得一個額外回合。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "hploss": "-3"
+   },
+   "improved": "失去 3 點生命。 本回合之後獲得一個額外回合。"
+  },
+  {
+   "id": "THE_HERMIT",
+   "name": "隱者",
+   "rarity": "衍生",
+   "en": "The Hermit",
+   "cn": "隐者",
+   "color": "token",
+   "text": "丟棄一張牌。 抽 3 張牌。 被丟棄的詛咒會被消耗。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "丟棄一張牌。 抽 4 張牌。 被丟棄的詛咒會被消耗。"
+  },
+  {
+   "id": "THE_HIEROPHANT",
+   "name": "教皇",
+   "rarity": "衍生",
+   "en": "The Hierophant",
+   "cn": "教皇",
+   "color": "token",
+   "text": "將 3 張隨機無色牌加入你的手牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "將 4 張隨機無色牌加入你的手牌。"
+  },
+  {
+   "id": "THE_HIGH_PRIESTESS",
+   "name": "女祭司",
+   "rarity": "衍生",
+   "en": "The High Priestess",
+   "cn": "女祭司",
+   "color": "token",
+   "text": "抽 4 張牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗",
+    "保留"
+   ],
+   "up": {
+    "cards": "+1"
+   },
+   "improved": "抽 5 張牌。"
+  },
+  {
+   "id": "THE_LOVERS",
+   "name": "戀人",
+   "rarity": "衍生",
+   "en": "The Lovers",
+   "cn": "恋人",
+   "color": "token",
+   "text": "以其他角色的隨機卡牌填滿你的手牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "description_changed": true
+   },
+   "improved": "以其他角色的隨機已升級卡牌填滿你的手牌。"
+  },
+  {
+   "id": "THE_MAGICIAN",
+   "name": "魔術師",
+   "rarity": "衍生",
+   "en": "The Magician",
+   "cn": "魔术师",
+   "color": "token",
+   "text": "獲得 3 個充能球欄位。 凝聚 3 個隨機充能球。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "repeat": "+1"
+   },
+   "improved": "獲得 4 個充能球欄位。 凝聚 4 個隨機充能球。"
+  },
+  {
+   "id": "THE_MOON",
+   "name": "月亮",
+   "rarity": "衍生",
+   "en": "The Moon",
+   "cn": "月亮",
+   "color": "token",
+   "text": "以小刀填滿你的手牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "description_changed": true
+   },
+   "improved": "以小刀+填滿你的手牌。"
+  },
+  {
+   "id": "THE_SHOT",
+   "name": "極致射擊",
+   "rarity": "衍生",
+   "en": "The Shot",
+   "cn": "全力射击",
+   "color": "token",
+   "text": "射出一支箭矢，造成 20 點傷害。",
+   "aliases": [
+    "全力射擊",
+    "极致射击"
+   ],
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "damage": "+5"
+   },
+   "improved": "射出一支箭矢，造成 25 點傷害。"
+  },
+  {
+   "id": "THE_STAR",
+   "name": "星星",
+   "rarity": "衍生",
+   "en": "The Star",
+   "cn": "星星",
+   "color": "token",
+   "text": "下回合，獲得 3 能量 並抽 3 張牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+1",
+    "energy": "+1"
+   },
+   "improved": "下回合，獲得 4 能量 並抽 4 張牌。"
+  },
+  {
+   "id": "THE_SUN",
+   "name": "太陽",
+   "rarity": "衍生",
+   "en": "The Sun",
+   "cn": "太阳",
+   "color": "token",
+   "text": "抽 2 張牌。 獲得 2 能量。 將 2 張煙灰加入你的抽牌堆。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "energy": "+1",
+    "cards": "+1"
+   },
+   "improved": "抽 3 張牌。 獲得 3 能量。 將 2 張煙灰加入你的抽牌堆。"
+  },
+  {
+   "id": "THE_TOWER",
+   "name": "高塔",
+   "rarity": "衍生",
+   "en": "The Tower",
+   "cn": "高塔",
+   "color": "token",
+   "text": "每經過一個樓層，就造成 1 點傷害。",
+   "type": "攻擊",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "extradamage": "+1"
+   },
+   "improved": "每經過一個樓層，就造成 2 點傷害。"
+  },
+  {
+   "id": "THE_WORLD",
+   "name": "世界",
+   "rarity": "衍生",
+   "en": "The World",
+   "cn": "世界",
+   "color": "token",
+   "text": "將你棄牌堆中的 5 張隨機卡牌放入你的手牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+2"
+   },
+   "improved": "將你棄牌堆中的 7 張隨機卡牌放入你的手牌。"
+  },
+  {
    "id": "WASTE_AWAY",
    "name": "衰朽",
    "rarity": "狀態",
@@ -11907,9 +14392,38 @@
    "keywords": [],
    "up": null,
    "improved": ""
+  },
+  {
+   "id": "WHEEL_OF_FORTUNE",
+   "name": "命運之輪",
+   "rarity": "衍生",
+   "en": "Wheel of Fortune",
+   "cn": "命运之轮",
+   "color": "token",
+   "text": "丟棄你的手牌。 抽 7 張牌。",
+   "type": "技能",
+   "cost": 0,
+   "stars": null,
+   "team": false,
+   "keywords": [
+    "消耗"
+   ],
+   "up": {
+    "cards": "+2"
+   },
+   "improved": "丟棄你的手牌。 抽 9 張牌。"
   }
  ],
  "relics": [
+  {
+   "id": "SONG_BOW",
+   "name": "歌之弓",
+   "rarity": "起始遺物",
+   "en": "Song Bow",
+   "cn": "歌曲之弓",
+   "color": "fool",
+   "text": "每場戰鬥開始時，擁有 6 層瞄準。"
+  },
   {
    "id": "INFUSED_CORE",
    "name": "注能核心",
@@ -11992,6 +14506,15 @@
    "cn": "蛇之戒指",
    "color": "silent",
    "text": "每場戰鬥開始時，額外抽 2 張牌。"
+  },
+  {
+   "id": "STORYTELLER",
+   "name": "說書人",
+   "rarity": "起始遺物",
+   "en": "Storyteller",
+   "cn": "说书人",
+   "color": "fool",
+   "text": "每場戰鬥開始時，擁有 12 層瞄準。在你的回合結束時，獲得 3 層瞄準。"
   },
   {
    "id": "RING_OF_THE_DRAKE",
@@ -12264,6 +14787,19 @@
    ]
   },
   {
+   "id": "EXERCISE_MAT",
+   "name": "運動墊",
+   "rarity": "普通遺物",
+   "en": "Exercise Mat",
+   "cn": "健身垫",
+   "color": "fool",
+   "text": "每場戰鬥開始時，擁有 6 層伸展。",
+   "aliases": [
+    "健身墊",
+    "运动垫"
+   ]
+  },
+  {
    "id": "VAJRA",
    "name": "金剛杵",
    "rarity": "普通遺物",
@@ -12328,7 +14864,7 @@
    "en": "Book Repair Knife",
    "cn": "修书小刀",
    "color": "necrobinder",
-   "text": "每當一名非手下敵人因惡兆死亡時，恢復 3 點生命。",
+   "text": "每當一名非手下性質的敵人因惡兆死亡時，恢復 3 點生命。",
    "aliases": [
     "修書小刀",
     "修书刀"
@@ -12434,6 +14970,15 @@
     "活動星圖",
     "星座盘"
    ]
+  },
+  {
+   "id": "WHITTLING_KNIFE",
+   "name": "木雕小刀",
+   "rarity": "罕見遺物",
+   "en": "Whittling Knife",
+   "cn": "削木刀",
+   "color": "fool",
+   "text": "每當你的抽牌堆洗牌時，獲得 5 層瞄準。"
   },
   {
    "id": "CANDELABRA",
@@ -12720,6 +15265,15 @@
    "text": "每當你在單一回合中打出 3 張技能牌時，對所有敵人造成 5 點傷害。"
   },
   {
+   "id": "OCARINA",
+   "name": "陶笛",
+   "rarity": "罕見遺物",
+   "en": "Ocarina",
+   "cn": "陶笛",
+   "color": "fool",
+   "text": "每場戰鬥開始時，將一張隨機「哇」、「啾」或「嘰」牌加入你的手牌。"
+  },
+  {
    "id": "NUNCHAKU",
    "name": "雙節棍",
    "rarity": "罕見遺物",
@@ -12917,7 +15471,7 @@
    "en": "Demon Tongue",
    "cn": "恶魔之舌",
    "color": "ironclad",
-   "text": "你每回合第一次失去生命時，恢復與該次損失等量的生命。"
+   "text": "在你的每個回合中第一次失去生命時，恢復與該次損失等量的生命。"
   },
   {
    "id": "VEXING_PUZZLEBOX",
@@ -12926,7 +15480,7 @@
    "en": "Vexing Puzzlebox",
    "cn": "烦人机关盒",
    "color": "shared",
-   "text": "每場戰鬥開始時，將一張隨機卡牌加入你的手牌。該牌本回合可免費打出。",
+   "text": "每場戰鬥開始時，將一張隨機卡牌加入你的手牌。本回合可免費打出。",
    "aliases": [
     "煩人機關盒",
     "恼人谜盒"
@@ -12951,13 +15505,22 @@
    "text": "每當你在單一回合中打出 3 張攻擊牌時，獲得 1 層力量。"
   },
   {
+   "id": "CONDUCTORS_BATON",
+   "name": "指揮棒",
+   "rarity": "稀有遺物",
+   "en": "Conductor's Baton",
+   "cn": "指挥棒",
+   "color": "fool",
+   "text": "當你集齊所有旋律時，你受到的攻擊傷害減少 25%，直到你的下回合開始。"
+  },
+  {
    "id": "CLOAK_CLASP",
    "name": "斗篷扣",
    "rarity": "稀有遺物",
    "en": "Cloak Clasp",
    "cn": "斗篷扣",
    "color": "shared",
-   "text": "你的回合結束時，手牌中每有一張牌，就獲得 1 點格擋。"
+   "text": "在你的回合結束時，手牌中每有一張牌，就獲得 1 點格擋。"
   },
   {
    "id": "BOOKMARK",
@@ -13090,6 +15653,15 @@
    "cn": "纸鹤",
    "color": "silent",
    "text": "處於虛弱狀態的敵人對你造成的傷害減少 40%，而非 25%。"
+  },
+  {
+   "id": "FERTILIZER",
+   "name": "肥料",
+   "rarity": "稀有遺物",
+   "en": "Fertilizer",
+   "cn": "肥料",
+   "color": "fool",
+   "text": "每當你創造一張悲傷時，獲得 1 層力量。"
   },
   {
    "id": "POWER_CELL",
@@ -13243,6 +15815,19 @@
    "text": "每場戰鬥第一次抽到的手牌全都會升級。"
   },
   {
+   "id": "TWINE",
+   "name": "麻繩球",
+   "rarity": "稀有遺物",
+   "en": "Twine",
+   "cn": "合股线",
+   "color": "fool",
+   "text": "每當你拔出一支箭矢時，獲得 4 點格擋。",
+   "aliases": [
+    "合股線",
+    "麻绳球"
+   ]
+  },
+  {
    "id": "UNDYING_SIGIL",
    "name": "不死印記",
    "rarity": "商店遺物",
@@ -13351,6 +15936,19 @@
    "cn": "忍术卷轴",
    "color": "silent",
    "text": "每場戰鬥開始時，將 3 張小刀加入你的手牌。"
+  },
+  {
+   "id": "BIZARRE_LAMP",
+   "name": "怪異之燈",
+   "rarity": "商店遺物",
+   "en": "Bizarre Lamp",
+   "cn": "奇怪的灯",
+   "color": "fool",
+   "text": "每場戰鬥開始時，將一張喜悅和一張悲傷加入你的手牌。",
+   "aliases": [
+    "奇怪的燈",
+    "怪异之灯"
+   ]
   },
   {
    "id": "PUNCH_DAGGER",
@@ -13589,7 +16187,7 @@
    "en": "Pael's Claw",
    "cn": "佩尔之爪",
    "color": "shared",
-   "text": "拾取時，為所有防禦進行附魔上黏糊。"
+   "text": "拾取時，為所有防禦附魔上黏糊。"
   },
   {
    "id": "PAELS_TOOTH",
@@ -13710,7 +16308,7 @@
    "en": "Pumpkin Candle",
    "cn": "南瓜蜡烛",
    "color": "shared",
-   "text": "每回合開始時，獲得 1 能量。經過 5 場戰鬥後熄滅。可在休息處進行重新點燃。"
+   "text": "每回合開始時，獲得 1 能量。經過 5 場戰鬥後熄滅。可在休息處將其重新點燃。"
   },
   {
    "id": "SIGNET_RING",
@@ -13731,7 +16329,7 @@
    "en": "Scroll Boxes",
    "cn": "卷轴箱",
    "color": "shared",
-   "text": "拾取時，從 2 組卡牌中選擇 1 組加入你的牌組。"
+   "text": "拾取時，從 2 組卡牌包中選擇 1 組加入你的牌組。"
   },
   {
    "id": "ARCHAIC_TOOTH",
@@ -13875,7 +16473,7 @@
    "en": "Large Capsule",
    "cn": "巨大扭蛋",
    "color": "shared",
-   "text": "拾取時，獲得 2 件隨機遺物。將一張額外的打擊與防禦加入你的牌組。"
+   "text": "拾取時，獲得 2 件隨機遺物。將額外各一張的打擊與防禦加入你的牌組。"
   },
   {
    "id": "SPIKED_GAUNTLETS",
@@ -14110,7 +16708,7 @@
    "en": "Lava Rock",
    "cn": "熔岩石",
    "color": "shared",
-   "text": "第 1 幕頭目會掉落 2 件遺物。"
+   "text": "第 1 幕的頭目會掉落 2 件遺物。"
   },
   {
    "id": "NUTRITIOUS_SOUP",
@@ -14119,7 +16717,7 @@
    "en": "Nutritious Soup",
    "cn": "营养汤",
    "color": "shared",
-   "text": "拾取時，為你牌組中的所有打擊進行附魔上特茲卡塔拉的餘燼。"
+   "text": "拾取時，為你牌組中的所有打擊附魔上特茲卡塔拉的餘燼。"
   },
   {
    "id": "NUTRITIOUS_OYSTER",
@@ -14177,7 +16775,7 @@
    "en": "Brilliant Scarf",
    "cn": "艳丽围巾",
    "color": "shared",
-   "text": "你每回合從手牌打出的第 5 張牌可免費打出。",
+   "text": "你每回合從手牌打出的第 6 張牌可免費打出。",
    "aliases": [
     "豔麗圍巾",
     "璀璨围巾"
@@ -14633,6 +17231,18 @@
    "text": "若你結束回合時沒有格擋，就獲得 3 點格擋。"
   },
   {
+   "id": "MIGHTY_WINGS",
+   "name": "威猛之翼",
+   "rarity": "事件遺物",
+   "en": "Mighty Wings",
+   "cn": "强悍翅膀",
+   "color": "shared",
+   "text": "每當你單次擊中造成至少 30 點攻擊傷害時，獲得 2 層力量。",
+   "aliases": [
+    "強悍翅膀"
+   ]
+  },
+  {
    "id": "MAW_BANK",
    "name": "巨口撲滿",
    "rarity": "事件遺物",
@@ -14673,6 +17283,32 @@
    "text": "名稱中含有「打擊」的卡牌額外造成 1 點傷害。"
   },
   {
+   "id": "TORMENTOUS_COLLAR",
+   "name": "折磨項圈",
+   "rarity": "事件遺物",
+   "en": "Tormentous Collar",
+   "cn": "苦痛项圈",
+   "color": "shared",
+   "text": "菁英戰鬥開始時，對所有敵人施加 2 層虛弱。",
+   "aliases": [
+    "苦痛項圈",
+    "折磨项圈"
+   ]
+  },
+  {
+   "id": "THUMBSCREW",
+   "name": "拇指螺絲刑具",
+   "rarity": "事件遺物",
+   "en": "Thumbscrew",
+   "cn": "拇指夹",
+   "color": "shared",
+   "text": "會擊中多次的攻擊額外擊中一次。",
+   "aliases": [
+    "拇指夾",
+    "拇指螺丝刑具"
+   ]
+  },
+  {
    "id": "DREAM_CATCHER",
    "name": "捕夢網",
    "rarity": "事件遺物",
@@ -14701,7 +17337,25 @@
    "en": "History Course",
    "cn": "历史课",
    "color": "shared",
-   "text": "你的回合開始時，打出一張你上個打出攻擊牌的複製品。"
+   "text": "在你的回合開始時，打出一張你最後打出的攻擊牌複製品。"
+  },
+  {
+   "id": "BATH_TOWEL",
+   "name": "浴巾",
+   "rarity": "事件遺物",
+   "en": "Bath Towel",
+   "cn": "浴巾",
+   "color": "shared",
+   "text": "每場戰鬥開始時，恢復 8 點生命。"
+  },
+  {
+   "id": "BATH_ROBES",
+   "name": "浴袍",
+   "rarity": "事件遺物",
+   "en": "Bath Robes",
+   "cn": "浴袍",
+   "color": "shared",
+   "text": "下一場頭目戰鬥開始時，恢復你的所有生命。"
   },
   {
    "id": "TEA_OF_DISCOURTESY",
@@ -14738,6 +17392,15 @@
    ]
   },
   {
+   "id": "WUPPY",
+   "name": "瓦皮",
+   "rarity": "事件遺物",
+   "en": "Wuppy",
+   "cn": "瓦皮",
+   "color": "shared",
+   "text": "瓦皮擁有 60/60 點生命。瓦皮會在戰鬥中吸收所有攻擊傷害。"
+  },
+  {
    "id": "FAKE_SNECKO_EYE",
    "name": "異蛇之眼？？？",
    "rarity": "事件遺物",
@@ -14747,13 +17410,26 @@
    "text": "每場戰鬥開始時處於混亂狀態。"
   },
   {
+   "id": "BYRDINE",
+   "name": "異鳥亞成鳥",
+   "rarity": "事件遺物",
+   "en": "Byrdine",
+   "cn": "小异鸟",
+   "color": "shared",
+   "text": "拾取時，將異鳥俯衝轉化為異鳥猛擊。一隻異鳥亞成鳥會陪你戰鬥。",
+   "aliases": [
+    "小異鳥",
+    "异鸟亚成鸟"
+   ]
+  },
+  {
    "id": "BYRDPIP",
    "name": "異鳥雛鳥",
    "rarity": "事件遺物",
    "en": "Byrdpip",
    "cn": "异鸟宝宝",
    "color": "shared",
-   "text": "拾取時，獲得異鳥俯衝卡牌。一隻異鳥雛鳥會陪你戰鬥。",
+   "text": "拾取時，獲得異鳥俯衝卡牌。一隻異鳥雛鳥會陪你戰鬥。一旦你打出異鳥俯衝 6 次，你就可以在休息處進化異鳥雛鳥。",
    "aliases": [
     "異鳥寶寶",
     "异鸟雏鸟"
@@ -14941,6 +17617,19 @@
    "text": "接下來 1 場戰鬥開始時，升級你的起始手牌。"
   },
   {
+   "id": "OBSIDIAN_VICE",
+   "name": "黑曜石夾具",
+   "rarity": "事件遺物",
+   "en": "Obsidian Vice",
+   "cn": "黑曜石钳子",
+   "color": "shared",
+   "text": "在你的回合結束時，你的手牌每有一張牌，就對一名隨機敵人造成 1 點傷害。",
+   "aliases": [
+    "黑曜石鉗子",
+    "黑曜石夹具"
+   ]
+  },
+  {
    "id": "DARKSTONE_PERIAPT",
    "name": "黑石護符",
    "rarity": "事件遺物",
@@ -15066,6 +17755,15 @@
    "cn": "爆炸安瓿",
    "color": "shared",
    "text": "對所有敵人造成 10 點傷害。"
+  },
+  {
+   "id": "PRECISION_POTION",
+   "name": "精密藥水",
+   "rarity": "普通",
+   "en": "Precision Potion",
+   "cn": "精密药水",
+   "color": "fool",
+   "text": "獲得 21 層瞄準。"
   },
   {
    "id": "FLEX_POTION",
@@ -15269,6 +17967,19 @@
    ]
   },
   {
+   "id": "BOTTLED_SONG",
+   "name": "瓶裝歌聲",
+   "rarity": "罕見",
+   "en": "Bottled Song",
+   "cn": "瓶装歌曲",
+   "color": "fool",
+   "text": "將「哇」、「啾」、「嘰」各一張隨機卡牌加入你的手牌。本回合可免費打出。",
+   "aliases": [
+    "瓶裝歌曲",
+    "瓶装歌声"
+   ]
+  },
+  {
    "id": "FYSH_OIL",
    "name": "異魚油",
    "rarity": "罕見",
@@ -15288,7 +17999,7 @@
    "en": "Touch of Insanity",
    "cn": "癫狂之触",
    "color": "shared",
-   "text": "選擇你手牌中的一張牌。該牌在本場戰鬥中可免費打出。",
+   "text": "選擇你手牌中的一張牌。本場戰鬥中可免費打出。",
    "aliases": [
     "癲狂之觸",
     "疯狂之触"
@@ -15454,10 +18165,23 @@
    "en": "Orobic Acid",
    "cn": "欧洛巴斯之酸",
    "color": "shared",
-   "text": "分別將一張隨機攻擊牌、技能牌與能力牌加入你的手牌。這些牌本回合可免費打出。",
+   "text": "分別將一張隨機攻擊牌、技能牌與能力牌加入你的手牌。本回合可免費打出。",
    "aliases": [
     "歐洛巴斯之酸",
     "欧洛巴斯酸"
+   ]
+  },
+  {
+   "id": "CRYSTALLINE_EUPHORIA",
+   "name": "歡愉結晶",
+   "rarity": "稀有",
+   "en": "Crystalline Euphoria",
+   "cn": "幸福结晶",
+   "color": "fool",
+   "text": "將 3 張喜悅加入你的手牌。 以悲傷填滿你的手牌。",
+   "aliases": [
+    "幸福結晶",
+    "欢愉结晶"
    ]
   },
   {
@@ -15516,7 +18240,7 @@
    "en": "Beetle Juice",
    "cn": "甲虫汁",
    "color": "shared",
-   "text": "敵人的攻擊在下回合傷害減少 30%。"
+   "text": "敵人的攻擊在接下來 4 回合傷害減少 30%。"
   },
   {
    "id": "SNECKO_OIL",

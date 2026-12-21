@@ -7,9 +7,9 @@ const {start,cards,relics,evaluate}=createEngine(db)
 const item=(id,plus=false)=>({id,plus})
 const score=(s,id,up=false)=>evaluate({...s,offers:[item(id)]},up).results.find(r=>r.c.id===id)?.score
 test('資料完整、初始職業及流派',()=>{
-  assert.equal(cards.size,595)
-  assert.equal(relics.size,298)
-  assert.equal(db.heroes.length,5)
+  assert.equal(cards.size,717)
+  assert.equal(relics.size,315)
+  assert.equal(db.heroes.length,6)
   for(const h of db.heroes){
     const s=start(h.id)
     assert(styles[h.id].length>=3)
@@ -78,7 +78,7 @@ test('辨識繁中、簡中、英文與升級標記，處理空白和同名職�
 import {analyze,mergeDeck,parseHP} from '../site/recognition.js'
 import vision from '../site/vision.json' with {type:'json'}
 test('圖示參照完整，章節依照首領分類',()=>{
-  assert.equal(Object.keys(vision.relics).length,298)
+  assert.equal(Object.keys(vision.relics).length,315)
   assert.equal(Object.keys(vision.bosses).length,12)
   for(const [id,signature] of Object.entries(vision.relics)){
     assert(relics.has(id))
@@ -153,7 +153,7 @@ test('多張截圖合併時辨別升級狀態、最新數值、重疊頁及職�
 import {readFileSync} from 'node:fs'
 import {marketStock} from '../site/recognition.js'
 test('三本圖鑑都有本機圖片、繁簡名稱與比對特徵',()=>{
-  assert.equal(db.potions.length,64)
+  assert.equal(db.potions.length,67)
   for(const group of ['cards','relics','potions']){
     for(const c of db[group]){
       assert(c.name&&c.cn&&c.en)
@@ -215,8 +215,9 @@ test('僅在底部看到戰鬥手牌時，避免自動匯入手牌',()=>{
 import {routes,builds} from '../site/builds.js'
 import {recommendRewards} from '../site/engine.js'
 import {rewardChoices} from '../site/recognition.js'
-test('25 套流派對應圖鑑，核心牌按種類計算，追蹤影響選牌',()=>{
-  assert.equal(builds.length,25)
+test('25 套 Beta 流派與 5 套愚者流派對應圖鑑，核心牌按種類計算，追蹤影響選牌',()=>{
+  assert.equal(builds.filter(b=>b.slug).length,25)
+  assert.equal(builds.length,30)
   for(const b of builds){
     assert([...b.core,...b.support].every(id=>cards.has(id)))
     assert.equal(builds.filter(r=>r.hero===b.hero).length,5)
@@ -253,7 +254,7 @@ test('章節三選一支援繁簡辨識，與持有遺物分離',()=>{
   s.deck.push(item('DEMON_FORM'),item('BARRICADE'))
   assert.equal(recommendRewards(s,engine)[0].c.id,'RADIANT_PEARL')
 })
-test('三章五職業的遠古遺物評分與替換結果有效',()=>{
+test('三章六職業的遠古遺物評分與替換結果有效',()=>{
   const engine=createEngine(db)
   const rewards=db.relics.filter(r=>r.rarity==='遠古遺物').map(r=>r.id)
   assert.equal(rewards.length,102)
@@ -268,4 +269,77 @@ test('三章五職業的遠古遺物評分與替換結果有效',()=>{
     assert(!swap.blocked)
     assert.equal(rows[0].score,Math.max(...rows.map(r=>r.score)))
   }
+})
+
+import {recordShopCards} from '../site/engine.js'
+import {recommendTurn} from '../site/turn.js'
+test('Beta 排序、代表牌及第六職業',()=>{
+  const official=builds.filter(b=>b.slug)
+  assert.equal(official.reduce((n,b)=>n+b.core.length,0),122)
+  for(const b of builds){
+    assert(b.relics.every(id=>relics.has(id)))
+    assert.equal(new Set(b.core).size,b.core.length)
+  }
+  assert.deepEqual(official.filter(b=>b.hero==='regent').map(b=>b.name),['輝星引擎','星位連珠循環','君王之劍鑄造流','虛空形態流','造牌流'])
+  assert.deepEqual(official.find(b=>b.style==='星位序列').core.slice(0,3),['ALIGNMENT','GLOW','GUARDS'])
+  assert(official.find(b=>b.style==='消耗').support.includes('MIDNIGHT'))
+  const f=start('fool')
+  assert.equal(f.max,77)
+  assert.deepEqual(f.relics,['SONG_BOW'])
+  assert.equal(f.deck.at(-1).id,'FOOLISH_SHOT')
+  assert.equal(db.cards.filter(c=>c.color==='fool').length,91)
+  assert(vision.heroes.fool)
+  assert.deepEqual(matchText('打击\n防禦\n愚昧射击',db.cards,'fool').hits.map(h=>h.id),['STRIKE_FOOL','DEFEND_FOOL','FOOLISH_SHOT'])
+  assert.equal(recommendRewards({...f,rewards:['TOUCH_OF_OROBAS']},createEngine(db))[0].receive,'STORYTELLER')
+})
+test('自動與手動流派都優先取得缺少的核心牌，已持有升級版不重複加權',()=>{
+  const engine=createEngine(db)
+  const s={...start('regent'),hp:8,gold:100,offers:[item('GLOW'),item('ORBIT')]}
+  s.stock=[{kind:'card',id:'GLOW',price:100},{kind:'card',id:'ORBIT',price:10},{kind:'relic',id:'BAG_OF_PREPARATION',price:15}]
+  for(const style of ['均衡','星辰']){
+    s.style=style
+    assert.equal(evaluate(s).results[0].core,true)
+    assert.deepEqual(recommendShop(s,engine).picks,[0])
+    assert(!recommendShop({...s,gold:99},engine).picks.includes(0))
+  }
+  s.deck.push(item('GLOW',true))
+  assert.equal(evaluate(s).results.find(r=>r.index===0).core,false)
+  assert.equal(recommendShop(s,engine).cores,0)
+})
+test('商人只登記勾選的推薦牌，跳過空白、超支、非卡牌和過期項目',()=>{
+  const engine=createEngine(db)
+  const s={...start('fool'),gold:109,stock:[
+    {kind:'card',id:'HEAVY_SHOT',price:52},{kind:'card',id:'NOCK',price:41},
+    {kind:'card',id:'ARCHERY',price:74},{kind:'relic',id:'SHURIKEN',price:12},
+    {kind:'card',id:'HONING',price:null}
+  ]}
+  s.relics.push('MOLTEN_EGG')
+  const next=recordShopCards(s,engine,[0,0,1])
+  assert.equal(next.gold,16)
+  assert.equal(next.deck.length,12)
+  assert.equal(next.stock.length,3)
+  assert(next.deck.at(-2).plus)
+  assert.equal(s.deck.length,10)
+  for(const indices of [[],[2],[3],[4],[0,1,3],[999]])assert.equal(recordShopCards(s,engine,indices),null)
+})
+test('單回合先易傷再攻擊，依來襲傷害或可擊倒的目標選擇攻守',()=>{
+  const s={...start('ironclad'),hand:['STRIKE_IRONCLAD','BASH','DEFEND_IRONCLAD'].map(id=>item(id))}
+  const run=turn=>recommendTurn({...s,turn},cards)
+  assert.deepEqual(run({}).steps.map(e=>e.index),[1,0])
+  assert.equal(run({}).damage,17)
+  assert.equal(run({incoming:12,energy:1}).block,5)
+  assert.equal(run({incoming:12,energy:1,target:6}).damage,6)
+  assert.equal(run({energy:0}).steps.length,0)
+  assert.deepEqual(analyze('打擊\n猛擊',null,db,'ironclad','hand').hits.map(e=>e.id),['STRIKE_IRONCLAD','BASH'])
+})
+test('手牌資源限制、起始瞄準、星辰與同名牌次數',()=>{
+  const play=(hero,ids,turn)=>recommendTurn({...start(hero),hand:ids.map(id=>item(id)),turn},cards)
+  const f=play('fool',['HEAVY_SHOT','NOCK','FOOLISH_SHOT'])
+  assert.deepEqual(f.steps.map(e=>e.index),[1,0])
+  assert.equal(f.damage,49)
+  assert.equal(play('fool',['HEAVY_SHOT'],{arrows:0}).steps.length,0)
+  assert.deepEqual(play('regent',['COMET','VENERATE']).steps.map(e=>e.index),[1,0])
+  assert.equal(play('regent',['COMET'],{stars:4}).steps.length,0)
+  assert.equal(play('ironclad',['STRIKE_IRONCLAD','STRIKE_IRONCLAD']).damage,12)
+  assert.equal(play('ironclad',['WHIRLWIND'],{energy:4}).damage,20)
 })

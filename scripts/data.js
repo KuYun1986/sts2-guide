@@ -7,10 +7,11 @@ const traditional=Converter({from:'cn',to:'t'})
 const simplified=Converter({from:'t',to:'cn'})
 
 const revision = '4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0'
+const channel='data-beta/v0.115.0'
 async function get(lang, type) {
   const source = process.env.DATA_DIR
     ? await readFile(process.env.DATA_DIR+'/'+lang+'-'+type+'.json','utf8')
-    : execFileSync('curl',['-fsSL', 'https://raw.githubusercontent.com/ptrlrd/spire-codex/'+revision+'/data/'+lang+'/'+type+'.json'],{maxBuffer:5000000})
+    : execFileSync('curl',['-fsSL', 'https://raw.githubusercontent.com/ptrlrd/spire-codex/'+revision+'/'+channel+'/'+lang+'/'+type+'.json'],{maxBuffer:5000000})
   return JSON.parse(source)
 }
 function clean(s) {
@@ -36,6 +37,10 @@ async function items(type){
     if(aliases.length)item.aliases=aliases
     if(type!=='cards') return item
     let improved=clean(x.upgrade_description)
+    if(id==='COMPOST'){
+      item.text='每當任何角色死亡時，所有玩家獲得 1 能量。'
+      improved=item.text.replace('1','2')
+    }
     // Some localized entries supply only the numeric upgrade delta.
     if(x.upgrade?.calculationbase && !improved)
       improved=item.text.replace(/\d+/, n=>String(Number(n)+Number(x.upgrade.calculationbase)))
@@ -49,7 +54,7 @@ for(const h of heroes){
   for(const id of h.deck) assert(cards.some(c=>c.id===id),id)
   for(const id of h.relics) assert(relics.some(c=>c.id===id),id)
 }
-assert.equal(heroes.length,5)
-assert(cards.length>=595 && relics.length>=298)
-await writeFile('site/data.json',JSON.stringify({revision,heroes,cards,relics,potions},null,1)+'\n')
+assert.equal(heroes.length,6)
+assert(cards.length>=717 && relics.length>=315)
+await writeFile('site/data.json',JSON.stringify({revision,channel,heroes,cards,relics,potions},null,1)+'\n')
 console.log(cards.length,relics.length)

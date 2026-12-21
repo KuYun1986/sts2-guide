@@ -17,7 +17,10 @@ def read(path):
 
 def fingerprint(item):
     name, path = item
-    source = Path('site/art/'+path+'.webp') if path.startswith(('relics/','potions/','cards/')) else BytesIO(read('backend/static/images/'+path+'.png'))
+    if path=='ui/characters/character_icon_fool':
+        source=Path('site/art/fool.webp')
+    else:
+        source = Path('site/art/'+path+'.webp') if path.startswith(('relics/','potions/','cards/')) else BytesIO(read('backend/static/images/'+path+'.png'))
     with Image.open(source) as im:
         # Record coarse cell colour averages and coverage, no full-size art.
         cells = im.convert('RGBA').resize((9,9),Image.Resampling.BOX)
