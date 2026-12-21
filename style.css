@@ -475,3 +475,26 @@ dialog:has(.expandedCard){width:min(95vw,480px)}
   .headerTools{gap:8px}
   #saveButton{max-width:108px;padding:6px 8px}
 }
+
+.removalPanel{padding:14px 20px;background:#11282f;border:1px solid #396765;border-radius:10px;font-size:14px}
+.removalPanel .head{flex-wrap:wrap;gap:8px}
+.removalPanel h3{display:flex;align-items:center;gap:9px;color:var(--green)}
+.removalPanel label{color:#c6dedc}
+#removalFee{width:82px;padding:6px 8px;color:var(--gold);font-weight:700}
+#removalAdvice{margin-top:8px}
+#removalAdvice>small{display:block;margin-top:9px}
+.removalChoice{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0}
+.removalChoice .portrait{width:100%;margin:0}
+.removalChoice b{display:block;color:var(--cream);font-size:16px}
+.removalChoice small{color:var(--green)}
+.removalChoice p{margin:2px 0;color:#c4d6df;font-size:14px}
+#removalAdvice details{border-top:1px solid #385459;padding-top:8px}
+#removalAdvice summary{color:#a6dbd1}
+@media(max-width:625px){
+  .removalPanel{padding:12px}
+  .removalPanel h3{font-size:15px}
+  .removalChoice{grid-template-columns:62px minmax(0,1fr);gap:10px}
+  .removalChoice>[data-do^="recordRemoval"]{grid-column:1/-1}
+  .removalChoice b{font-size:15px}
+  #removalFee{width:65px}
+}
