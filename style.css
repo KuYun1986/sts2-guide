@@ -131,3 +131,11 @@ aside .panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .field{font-size:12px}
 .heroes .icon{width:20px}
 }
+.scanGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:4px 12px;margin:8px 0 14px}
+.scanGrid label,.scanGrid small{background:#0d1929;border-radius:6px;padding:6px 10px!important;cursor:pointer}
+.scanGrid input{accent-color:var(--green)}
+#edit{margin-bottom:18px}
+#edit textarea{margin-top:9px}
+#review h3{font-size:16px;color:var(--gold)}
+.notice{background:#152d35;border:1px solid #34585e;border-radius:8px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#c0e8dc}
+.panel>.notice{margin:14px 0}
