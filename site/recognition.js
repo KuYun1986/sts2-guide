@@ -1,4 +1,5 @@
 import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=8'
+import {findHand} from './handVision.js?v=11'
 import {findPortraits} from './cardVision.js?v=10'
 import {canUpgrade} from './engine.js?v=8'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
@@ -158,7 +159,7 @@ export function marketStock(market,raw,db,hero,lang){
   }
   return stock
 }
-export async function recognize(file,lang,progress,signal,contrast=true){
+export async function recognize(file,lang,progress,signal,contrast=true,handMode=false){
   if(!file || !/^image\/(jpeg|png|webp|bmp)$/.test(file.type)||file.size>20000000)throw Error('請使用 20 MB 以內的 PNG、JPEG、WebP 或 BMP 圖片。')
   const bitmap=await createImageBitmap(file)
   let canvas,hud,market,prizes,visualTask,aspect
@@ -167,12 +168,15 @@ export async function recognize(file,lang,progress,signal,contrast=true){
     aspect=image.width/image.height
     canvas=prepare(image,contrast)
     hud=await scanHUD(image).catch(()=>null)
-    market=await marketImage(image).catch(()=>null)
+    if(!handMode)market=await marketImage(image).catch(()=>null)
     signal.throwIfAborted()
     if(!market?.slots){
-      progress('正在比對獎勵與卡牌插畫…')
-      prizes=await rewardImage(image).catch(()=>null)
-      visualTask=loadReferences().then(ref=>findPortraits(image,ref.cards,signal)).catch(()=>[])
+      progress(handMode?'正在比對扇形手牌與卡圖…':'正在比對獎勵與卡牌插畫…')
+      if(!handMode)prizes=await rewardImage(image).catch(()=>null)
+      visualTask=loadReferences().then(({cards})=>Promise.all([
+        findPortraits(image,cards,signal).catch(()=>[]),
+        handMode?findHand(image,cards,signal).catch(()=>[]):[]
+      ])).catch(()=>[[],[]])
     }
   }catch(err){bitmap.close();throw err}
   const dir=new URL('ocr/',document.baseURI).href
@@ -207,8 +211,8 @@ export async function recognize(file,lang,progress,signal,contrast=true){
       delete hud.health
       hud={...hud,hp,hand}
     }
-    const portraits=await visualTask
-    const visual=portraits?.length?{portraits,aspect,lines:lines.map(({text,bbox:b})=>({
+    const [portraits,handArt]=await visualTask||[[],[]]
+    const visual=portraits.length||handArt.length?{portraits,handArt,aspect,lines:lines.map(({text,bbox:b})=>({
       text,x:(b.x0+b.x1)/2/canvas.width,y:(b.y0+b.y1)/2/canvas.height,w:(b.x1-b.x0)/canvas.width
     }))}:null
     return {text:data.text,market,hud,visual,prizes}
@@ -220,10 +224,10 @@ export async function recognize(file,lang,progress,signal,contrast=true){
     })])
   }catch(error){
     if(signal.aborted)throw error
-    const portraits=await visualTask
+    const [portraits,handArt]=await visualTask||[[],[]]
     if(prizes?.filter(r=>r.id).length>=2)return {text:'',prizes,ocrFailed:true,hud}
-    if(!portraits?.length)throw error
-    return {text:'',visual:{portraits,aspect,lines:[]},ocrFailed:true,hud}
+    if(!portraits.length&&!handArt.length)throw error
+    return {text:'',visual:{portraits,handArt,aspect,lines:[]},ocrFailed:true,hud}
   }finally{clearTimeout(timer);timer=null;stop();bitmap.close()}
 }
 export function parseHP(text){
@@ -284,9 +288,19 @@ export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
   const bottomHand=visual?.portraits.length&&visual.portraits.every(h=>h.y>.84)
   const isBattle=bottomHand||/end\s*turn|結束回合|结束回合/i.test(raw)||hud?.hand&&matchText(hud.hand,db.cards,player).hits.length>=2
   if(mode==='hand'&&correction==null){
-    const bottom=visual?.portraits.filter(h=>h.y>.70)
-    if(bottom?.length)hits=matchVisible({...visual,portraits:bottom},db,player,lang)
-    else if(hud?.hand&&isBattle)hits=matchText(hud.hand,db.cards,player,lang).hits
+    // Match by physical position, never by card ID. Identical cards
+    // occupying different positions must remain separate playable copies.
+    const fan=visual?.handArt||[]
+    const bottom=visual?.portraits.filter(h=>h.y>.70||visual.aspect>2.6)||[]
+    if(fan.length||bottom.length){
+      const portraits=[...fan]
+      for(const hit of bottom){
+        const same=portraits.find(p=>Math.abs(p.x-hit.x)<.46*Math.max(p.width,hit.width))
+        if(!same)portraits.push(hit)
+        else if(same.id!==hit.id&&same.uncertain&&!hit.uncertain)portraits[portraits.indexOf(same)]=hit
+      }
+      hits=matchVisible({...visual,portraits:portraits.sort((a,b)=>a.x-b.x)},db,player,lang).sort((a,b)=>a.x-b.x)
+    }else if(hud?.hand&&isBattle)hits=matchText(hud.hand,db.cards,player,lang).hits
   }
   if(mode==='auto'){
     if(isDeck)mode='merge'

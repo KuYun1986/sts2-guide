@@ -425,3 +425,14 @@ dialog:has(.expandedCard){width:min(95vw,480px)}
   .orderEdit>div{padding:3px 5px;gap:5px}
   .sampleCards:has(>div:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 }
+#preview.handPreview{object-fit:cover;object-position:center bottom;aspect-ratio:6/1;height:auto;display:block}
+.handScan{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.handScan .checkCard{padding:5px;display:flex;flex-direction:column;gap:4px}
+#review .handScan label{grid-template-columns:auto minmax(0,1fr);padding:5px!important;gap:4px}
+.handScan .thumb{grid-row:2;grid-column:1/-1;max-height:85px}
+.handScan small{color:var(--gold)}
+.handScan b{overflow-wrap:anywhere;font-size:13px}
+.handScan .link{font-size:13px;margin:auto auto 2px}
+@media(max-width:700px){
+  .handScan{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
+}

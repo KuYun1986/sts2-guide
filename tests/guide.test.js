@@ -376,3 +376,14 @@ test('手牌資源限制、起始瞄準、星辰與同名牌次數',()=>{
   assert.equal(play('ironclad',['STRIKE_IRONCLAD','STRIKE_IRONCLAD']).damage,12)
   assert.equal(play('ironclad',['WHIRLWIND'],{energy:4}).damage,20)
 })
+
+test('戰鬥手牌依左右位置合併扇形與直立卡圖，手動修正優先',()=>{
+  const left={id:'STRIKE_SILENT',x:.25,y:.93,width:.12,plus:false}
+  const right={...left,x:.78,plus:true}
+  const middle={id:'NEUTRALIZE',x:.5,y:.89,width:.12,plus:false}
+  const visual={aspect:1.78,lines:[],portraits:[{...middle,x:.49},{...left,y:.42}],handArt:[right,middle,left]}
+  const read=correction=>analyze('',null,db,'silent','hand','chi_sim',visual,correction).hits
+  assert.deepEqual(read().map(h=>[h.id,h.plus]),[['STRIKE_SILENT',false],['NEUTRALIZE',false],['STRIKE_SILENT',true]])
+  assert.equal(read('打击\n'.repeat(10)).length,10)
+  assert.deepEqual(read('后空翻+').map(h=>[h.id,h.plus]),[['BACKFLIP',true]])
+})

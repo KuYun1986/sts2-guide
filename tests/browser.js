@@ -1,3 +1,4 @@
+import {handFixture,seven,ten} from './hand-fixture.js'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {testOffers} from './offer-browser.js'
@@ -621,5 +622,40 @@ await act('play 1')
 assert.match(await p.innerText('.stage'),/估計傷害 34/)
 assert.deepEqual((await currentRun()).hand,beforeDemo.hand)
 console.log('六職業單回合模擬、手牌自排與範例隔離通過')
+// Check the entire paste-to-plan path. Same-name cards occupy separate slots.
+await act('hero silent')
+await act('shopping 3')
+const oldDeck=(await currentRun()).deck
+for(const [ids,width,crop] of [[seven,1280,false],[ten,1920,false],[ten,960,true]]){
+  const fixture=await handFixture(p,ids,width,crop,2)
+  const text=await scan(fixture)
+  assert(text.includes(ids.length+' / 10 張'),text)
+  assert.equal(await p.locator('.handScan .checkCard').count(),ids.length)
+  assert.equal(await p.locator('.handScan input:checked').count(),ids.length)
+  assert.equal(await p.innerText('#scanName1'),'打擊（打击）')
+  assert.equal(await p.innerText('#scanName6'),'打擊（打击）')
+  assert.equal(await p.innerText('#scanName2'),'早有準備＋（早有准备＋）')
+  if(ids.length===7){
+    await act('flipScan 6')
+    assert.equal(await p.innerText('#scanName1'),'打擊（打击）')
+    assert.equal(await p.innerText('#scanName6'),'打擊＋（打击＋）')
+  }
+  await p.setViewportSize({width:320,height:760})
+  assert(await p.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth))
+  await p.setViewportSize({width:1360,height:920})
+  await act('apply')
+  assert.deepEqual((await currentRun()).hand,ids.map((id,i)=>({id,plus:i===2||i===6&&ids.length===7})))
+  assert.deepEqual((await currentRun()).deck,oldDeck)
+  assert.equal(await p.locator('.handSlot').count(),ids.length)
+  assert.equal(await p.isDisabled('[data-do="handCard"]'),ids.length===10)
+  assert.match(await p.innerText('#turnPlan'),/估計傷害/)
+}
+if(process.env.HUD_SCREENSHOT){
+  await scan(process.env.HUD_SCREENSHOT)
+  assert.equal(await p.locator('.handScan input:checked').count(),5)
+  await act('apply')
+  assert.deepEqual((await currentRun()).hand.map(h=>h.id),['DEFEND_NECROBINDER','STRIKE_NECROBINDER','STRIKE_NECROBINDER','DEFEND_NECROBINDER','GREED'])
+}
+console.log('戰鬥手牌扇形重疊、順序、同名獨立升級、裁切與十張滿手通過')
 assert.deepEqual(errors,[])
 }finally{await b.close()}
