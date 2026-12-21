@@ -6,16 +6,18 @@
 <meta name="description" content="Slay the Spire 2 繁中攻略，從選牌截圖與牌組分析選牌、遺物搭配及營火升級順序。">
 <title>尖塔助手 • Slay the Spire 2 選牌助手</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script defer src="ocr/tesseract.min.js"></script>
-<script type="module" src="app.js?v=12"></script>
+<script type="module" src="app.js?v=13"></script>
 </head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#pick"><img src="mark.svg" width="42" height="46" alt="">尖塔助手</a>
 <nav aria-label="主要功能"></nav>
+<div class="headerTools">
+<button id="saveButton" data-do="saves" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span id="saveLabel">存檔 1</span></button>
 <button data-do="help" class="help" aria-label="使用說明">?</button>
-</div></header>
+</div></div></header>
 <section class="sky"><div class="wrap"><div class="kicker">SLAY THE SPIRE 2</div><h1>選牌助手</h1><p id="sub">依照你的牌組與冒險狀態，找出適合下一戰的卡牌。</p></div></section>
 <main class="wrap" id="app">正在整理圖鑑…</main>
 <footer class="wrap">非官方攻略工具　遊戲資料 © Mega Crit Games　<a href="sources.txt">資料來源與授權</a></footer>

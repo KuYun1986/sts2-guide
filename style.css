@@ -444,3 +444,34 @@ dialog:has(.expandedCard){width:min(95vw,480px)}
 #enemyReview .enemyLine{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #enemyReview img{height:46px;max-width:100%;object-fit:contain;border-radius:5px}
 #enemyReview input[type=checkbox]{accent-color:var(--green)}
+
+.headerTools,.saveActions,.saveRun,.saveName,.saveEdit{display:flex;align-items:center;gap:12px}
+#saveButton{color:var(--gold);border-color:#796344;background:#2c2924;padding:6px 10px;max-width:158px}
+#saveButton:hover{border-color:var(--gold)}
+#saveLabel,.saveName b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saveGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.saveRow{background:#101b2b;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:13px;padding:17px}
+.saveRow.activeSave{border-color:#b7945c;background:linear-gradient(135deg,#332d27,#1b232e)}
+.saveRow .head strong{font-size:13px;color:var(--green)}
+.saveRow h3{color:var(--gold)}
+.saveName{justify-content:space-between;min-height:30px}
+.saveName .link{flex:none}
+.saveEdit{width:100%;gap:6px}
+.saveEdit input{flex:1;padding:6px}
+.saveRun .icon{width:34px;height:34px;vertical-align:middle}
+.saveRun small{display:block}
+.saveActions{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);gap:14px}
+.saveActions button:last-child{margin-left:auto;padding:7px 13px}
+#saveStatus{color:var(--green);margin-bottom:0}
+@media(min-width:801px) and (max-width:1020px){
+  #saveButton{max-width:100px}
+  .bar nav .icon{display:none}
+}
+@media(max-width:660px){
+  .saveGrid{grid-template-columns:minmax(0,1fr)}
+  .saveRow{padding:13px;gap:8px}
+  .saveActions{gap:10px}
+  .saveActions small{font-size:11px}
+  .headerTools{gap:8px}
+  #saveButton{max-width:108px;padding:6px 8px}
+}

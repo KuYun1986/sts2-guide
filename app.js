@@ -1,3 +1,4 @@
+import {saveStore,slots} from './saves.js?v=13'
 import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=12'
 import {routes,builds} from './builds.js?v=8'
 import {styles,recordShopCards,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=8'
@@ -10,19 +11,114 @@ const {cards,relics,potions,start,evaluate}=engine
 const heroes=['ironclad','silent','defect','regent','necrobinder','fool']
 const labels={...Object.fromEntries(db.heroes.map(h=>[h.id,h.name])),shared:'共用',colorless:'無色',event:'事件',curse:'詛咒',token:'衍生',status:'狀態',quest:'任務'}
 const pages={pick:'選牌助手',deck:'我的牌組',cards:'卡牌圖鑑',relics:'遺物圖鑑',potions:'藥水圖鑑'}
-const modal=$('#modal'),file=$('#file'),key='spire-runs-v1'
+const modal=$('#modal'),file=$('#file')
 let saved={},page,searchMode,slot,controller,toastTimer
-try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let saves,activeSlot=1
+try{
+  saves=saveStore(localStorage,heroes)
+  activeSlot=saves.active
+  saved=saves.read(activeSlot)||{}
+}catch{setTimeout(()=>toast('無法讀取本機存檔，原資料將保留。'),0)}
 let state=saved[saved.hero]||start('ironclad')
 function toast(text){
   $('#toast').textContent=text
   clearTimeout(toastTimer)
   toastTimer=setTimeout(()=>$('#toast').textContent='',3200)
 }
+function updateSaveButton(){
+  const title='存檔 '+activeSlot+(saved.slotName?' · '+saved.slotName:'')
+  $('#saveLabel').textContent=title
+  $('#saveButton').title=title+' · 管理冒險存檔'
+}
+function saveError(error){
+  const text=error.message?.includes('其他分頁')?error.message:'無法儲存，請確認瀏覽器允許儲存且空間足夠。'
+  if(modal.open&&$('#saveStatus'))$('#saveStatus').textContent=text
+  else toast(text)
+}
 function persist(){
   saved.hero=state.hero
   saved[state.hero]=state
-  try{localStorage.setItem(key,JSON.stringify(saved))}catch{toast('瀏覽器未允許儲存，重整後進度將消失。')}
+  try{
+    saves.write(activeSlot,saved)
+    return true
+  }catch(error){saveError(error);return false}
+}
+let previews=[]
+function manageSaves(message=''){
+  const rows=slots.map(id=>{
+    const active=id===activeSlot
+    let data
+    try{data=active?saved:saves.read(id)}catch{
+      return `<section class="saveRow"><h3>存檔 ${id}</h3><p class="warn">無法讀取，已保留原資料。</p></section>`
+    }
+    previews[id]=data
+    const run=data?.[data.hero]
+    const stamp=data?.updatedAt?new Date(data.updatedAt).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):''
+    return `<section class="saveRow ${active?'activeSave':''}" data-save="${id}">
+      <div class="head"><h3>存檔 ${id}</h3>${active?'<strong>使用中</strong>':run?'<small>'+stamp+'</small>':'<small>空白</small>'}</div>
+      ${run?`<div class="saveName"><b></b>${button('renameSave '+id,'改名','link','aria-label="重新命名存檔 '+id+'"')}</div>
+        <div class="saveRun"><span class="${run.hero}">${icon(run.hero)}</span><div><b>${labels[run.hero]} · 第 ${Number(run.act)} 章</b>
+        <small>生命 ${Number(run.hp)}/${Number(run.max)} · ${run.deck.length} 張牌 · ${run.relics.length} 件遺物</small></div></div>`
+        :'<p>開始新冒險，或複製目前進度到這裡。</p>'}
+      <div class="saveActions">${active?'<small>自動儲存 · '+stamp+'</small>'+button('close','繼續冒險','primary'):
+        button('copySave '+id,'複製至此','link','aria-label="複製目前進度至存檔 '+id+'"')+
+        (run?button('clearSave '+id,'清空','link','aria-label="清空存檔 '+id+'"'):'')+
+        button('loadSave '+id,run?'讀取':'開始新冒險','', 'aria-label="'+(run?'讀取存檔 ':'在存檔開始新冒險 ')+id+'"')}</div>
+    </section>`
+  })
+  show('冒險存檔',`<p>每格獨立保存六個職業的進度。切換後會自動儲存在這個瀏覽器。</p>
+    <div class="saveGrid">${rows.join('')}</div><p id="saveStatus" role="status"></p>`)
+  for(const id of slots){
+    const el=$('[data-save="'+id+'"] .saveName b')
+    if(el)el.textContent=previews[id].slotName||'未命名的冒險'
+  }
+  $('#saveStatus').textContent=message
+}
+function editSaveName(id){
+  const row=$('[data-save="'+id+'"] .saveName')
+  row.innerHTML='<form class="saveEdit"><input aria-label="存檔名稱" maxlength="20" placeholder="輸入存檔名稱"><button type="submit">確定</button></form>'
+  const input=row.querySelector('input')
+  input.value=previews[id].slotName||''
+  input.focus()
+  input.select()
+  row.querySelector('form').onsubmit=e=>{
+    e.preventDefault()
+    const data={...previews[id],slotName:input.value.trim()}
+    try{saves.write(id,data)}catch(error){return saveError(error)}
+    if(id===activeSlot){saved=data;updateSaveButton()}
+    manageSaves('已更新存檔 '+id+' 的名稱。')
+  }
+}
+function changeSave(action,id){
+  if(!slots.includes(id)||activeSlot===id)return
+  const target=previews[id]
+  try{
+    if(action==='clearSave'){
+      if(!confirm('確定清空存檔 '+id+'？這一格的所有職業進度都會刪除，無法復原。'))return
+      saves.write(id,null)
+      return manageSaves('已清空存檔 '+id+'。')
+    }
+    if(action==='copySave'){
+      if(target&&!confirm('要將存檔 '+activeSlot+' 的全部職業進度複製到存檔 '+id+' 嗎？將覆蓋存檔 '+id+' 的所有進度。'))return
+      saves.write(id,{...saved,slotName:target?.slotName||'存檔 '+activeSlot+' 的副本'})
+      return manageSaves('已複製到存檔 '+id+'，仍在使用存檔 '+activeSlot+'。')
+    }
+    if(!persist())return
+    const next=saves.read(id)
+    if(Boolean(target)!==Boolean(next))return manageSaves('存檔已變更，請重新選擇。')
+    const data=next||{hero:state.hero,[state.hero]:start(state.hero)}
+    if(!next)saves.write(id,data)
+    saves.activate(id)
+    activeSlot=id
+    saved=data
+    state=data[data.hero]
+    undo=null
+    pending.clear()
+    modal.close()
+    if(demoRun)location.hash='pick'
+    render()
+    toast('已切換至存檔 '+id)
+  }catch(error){saveError(error)}
 }
 function update(keepUndo=false){
   if(!keepUndo)undo=null
@@ -408,6 +504,7 @@ function deck(){
   ${state.relics.map(id=>`<div class="row">${art(relics.get(id))}<div><b>${name(relics.get(id))}</b><p>${relics.get(id).text}</p></div>${button('deleteRelic '+id,'移除')}</div>`).join('')||'<p>尚無遺物</p>'}</section>${buildPanel()}${camp()}`
 }
 function render(){
+  updateSaveButton()
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'pick'
   manualOrder=frame=demoRun=null
   const sample=location.hash.match(/^#simulate(?:\/([a-z]+))?$/)
@@ -755,13 +852,18 @@ document.addEventListener('click',e=>{
   const s=state
   switch(action){
     case 'close':return modal.close()
+    case 'saves':
+      if(!persist())return
+      return manageSaves()
+    case 'renameSave':return editSaveName(n)
+    case 'copySave':case 'clearSave':case 'loadSave':return changeSave(action,n)
     case 'zoom':{
       const c=cards.get(arg),plus=target.dataset.do.endsWith(' 1')
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
-    case 'reset':if(!confirm('要重設'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度只儲存在本瀏覽器。</p>`)
+    case 'reset':if(!confirm('要重設存檔 '+activeSlot+' 中'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
     case 'team':s.team=!!n;break
