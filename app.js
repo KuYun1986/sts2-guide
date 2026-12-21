@@ -1,12 +1,13 @@
-import {routes} from './builds.js?v=7'
-import {styles,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=7'
-import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=7'
-import {icon} from './icons.js?v=6'
+import {turnDefaults,recommendTurn} from './turn.js?v=8'
+import {routes,builds} from './builds.js?v=8'
+import {styles,recordShopCards,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=8'
+import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=8'
+import {icon} from './icons.js?v=8'
 const $=q=>document.querySelector(q)
-const db=await fetch('./data.json?v=6').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
+const db=await fetch('./data.json?v=8').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
 const engine=createEngine(db)
 const {cards,relics,potions,start,evaluate}=engine
-const heroes=['ironclad','silent','defect','regent','necrobinder']
+const heroes=['ironclad','silent','defect','regent','necrobinder','fool']
 const labels={...Object.fromEntries(db.heroes.map(h=>[h.id,h.name])),shared:'共用',colorless:'無色',event:'事件',curse:'詛咒',token:'衍生',status:'狀態',quest:'任務'}
 const pages={pick:'選牌助手',deck:'我的牌組',cards:'卡牌圖鑑',relics:'遺物圖鑑',potions:'藥水圖鑑'}
 const modal=$('#modal'),file=$('#file'),key='spire-runs-v1'
@@ -45,12 +46,14 @@ const options=(list,val)=>list.map(k=>`<option value="${k}" ${k===val?'selected'
 const switcher=(prop,choices,values)=>`<div class="switch">${choices.map((name,i)=>button(prop+' '+i,name,state[prop]===values[i]?'on':'',`aria-pressed="${state[prop]===values[i]}"`)).join('')}</div>`
 function sidebar(){
   const s=state
+  const choices=builds.filter(b=>b.hero===s.hero)
+  const generic=styles[s.hero].filter(k=>!choices.some(b=>b.style===k))
   return `<aside>
     <section class="panel"><div class="head"><h2>${icon('settings')}冒險設定</h2>${button('reset',icon('reset')+' 重設','link')}</div>
     <div class="field">角色職業 <strong class="${s.hero}">${labels[s.hero]}</strong></div>
     <div class="heroes">${heroes.map(h=>button('hero '+h,icon(h),h+(s.hero===h?' chosen':''),`title="${labels[h]}" aria-label="${labels[h]}" aria-pressed="${s.hero===h}"`)).join('')}</div>
     <div class="field routeLabel"><label for="style">流派選擇</label>${button('seeRoute','缺少核心牌 ›','link')}</div>
-    <select id="style">${options(['均衡',...styles[s.hero]],s.style)}</select>
+    <select id="style">${options(['均衡',...generic],s.style)}${choices.map(b=>`<option value="${b.style}" ${s.style===b.style?'selected':''}>${b.tier?b.tier+' · ':''}${b.name}</option>`).join('')}</select>
     <div class="field">目前章節</div>${switcher('act',['第一章','第二章','第三章'],[1,2,3])}
     <div class="field">隊伍模式</div>${switcher('team',['單人','多人協作'],[false,true])}
     <div class="field hp"><label for="hp">${icon('heart')} 生命值</label><div><input id="hp" type="number" min="0" max="${s.max}" value="${s.hp}"> / <input aria-label="最大生命值" id="max" type="number" min="1" max="999" value="${s.max}"></div></div>
@@ -104,7 +107,7 @@ function camp(){
 function uploadPanel(forDeck=false){
   return `<div id="drop" class="${forDeck?'deckUpload':''}">
     <div class="art">${icon('scan')}</div>
-    <div><h3>${forDeck?'從遊戲截圖匯入牌組':state.chapter?'辨識章節獎勵 · 保留三列圖示與名稱':state.shopping?'辨識商店商品、售價與金幣':'辨識選牌、商店與冒險狀態'}</h3>
+    <div><h3>${forDeck?'從遊戲截圖匯入牌組':state.combat?'辨識戰鬥手牌 · 可裁切手牌區':state.chapter?'辨識章節獎勵 · 保留三列圖示與名稱':state.shopping?'辨識商店商品、售價與金幣':'辨識選牌、商店與冒險狀態'}</h3>
       <p>按 <kbd>Ctrl</kbd> + <kbd>V</kbd> ${forDeck?'可連續貼上多張，也可拖曳或一次選取多張。請保留頂部狀態列。':'直接貼上，或拖曳圖片到這裡。'}</p></div>
     ${button('upload',icon('upload')+(forDeck?'上傳牌組截圖':'上傳截圖'),'primary')}
   </div>`
@@ -133,17 +136,43 @@ function shop(){
         ${button('dropItem '+i,'×','link','aria-label="移除商品"')}</div>
         <div class="reason"></div>${c?`<details><summary>查看效果</summary><p>${describe(c)}</p></details>`:''}</article>`
     }).join('')}
-    <p class="shopHint">請填寫折扣後的實際售價。點商品名稱可更換，× 可移除。推薦只供參考，不會自動扣款或變更牌組。</p>`
+    <p class="shopHint">請填寫折扣後的實際售價。點商品名稱可更換，× 可移除。只記錄勾選的卡牌。其他商品請在遊戲購買後自行更新。</p>`
+}
+function selectedValues(selector){
+  return [...document.querySelectorAll(selector+':checked')].map(el=>el.value)
+}
+function syncShopping(){
+  const submit=$('[data-do="buyCards"]')
+  if(!submit)return
+  const selected=selectedValues('.shopCheck')
+  const toggle=$('[data-do="selectShop"]')
+  if(toggle)toggle.textContent=selected.length===document.querySelectorAll('.shopCheck').length?'取消全選':'全選卡牌'
+  const total=selected.reduce((n,i)=>n+state.stock[i].price,0)
+  submit.disabled=!selected.length
+  submit.textContent='加入牌組（'+selected.length+'）'
+  $('#chosenTotal').textContent=selected.length?'勾選 '+total+' 金幣 · 加入後剩餘 '+(state.gold-total)+' 金幣':'勾選已購買的卡牌，確認後才扣除本站金幣。'
 }
 function priceAdvice(){
   const {cost,picks,rows}=recommendShop(state,engine)
   const missing=rows.filter(r=>r.price==null||r.kind!=='remove'&&!state.stock[r.i].id).length
   const gold=state.gold
-  $('#shoppingAdvice').innerHTML=`<h3>${icon('star')} 商人購買推薦</h3>
+  const checked=selectedValues('.shopCheck')
+  const cardsOnly=picks.filter(i=>state.stock[i].kind==='card').sort((i,j)=>Number(rows[j].core)-Number(rows[i].core))
+  const extras=picks.filter(i=>state.stock[i].kind!=='card')
+  const plan=cardsOnly.map(i=>{
+    const item=state.stock[i],c=cards.get(item.id)
+    return `<label class="suggested"><input class="shopCheck" type="checkbox" value="${i}" ${checked.includes(String(i))?'checked':''}>
+      ${art(c)}<span>${name(c,autoUpgrade(c,state),true)}${coreHint(c)}</span><b>${item.price} 金幣</b></label>`
+  }).join('')
+  $('#shoppingAdvice').innerHTML=`<div class="head"><h3>${icon('star')} 商人購買推薦</h3>${cardsOnly.length>1?button('selectShop','全選卡牌','link'):''}</div>
     ${gold==null?'請輸入持有金幣，或貼上含頂部金幣數字的商店截圖。':!rows.length?'請貼上商店截圖，或在下方新增商品並填寫售價。':
-    `<strong>${picks.length?picks.map(i=>stockName(state.stock[i])).join(' ＋ '):missing?'暫無可推薦的已知商品':'建議保留金幣'}</strong>
-    <div>花費 ${cost} 金幣　剩餘 ${gold-cost} 金幣</div>`}
+    `${plan}
+    ${extras.length?'<div class="extras">其他推薦　'+extras.map(i=>stockName(state.stock[i])+' · '+state.stock[i].price+' 金幣').join('、')+'</div>':''}
+    ${picks.length?'':missing?'暫無可推薦的已知商品':'建議保留金幣'}
+    <div class="estimate">整組花費 ${cost} 金幣　剩餘 ${gold-cost} 金幣</div>
+    ${cardsOnly.length?`<div class="shopSubmit"><span id="chosenTotal"></span>${button('buyCards','加入牌組','primary','disabled')}</div>`:''}`}
     ${missing?`<small>還有 ${missing} 件商品缺少名稱或售價，未列入計算。</small>`:''}`
+  syncShopping()
   document.querySelectorAll('.stockRow').forEach((el,i)=>{
     const r=rows[i],chosen=picks.includes(i)
     el.classList.toggle('best',chosen)
@@ -172,19 +201,25 @@ function buildPanel(){
   const {focus,chosen,ranked}=routes(state)
   const showCards=(ids,missing)=>ids.map(id=>{
     const c=cards.get(id)
-    const offer=page==='pick'&&!state.shopping&&!state.chapter&&state.offers.some(item=>item?.id===id)
+    const offer=page==='pick'&&!state.shopping&&!state.chapter&&!state.combat&&state.offers.some(item=>item?.id===id)
     const sale=page==='pick'&&state.shopping&&state.stock?.some(item=>item.kind==='card'&&item.id===id)
-    return `<div>${portrait(c)}<span>${name(c,false,true)}${missing&&offer?'<b>本次可選</b>':missing&&sale?'<b>商人販售</b>':''}</span></div>`
+    const mark=missing?`<label><input class="coreCheck" type="checkbox" value="${id}"> ${name(c,false,true)}</label>`:name(c,false,true)
+    return `<div>${portrait(c)}<span>${mark}${missing&&offer?'<b>本次可選</b>':missing&&sale?'<b>商人販售</b>':''}</span></div>`
   }).join('')
   return `<section class="panel" id="builds">
     <div class="head"><h2>${icon('star')}流派推薦</h2>${button('track 均衡','自動推薦',state.style==='均衡'?'link good':'link')}</div>
-    <p>${ranked[0].owned.length||ranked[0].supportCount?'目前最符合 '+ranked[0].name:'牌組方向尚未確定，先參考攻略分級'}。點選流派可同步調整選牌與升級建議。</p>
-    <div class="routes">${ranked.map(b=>button('track '+b.style,b.name+'<small>核心 '+b.owned.length+' / '+b.core.length+'</small>',focus===b?'active':'',`aria-pressed="${focus===b}"`)).join('')}</div>
-    <h3>${chosen?'追蹤':'推薦'} · ${focus.name} <small>已持有 ${focus.supportCount} 種輔助牌</small></h3>
+    <p>${ranked[0].owned.length||ranked[0].supportCount?'目前最符合 '+ranked[0].name:'方向尚未確定，先參考'+(focus.tier?' Beta 分級':'本站建議')}。點選流派可追蹤缺牌。</p>
+    <div class="routes">${builds.filter(b=>b.hero===state.hero).map(b=>{
+      const route=ranked.find(r=>r.style===b.style)
+      return button('track '+b.style,`<b class="tier tier${b.tier}">${b.tier||'◇'}</b><span>${b.name}<small>${b.note}</small></span><span class="faces">${b.core.slice(0,3).map(id=>art(cards.get(id))).join('')}</span><small>核心 ${route.owned.length} / ${b.core.length}</small>`,focus===route?'active':'',`aria-pressed="${focus===route}"`)
+    }).join('')}</div>
+    <h3>${chosen?'追蹤':'推薦'} · ${focus.name} <small>輔助牌 ${focus.supportCount} 種 · 關鍵遺物 ${focus.relicCount} 件</small></h3>
     <h4>缺少的核心牌 · ${focus.missing.length}</h4>
     <div class="coreCards">${showCards(focus.missing,true)||'<span class="good">核心牌已收齊</span>'}</div>
+    ${focus.missing.length?`<div class="coreAdd"><small>勾選已取得的牌，補登牌組，不扣金幣。</small>${button('addCores','加入勾選牌','', 'disabled')}</div>`:''}
     ${focus.owned.length?`<h4 class="good">已持有 · ${focus.owned.length}</h4><div class="coreCards">${showCards(focus.owned,false)}</div>`:''}
-    <small>按核心牌持有比例、輔助牌種類及攻略分級排序。升級與重複牌只計一次。<br>流派資料為 Live v0.107.1　<a href="https://slaythespire2.net/zh-TW/build?v=beta" target="_blank" rel="noopener noreferrer">查看 Beta 攻略 ↗</a></small>
+    <small>依核心牌比例、非起始輔助牌、關鍵遺物與分級自動推薦。重複牌與升級版只計一次。<br>
+    ${focus.slug?`Beta 攻略快照　<a href="https://slaythespire2.net/zh-TW/build/${state.hero}?v=beta#build-${focus.slug}" target="_blank" rel="noopener noreferrer">查看流派 ↗</a>`:'本站建議 · 依愚者卡牌效果整理，未分級'}</small>
   </section>`
 }
 function chapterPanel(){
@@ -203,17 +238,49 @@ function chapterPanel(){
     <div class="verdict">${icon('star')}<b>${results.length<3?'請補齊三個獎勵以完整比較':best.length? (best.length===1?'建議選擇 ':'同分可選 ')+best.map(r=>name(r.c,false,true)).join('、'):'請核對目前持有的遺物'}</b></div>
     <small>選定後只更新遺物。獲得、移除或轉化的卡牌，請用新牌組截圖核對。</small>`
 }
+function combatPanel(){
+  const hand=state.hand||[]
+  const values={...turnDefaults(state),...state.turn}
+  const fields={energy:'剩餘能量',incoming:'敵人攻擊',target:'敵方血量＋格擋',block:'目前格擋',strength:'力量',vulnerable:'敵人易傷層數',
+    ...({regent:{stars:'星辰'},fool:{aim:'瞄準',arrows:'可用箭矢',pierced:'距拔箭還需擊中'},defect:{lightning:'可激發的閃電球'},necrobinder:{osty:'奧斯提生命'}}[state.hero]||{})}
+  const existing=new Map(state.deck.map((e,i)=>[e.id+e.plus,i]))
+  return `<div class="head"><h3>目前手牌 · ${hand.length} / 10</h3>${button('handCard','＋ 手動加牌','',hand.length>=10?'disabled':'')}</div>
+    <details class="quickHand" ${!hand.length?'open':''}><summary>從我的牌組選取手牌</summary>
+    <div class="handList">${[...existing.values()].map(i=>{
+      const {id,plus}=state.deck[i],c=cards.get(id)
+      return button('fromDeck '+i,art(c)+name(c,plus,true),'',hand.length>=10?'disabled':'')
+    }).join('')}</div></details>
+    <div class="handList">${hand.map(({id,plus,energy},i)=>{
+      const c=cards.get(id)
+      return `<div class="handSlot">${portrait(c,plus)}<span>${name(c,plus,true)}</span>
+       <label>費用 <input data-hand-cost="${i}" type="number" min="0" max="99" placeholder="${cost(c,plus)??'—'}" value="${energy??''}"></label>
+       <div class="head">${canUpgrade(c)?button('handPlus '+i,plus?'還原':'升級','link'):''}${button('dropHand '+i,'移除','link')}</div></div>`
+    }).join('')}</div>
+    <div class="turnFields">${Object.entries(fields).map(([key,label])=>`<label>${label}<input type="number" min="0" max="9999" data-turn="${key}" value="${values[key]}"></label>`).join('')}</div>
+    <small>請核對本回合數值。敵方血量填 0 代表未知，敵人攻擊填本回合預計總傷害。</small>
+    <div id="turnPlan" aria-live="polite"></div>
+    <small>單一目標估算，僅計算部分直接傷害、格擋和連動。未完整模擬敵人能力、抽棄牌、充能球、遺物與特殊條件。抽牌或戰況改變後請更新手牌。</small>`
+}
+function showTurn(){
+  const plan=recommendTurn(state,cards)
+  $('#turnPlan').innerHTML=`<h3>${icon('sword')} 建議出牌順序</h3>
+    ${!state.hand?.length?'貼上戰鬥截圖，或從牌組點選這回合抽到的牌。':!plan.steps.length?'目前沒有可建議的出牌。請核對能量、卡牌條件與敵人意圖。':
+      plan.steps.map(({index,spend,remaining,effects},i)=>{
+        const e=state.hand[index],c=cards.get(e.id)
+        return `<div class="turnStep"><b class="rank">${i+1}</b>${art(c)}<div><b>${name(c,e.plus,true)}</b><small>${effects}</small></div><span>${spend} 費<br>剩 ${remaining}</span></div>`
+      }).join('')+`<p>估計傷害 ${plan.damage}　總格擋 ${plan.block}　剩餘能量 ${plan.energy}</p>`}`
+}
 function pick(){
   const advice=evaluate(state)
   const top=advice.results[0]
   return `<section class="panel pick"><div class="head"><h2>${icon('pick')}本次選牌</h2>
-    ${state.chapter?(state.rewards?.some(Boolean)?button('clearRewards','清空獎勵','link'):button('demoRewards','載入範例','link')):state.shopping?(state.stock?.length?button('clearShop','清空商品','link'):button('demoShop','載入範例','link')):top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
-    <div class="switch shopTabs">${['獎勵選牌','商人選購','章節獎勵'].map((t,i)=>{
-      const on=(state.shopping?1:state.chapter?2:0)===i
+    ${state.combat?button('clearHand','清空手牌','link'):state.chapter?(state.rewards?.some(Boolean)?button('clearRewards','清空獎勵','link'):button('demoRewards','載入範例','link')):state.shopping?(state.stock?.length?button('clearShop','清空商品','link'):button('demoShop','載入範例','link')):top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
+    <div class="switch shopTabs">${['獎勵選牌','商人選購','章節獎勵','出牌順序'].map((t,i)=>{
+      const on=(state.shopping?1:state.chapter?2:state.combat?3:0)===i
       return button('shopping '+i,t,on?'on':'',`aria-pressed="${on}"`)
     }).join('')}</div>
     ${uploadPanel()}
-    ${state.chapter?chapterPanel():state.shopping?shop():`
+    ${state.combat?combatPanel():state.chapter?chapterPanel():state.shopping?shop():`
     <div class="divider">${top?'候選卡牌':'或手動選擇卡牌'}</div>
     <div class="slots ${top?'filled':''}">${state.offers.map((item,i)=>slotView(item,i,advice)).join('')}</div>
     <div class="verdict">${icon('star')}${top?`<b>${advice.skip?'建議本次略過':'建議選擇 '+name(top.c,top.plus,true)}</b>${button('clear','略過本次','link')}`:'加入候選牌後，將自動分析搭配與優先順序。'}</div>`}
@@ -245,16 +312,17 @@ function render(){
     searchMode=page
     $('#app').innerHTML=`<section class="panel">${filters()}</section>`
     list()
-  }else $('#app').innerHTML=`${page==='deck'?uploadPanel(true):''}<div class="layout">${sidebar()}<div class="content">${undo?'<div class="notice">已更新冒險紀錄'+button('undo','復原這次匯入','link')+'</div>':''}${page==='pick'?pick():deck()}</div></div>`
+  }else $('#app').innerHTML=`${page==='deck'?uploadPanel(true):''}<div class="layout">${sidebar()}<div class="content">${undo?'<div class="notice">已更新冒險紀錄'+button('undo',undo.label||'復原這次匯入','link')+'</div>':''}${page==='pick'?pick():deck()}</div></div>`
   if(page==='pick'&&state.shopping)priceAdvice()
+  if(page==='pick'&&state.combat)showTurn()
 }
-function batchMode(){return ['addCard','addRelic'].includes(searchMode)||Object.hasOwn(shopModes,searchMode)}
+function batchMode(){return ['addCard','handCard','addRelic'].includes(searchMode)||Object.hasOwn(shopModes,searchMode)}
 function batchLabel(n){
-  return searchMode==='addCard'?'加入牌組（'+n+' 張）':(searchMode==='addRelic'?'加入遺物':'加入商店')+'（'+n+' 件）'
+  return searchMode==='handCard'?'加入手牌（'+n+'）':searchMode==='addCard'?'加入牌組（'+n+' 張）':(searchMode==='addRelic'?'加入遺物':'加入商店')+'（'+n+' 件）'
 }
 function catalog(){
   if(['shopPotion','potions'].includes(searchMode))return db.potions
-  return ['cards','offer','addCard','shopCard'].includes(searchMode)?db.cards:db.relics
+  return ['cards','offer','addCard','handCard','shopCard'].includes(searchMode)?db.cards:db.relics
 }
 function filters(){
   const isCard=catalog()===db.cards
@@ -277,7 +345,7 @@ function quantityControl(c){
   </div>`
 }
 function changeQuantity(id,delta,target){
-  const qty=searchMode==='addCard'?(pending.get(id)||0)+delta:Number(!pending.has(id))
+  const qty=['addCard','handCard'].includes(searchMode)?(pending.get(id)||0)+delta:Number(!pending.has(id))
   if(qty>0)pending.set(id,qty)
   else pending.delete(id)
   const total=[...pending.values()].reduce((a,b)=>a+b,0)
@@ -287,7 +355,7 @@ function changeQuantity(id,delta,target){
   if(qty===0&&$('#selectedOnly').checked)return list()
   const entry=target.closest('.entry')
   entry.classList.toggle('selected',qty>0)
-  if(searchMode!=='addCard'){
+  if(!['addCard','handCard'].includes(searchMode)){
     target.setAttribute('aria-pressed',String(!!qty))
     target.textContent=qty?'✓ 已選':'＋ 選取'
     return
@@ -310,7 +378,7 @@ function list(limit=36){
     const stocked=shopModes[searchMode]&&state.stock?.some((x,i)=>x.kind===shopModes[searchMode]&&x.id===c.id&&i!==slot)
     const disabled=owned||stocked
     const label=owned?'已持有':stocked?'已列入':slot!=null?'替換':chosen?'✓ 已選':'＋ 選取'
-    const action=searchMode==='potions'?'':searchMode==='addCard'?quantityControl(c):batchMode()?button((slot!=null?'replaceItem ':'increase ')+c.id,label,'',disabled?'disabled':`aria-pressed="${chosen}"`):button('select '+c.id,owned?'已持有':['reward','offer'].includes(searchMode)?'選擇':isCard?'＋ 牌組':'＋ 遺物','',owned?'disabled':'')
+    const action=searchMode==='potions'?'':['addCard','handCard'].includes(searchMode)?quantityControl(c):batchMode()?button((slot!=null?'replaceItem ':'increase ')+c.id,label,'',disabled?'disabled':`aria-pressed="${chosen}"`):button('select '+c.id,owned?'已持有':['reward','offer'].includes(searchMode)?'選擇':isCard?'＋ 牌組':'＋ 遺物','',owned?'disabled':'')
     return `<article class="entry${chosen?' selected':''}">${art(c,isCard&&searchMode==='cards')}<div class="head"><h3 class="${c.color}">${name(c,false,true)}</h3>${action}</div>
       ${meta(c)}<p>${describe(c)}</p>
       ${isCard&&canUpgrade(c)?`<details><summary>升級效果</summary>${meta(c,true)}<p>${describe(c,true)}</p></details>`:''}</article>`
@@ -319,7 +387,7 @@ function list(limit=36){
 function openList(mode,n){
   searchMode=mode;slot=n
   pending.clear()
-  show(({reward:'選擇章節獎勵',offer:'選擇候選牌',addCard:'新增卡牌 · 可多選',addRelic:'新增遺物 · 可多選',shopCard:'商店卡牌',shopRelic:'商店遺物',shopPotion:'商店藥水'})[mode],filters())
+  show(({handCard:'加入手牌 · 可多選',reward:'選擇章節獎勵',offer:'選擇候選牌',addCard:'新增卡牌 · 可多選',addRelic:'新增遺物 · 可多選',shopCard:'商店卡牌',shopRelic:'商店遺物',shopPotion:'商店藥水'})[mode],filters())
   if(mode==='reward')$('#type').value='遠古遺物'
   list()
   $('#search').focus()
@@ -343,7 +411,7 @@ function showScan(files){
   <label><input type="checkbox" id="contrast" checked>強化亮字</label>${button('retry','重新辨識')}</div>
   <select aria-label="截圖用途" id="purpose">
   <option value="auto">自動判斷畫面</option><option value="offer">選牌獎勵</option>
-  ${page==='pick'?`<option value="chapter" ${state.chapter?'selected':''}>章節獎勵</option><option value="shop" ${state.shopping?'selected':''}>商人選購</option>`:''}
+  ${page==='pick'?`<option value="hand" ${state.combat?'selected':''}>戰鬥手牌</option><option value="chapter"  ${state.chapter?'selected':''}>章節獎勵</option><option value="shop" ${state.shopping?'selected':''}>商人選購</option>`:''}
   <option value="merge" ${page==='deck'?'selected':''}>牌組頁面 · 合併可見牌</option>
   <option value="replace">完整牌組 · 取代原有牌組</option>
   <option value="status">只更新冒險狀態</option></select>
@@ -472,7 +540,7 @@ function review(){
     else groups.push({...hit,count:1})
   }
   checkedScan=groups
-  const summary={chapter:'章節獎勵 · 只匯入候選項目',shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 最多三張',status:'只更新狀態 · 保留牌組與候選牌'}
+  const summary={hand:'戰鬥手牌 · 只更新本回合，不會加入牌組',chapter:'章節獎勵 · 只匯入候選項目',shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 最多三張',status:'只更新狀態 · 保留牌組與候選牌'}
   const fields=[
     hp?check('life','生命值 '+hp.join('/')):'',
     act?check('chapter','第 '+act+' 章'):'',
@@ -499,6 +567,7 @@ function applyScan(){
   const {mode,hp,act,team,found,hero}=scan
   const checked=new Set([...document.querySelectorAll('#review input:checked')].map(el=>el.name))
   const selected=checkedScan.flatMap(({id,plus,count},i)=>checked.has('card'+i)?Array.from({length:count},()=>({id,plus})):[])
+  if(mode==='hand'&&selected.length>10){$('#progress').textContent='戰鬥手牌最多 10 張，請核對勾選項目。';return}
   if((mode!=='shop'&&!checked.size&&hero===state.hero)||(mode==='offer'&&selected.length>3)){
     $('#progress').textContent='請勾選要套用的項目，選牌獎勵最多三張。'
     return
@@ -507,6 +576,11 @@ function applyScan(){
   if(selected.length&&mode==='replace'&&!confirm('要將 '+target.deck.length+' 張原有牌組換成已勾選的 '+selected.length+' 張牌嗎？未顯示的牌將移除。'))return
   undo={previous:state.hero,hero,before:structuredClone(target)}
   state=target
+  if(['offer','shop','chapter','hand'].includes(mode))state.combat=mode==='hand'
+  if(mode==='hand'){
+    state.chapter=state.shopping=false
+    state.hand=selected
+  }
   if(mode==='chapter'){
     state.shopping=false
     state.chapter=true
@@ -553,7 +627,14 @@ document.addEventListener('click',e=>{
     case 'team':s.team=!!n;break
     case 'seeRoute':return $('#builds').scrollIntoView({behavior:'smooth'})
     case 'track':s.style=arg;update();return $('#builds').scrollIntoView({block:'nearest'})
-    case 'shopping':s.shopping=n===1;s.chapter=n===2;break
+    case 'shopping':s.shopping=n===1;s.chapter=n===2;s.combat=n===3;break
+    case 'handCard':return openList('handCard')
+    case 'fromDeck':
+      if((s.hand?.length||0)<10)(s.hand??=[]).push({...s.deck[n]})
+      break
+    case 'clearHand':s.hand=[];s.turn={};break
+    case 'dropHand':s.hand.splice(n,1);break
+    case 'handPlus':s.hand[n].plus=!s.hand[n].plus;delete s.hand[n].energy;break
     case 'demoRewards':s.rewards=['GLASS_EYE','RADIANT_PEARL','TOUCH_OF_OROBAS'];break
     case 'clearRewards':s.rewards=[];break
     case 'reward':return openList(action,n)
@@ -566,6 +647,29 @@ document.addEventListener('click',e=>{
       s.rewards=[]
       toast('已記錄 '+name(relics.get(r.receive)))
       break
+    }
+    case 'selectShop':{
+      const all=[...document.querySelectorAll('.shopCheck')]
+      const on=all.some(el=>!el.checked)
+      for(const el of all)el.checked=on
+      return syncShopping()
+    }
+    case 'buyCards':{
+      const next=recordShopCards(s,engine,selectedValues('.shopCheck').map(Number))
+      if(!next)return
+      undo={hero:s.hero,previous:s.hero,before:s,label:'復原購買'}
+      state=next
+      toast('已加入 '+(next.deck.length-s.deck.length)+' 張牌，扣除 '+(s.gold-next.gold)+' 金幣')
+      return update(true)
+    }
+    case 'addCores':{
+      const {focus}=routes(s)
+      const ids=selectedValues('.coreCheck').filter(id=>focus.missing.includes(id))
+      if(!ids.length)return
+      undo={hero:s.hero,previous:s.hero,before:structuredClone(s),label:'復原補登'}
+      for(const id of ids)s.deck.push({id,plus:false})
+      toast('已補登 '+ids.length+' 張核心牌')
+      return update(true)
     }
     case 'demoShop':shopExample();break
     case 'clearShop':s.stock=[];break
@@ -585,7 +689,11 @@ document.addEventListener('click',e=>{
       if($('#selectedOnly').checked)return $('#selectedOnly').click()
       return list()
     case 'addBatch':{
-      if(searchMode==='addRelic'){
+      if(searchMode==='handCard'){
+        const added=[...pending].flatMap(([id,qty])=>Array.from({length:qty},()=>({id,plus:false})))
+        if((s.hand?.length||0)+added.length>10)return $('#matches').textContent='手牌最多 10 張，請減少所選張數。'
+        ;(s.hand??=[]).push(...added)
+      }else if(searchMode==='addRelic'){
         for(const id of pending.keys())if(!s.relics.includes(id))s.relics.push(id)
         toast('已加入 '+pending.size+' 件遺物')
       }else if(shopModes[searchMode]){
@@ -659,7 +767,17 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
   const el=e.target
+  if(el.matches('[data-turn],[data-hand-cost]')){
+    const value=Math.min(+el.max,Math.max(0,Math.floor(+el.value)))
+    if(el.value!==''&&value!==+el.value)el.value=value
+    if(el.hasAttribute('data-turn'))(state.turn??={})[el.dataset.turn]=value
+    else if(el.value==='')delete state.hand[+el.dataset.handCost].energy
+    else state.hand[+el.dataset.handCost].energy=value
+    persist()
+    return showTurn()
+  }
   if(el.id==='gold'||el.id==='potionSlots'||el.hasAttribute('data-price')){
+    if(undo){undo=null;$('.notice')?.remove()}
     const value=el.value===''?null:Math.min(+el.max,Math.max(0,Math.floor(+el.value)))
     if(value!=null&&value!==+el.value)el.value=value
     if(el.id)state[el.id]=value
@@ -676,6 +794,14 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',e=>{
   const {id,value}=e.target
+  if(e.target.matches('.shopCheck'))return syncShopping()
+  if(e.target.matches('.coreCheck')){
+    const n=selectedValues('.coreCheck').length
+    const submit=$('[data-do="addCores"]')
+    submit.disabled=!n
+    submit.textContent='加入勾選牌（'+n+'）'
+    return
+  }
   if(['purpose','keep','sumPages'].includes(id))review()
   if(id==='lang')retry(true)
   if(id==='file'&&file.files[0]){showScan([...file.files]);file.value=''}

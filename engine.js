@@ -1,5 +1,6 @@
-import {routes,builds} from './builds.js?v=7'
+import {routes,builds} from './builds.js?v=8'
 export const styles = {
+  fool:[],
   ironclad:['力量','消耗','格擋','失血'],
   silent:['中毒','小刀','棄牌','敏捷'],
   regent:['星辰','鑄劍','無色'],
@@ -13,6 +14,7 @@ const traits = {
   '敏捷':/敏捷|格擋/,'星辰':/星辰/,'鑄劍':/鑄造|君王之劍/,'無色':/無色/,
   '召喚':/召喚|奧斯提/,'惡兆':/惡兆/,'靈魂':/靈魂/,'虛無':/虛無/,
   '閃電':/閃電|集中/,'冰霜':/冰霜|集中/,'充能球':/充能球|凝聚|集中|激發/,
+  '旋律':/旋律|哇|啾|嘰/,'瞄準':/瞄準|射擊|射出/,'拔箭':/箭矢|貫穿|拔除/,'悲喜':/悲傷|喜悅/,'伸展':/伸展|格擋/,
   '零費':/爪擊|0 能量/
 }
 export function describe(c,plus=false) {
@@ -32,13 +34,18 @@ const egg={攻擊:'MOLTEN_EGG',技能:'TOXIC_EGG',能力:'FROZEN_EGG'}
 export const autoUpgrade=(c,s)=>canUpgrade(c)&&s.relics.includes(egg[c.type])
 function features(c,plus) {
   const t=describe(c,plus), energy=cost(c,plus), attack=c.type==='攻擊'
-  const has=k=>traits[k]?.test(t)|| (k==='零費'&&energy===0) || (k==='星辰'&&!!c.stars)
+  const has=k=>traits[k]?.test(c.color==='fool'?c.name+t:t)|| (k==='零費'&&energy===0) || (k==='星辰'&&!!c.stars)
   return {t,energy,attack,has,power:c.type==='能力',guard:/獲得.{0,6}格擋|虛弱|冰霜|召喚|鍍甲|無實體/.test(t)&&!t.startsWith('使另一名玩家'),
     draw:/抽.{0,4}張牌/.test(t), multi:/造成 (?:[2-9]|X) 次|小刀/.test(t)}
 }
 function relicEffect(id,f,c) {
   const {attack,power,energy,multi,t}=f
   switch(id){
+    case 'SONG_BOW':case 'STORYTELLER':case 'WHITTLING_KNIFE':return /射出|瞄準/.test(t)?9:0
+    case 'TWINE':return /拔出|拔除/.test(t)?14:0
+    case 'CONDUCTORS_BATON':case 'OCARINA':return f.has('旋律')?10:0
+    case 'FERTILIZER':case 'BIZARRE_LAMP':return f.has('悲喜')?12:0
+    case 'EXERCISE_MAT':return f.guard?7:0
     case 'SHURIKEN': case 'KUNAI': case 'ORNAMENTAL_FAN': case 'NUNCHAKU':
       return /小刀/.test(t)||attack&&energy<=1 ? 14:0
     case 'CHARONS_ASHES': return /消耗/.test(t)?14:0
@@ -71,7 +78,7 @@ export function createEngine(db){
   }
   function evaluate(s,upgrade=false){
     const deck=s.deck.map(e=>features(cards.get(e.id),e.plus))
-    const {chosen}=routes(s)
+    const {chosen,focus}=routes(s)
     const ratio=k=>deck.filter(f=>f[k]).length/Math.max(deck.length,1)
     const hurt=s.hp/s.max<=.4
     const threshold=45+Math.max(0,Math.min(15,deck.length-17))
@@ -105,8 +112,9 @@ export function createEngine(db){
         if(c.up.block)add(Math.min(12,parseInt(c.up.block)*2),'增加格擋量')
         if(c.id.startsWith('STRIKE_')||c.id.startsWith('DEFEND_'))add(-12,'基本牌通常較早被移除')
       }
-      if(chosen?.core.includes(c.id)&&(upgrade||!s.deck.some(e=>e.id===c.id)))
-        add(upgrade?6:12,(upgrade?'強化':'補上')+chosen.name+'核心牌')
+      const core=!blocked&&!upgrade&&focus.missing.includes(c.id)
+      if(core)add(chosen?30:25,'補上'+focus.name+'缺少的核心牌')
+      if(upgrade&&chosen?.core.includes(c.id))add(6,'強化'+chosen.name+'核心牌')
       if(!f.has(s.style)&&chosen?.support.includes(c.id))add(7,'支援'+chosen.name)
       if(f.has(s.style))add(14,'符合'+s.style+'流')
       const synergy=styles[s.hero].map(k=>[k,f.has(k)?deck.filter(d=>d.has(k)).length:0])
@@ -128,10 +136,10 @@ export function createEngine(db){
         if(n)add(n,relicName(id)+(n>0?' 可強化這張牌的用途':' 會限制這張牌的發揮'))
       }
       if(!reasons.length)add(0,'目前沒有明顯搭配')
-      results.push({index,c,plus,blocked,score:Math.max(0,Math.min(100,score)),reasons:reasons.sort((a,b)=>Math.abs(b.n)-Math.abs(a.n))})
+      results.push({index,c,plus,blocked,core,score:Math.max(0,Math.min(100,score)),reasons:reasons.sort((a,b)=>Math.abs(b.n)-Math.abs(a.n))})
     }
-    results.sort((a,b)=>b.score-a.score)
-    return {results,threshold,skip:!upgrade&&results.length>0&&results[0].score<threshold}
+    results.sort((a,b)=>Number(a.blocked)-Number(b.blocked)||Number(b.core)-Number(a.core)||b.score-a.score)
+    return {results,threshold,skip:!upgrade&&results.length>0&&results.every(r=>r.blocked||r.score<threshold)}
   }
   return {start,evaluate,cards,relics,potions:new Map(db.potions.map(p=>[p.id,p]))}
 }
@@ -156,6 +164,7 @@ export function recommendShop(s,engine){
     if(kind==='card'){
       const r=advice.results.find(r=>r.index===i)
       if(r.blocked)return block(r.c.team?'僅限多人模式':'不適合加入牌組')
+      row.core=r.core
       row.value=r.score-advice.threshold+6
       row.why=r.reasons.slice(0,2).map(r=>r.why).join('，')
       if(c.id==='ORBIT'){
@@ -190,26 +199,42 @@ export function recommendShop(s,engine){
     return row
   })
   // Sparse 0/1 knapsack. Each shop slot can be selected at most once.
-  let plans=[{cost:0,used:0,value:0,picks:[]}]
+  // Maximize distinct missing cores before utility, including during pruning.
+  const compare=(a,b)=>b.cores-a.cores||b.value-a.value||a.cost-b.cost
+  let plans=[{cost:0,used:0,cores:0,value:0,picks:[]}]
   for(const r of rows){
-    if(r.blocked||budget==null||r.value<=0||!Number.isSafeInteger(r.price)||r.price<0)continue
+    if(r.blocked||budget==null||(!r.core&&r.value<=0)||!Number.isSafeInteger(r.price)||r.price<0)continue
     const next=[]
     for(const p of plans){
       const cost=p.cost+r.price,used=p.used+Number(r.kind==='potion')
-      if(cost<=budget&&used<=slots)next.push({cost,used,value:p.value+r.value,picks:[...p.picks,r.i]})
+      if(cost<=budget&&used<=slots)next.push({cost,used,cores:p.cores+Number(!!r.core),value:p.value+r.value,picks:[...p.picks,r.i]})
     }
     const best=new Map()
-    plans=plans.concat(next).sort((a,b)=>a.cost-b.cost||b.value-a.value).filter(p=>{
-      if((best.get(p.used)??-1)>=p.value)return false
-      best.set(p.used,p.value)
+    plans=plans.concat(next).sort((a,b)=>a.cost-b.cost||compare(a,b)).filter(p=>{
+      if(best.has(p.used)&&compare(best.get(p.used),p)<=0)return false
+      best.set(p.used,p)
       return true
     })
   }
-  return {rows,...plans.sort((a,b)=>b.value-a.value||a.cost-b.cost)[0]}
+  return {rows,...plans.sort(compare)[0]}
+}
+
+// Only apply cards the player explicitly checked in the current recommendation.
+export function recordShopCards(s,engine,selected){
+  const indices=new Set(selected)
+  const {picks}=recommendShop(s,engine)
+  const bought=picks.filter(i=>indices.has(i)&&s.stock[i].kind==='card')
+  if(!bought.length||bought.length!==indices.size)return null
+  const total=bought.reduce((sum,i)=>sum+s.stock[i].price,0)
+  const added=bought.map(i=>{
+    const id=s.stock[i].id
+    return {id,plus:autoUpgrade(engine.cards.get(id),s)}
+  })
+  return {...s,gold:s.gold-total,deck:[...s.deck,...added],stock:s.stock.filter((_,i)=>!indices.has(i))}
 }
 
 const ancientStarter={
-  DIVINE_RIGHT:'DIVINE_DESTINY',BURNING_BLOOD:'BLACK_BLOOD',
+  SONG_BOW:'STORYTELLER',DIVINE_RIGHT:'DIVINE_DESTINY',BURNING_BLOOD:'BLACK_BLOOD',
   BOUND_PHYLACTERY:'PHYLACTERY_UNBOUND',CRACKED_CORE:'INFUSED_CORE',
   RING_OF_THE_SNAKE:'RING_OF_THE_DRAKE'
 }
@@ -292,6 +317,7 @@ export function recommendRewards(s,engine){
         blocked=true;add(-100,'請先核對起始遺物，目前無法替換')
       }else{
         add(18,relics.get(starter).name+' → '+relics.get(receive).name+'。'+relics.get(receive).text)
+        if(s.hero==='fool'&&deck.some(f=>f.has('瞄準')))add(12,'每回合追加瞄準，可提高射擊傷害')
         if(s.hero==='regent'&&(s.style==='星辰'||deck.some(f=>f.has('星辰'))))add(13,'現有卡牌可直接花費額外星辰')
         if(s.hero==='ironclad'&&hurt)add(13,'血量偏低，戰後多回復 6 點生命')
         if(s.hero==='defect'&&['充能球','閃電'].includes(s.style))add(12,'開場即可填入閃電球')

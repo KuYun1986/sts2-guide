@@ -1,6 +1,6 @@
-import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=7'
-import {findPortraits} from './cardVision.js?v=7'
-import {canUpgrade} from './engine.js?v=7'
+import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=8'
+import {findPortraits} from './cardVision.js?v=8'
+import {canUpgrade} from './engine.js?v=8'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
   if(Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<3)return false
@@ -274,7 +274,7 @@ export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
   const player=hud?.hero||hero
   const {hits:ocr,hp,act,team}=matchText(raw,db.cards,player,lang)
   const art=visual?matchVisible(visual,db,player,lang):[]
-  const hits=correction!=null?matchText(correction,db.cards,player,lang).hits:art.length?art:ocr
+  let hits=correction!=null?matchText(correction,db.cards,player,lang).hits:art.length?art:ocr
   const found=new Map()
   const relicText=matchText(raw,db.relics,player).hits.filter(r=>!art.length||!r.uncertain)
   for(const r of [...(hud?.relics||[]),...relicText]){
@@ -283,13 +283,18 @@ export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
   const isDeck=/^(?:我的牌組|牌組|牌组|卡組|卡组|主牌組|(?:master|your)?deck)(?:[（(]?\d+[)）]?)?$/im.test(raw.replace(/[ \t]/g,''))
   const bottomHand=visual?.portraits.length&&visual.portraits.every(h=>h.y>.84)
   const isBattle=bottomHand||/end\s*turn|結束回合|结束回合/i.test(raw)||hud?.hand&&matchText(hud.hand,db.cards,player).hits.length>=2
+  if(mode==='hand'&&correction==null){
+    const bottom=visual?.portraits.filter(h=>h.y>.70)
+    if(bottom?.length)hits=matchVisible({...visual,portraits:bottom},db,player,lang)
+    else if(hud?.hand&&isBattle)hits=matchText(hud.hand,db.cards,player,lang).hits
+  }
   if(mode==='auto'){
     if(isDeck)mode='merge'
     else if(isBattle||!hits.length)mode='status'
     else if(/選擇一張牌|选择一张牌|chooseacard/i.test(raw.replace(/\s/g,'')))mode='offer'
     else mode=hits.length>3?'merge':'offer'
   }
-  return {mode,hero:player,hits,found:[...found.values()],hp:hud?hud.hp:hp,
+  return {mode,hero:player,hits,found:mode==='hand'?hud?.relics||[]:[...found.values()],hp:hud?hud.hp:hp,
     act:hud?.act??act,team:hud?.team??team}
 }
 
