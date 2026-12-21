@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+import {testOffers} from './offer-browser.js'
 const b=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox']})
 const p=await b.newPage({viewport:{width:1360,height:920}})
 const errors=[]
@@ -162,6 +163,7 @@ await p.click('nav a[href="#pick"]')
 await p.waitForSelector('.pick')
 console.log('遮住牌名的壓縮截圖、卡圖排序、重複張數、升級、核對與放大通過')
 console.log('儲君三張候選牌、推薦與升級後繁簡名稱通過')
+await testOffers(p)
 for(const id of ['silent','defect','regent','necrobinder','fool','ironclad']){
   await act('hero '+id)
   await act('demo')

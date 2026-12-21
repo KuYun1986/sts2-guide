@@ -207,6 +207,39 @@ test('卡圖與同列文字依位置合併，保留重複及升級，衝突待�
   assert.deepEqual(fixed.hits.map(h=>h.id),['INFLAME','INFLAME'])
   assert.equal(fixed.act,3)
 })
+test('五張以上的獎勵保留原順序，簡中、裁切、手動校正與多排牌組分開判斷',()=>{
+  const ids=['ESCAPE_PLAN','SKEWER','FLICK_FLACK','DEFLECT','DASH']
+  const text=ids.map(id=>cards.get(id).cn).join('\n')
+  const row={aspect:3.15,portraits:ids.map((id,i)=>({id,x:.14+i*.19,y:.33,width:.14})),lines:[]}
+  const read=(raw,visual,mode='auto',correction)=>analyze(raw,null,db,'silent',mode,'chi_sim',visual,correction)
+  for(const input of [read(text),read('',row),read('选择一张牌\n'+text)]){
+    assert.equal(input.mode,'offer')
+    assert.deepEqual(input.hits.map(h=>h.id),ids)
+  }
+  const edited=read('',row,'auto',text+'\n串刺+')
+  assert.equal(edited.mode,'offer')
+  assert.equal(edited.hits.length,6)
+  assert(edited.hits[5].plus)
+  assert.equal(read('我的牌组\n'+text,row).mode,'merge')
+  assert.equal(read('',row,'merge').mode,'merge')
+  row.portraits[4].y=.8
+  assert.equal(read('',row).mode,'merge')
+  assert.equal(read('選擇一張牌',row).mode,'offer')
+  assert.equal(read('',row,'offer').mode,'offer')
+})
+test('所有候選都會被評分，第四張、第五張與同名升級牌都能成為首選',()=>{
+  const s=start('silent')
+  const before=structuredClone(s.deck)
+  s.offers=['ESCAPE_PLAN','SKEWER','FLICK_FLACK','DEFLECT','DASH'].map(id=>item(id))
+  s.offers[4].plus=true
+  assert.equal(evaluate(s).results.length,5)
+  assert.equal(evaluate(s).results[0].index,4)
+  s.offers.splice(3,1)
+  assert.equal(evaluate(s).results[0].index,3)
+  s.offers=[...s.offers.map(e=>item(e.id)),item('DASH'),item('DASH',true)]
+  assert.equal(evaluate(s).results[0].index,5)
+  assert.deepEqual(s.deck,before)
+})
 test('僅在底部看到戰鬥手牌時，避免自動匯入手牌',()=>{
   const visual={aspect:1.8,portraits:[{id:'BASH',x:.55,y:.92,width:.12}],lines:[]}
   assert.equal(analyze('',null,db,'ironclad','auto','chi_tra',visual).mode,'status')
