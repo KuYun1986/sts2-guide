@@ -187,3 +187,85 @@ test('商人組合遵守預算、空欄與已持有遺物，不猜測漏掉的�
   s.deck.push(item('ASCENDERS_BANE'),item('CLUMSY'))
   assert.equal(recommendShop(s,engine).rows[0].remove,s.deck.length-1)
 })
+
+test('卡圖與同列文字依位置合併，保留重複及升級，衝突待確認',()=>{
+  const visual={aspect:1.8,portraits:[
+    {id:'BASH',x:.2,y:.4,width:.12,plus:false},
+    {id:'BASH',x:.8,y:.4,width:.12,plus:false}
+  ],lines:[
+    {text:'痛击+',x:.2,y:.31,w:.08},
+    {text:'双重打击',x:.5,y:.31,w:.07},
+    {text:'燃烧',x:.8,y:.31,w:.08},
+    {text:'打击',x:.2,y:.67,w:.08}
+  ]}
+  const result=analyze('痛击+\n双重打击\n燃烧\n打击',null,db,'ironclad','auto','chi_sim',visual)
+  assert.equal(result.mode,'offer')
+  assert.deepEqual(result.hits.map(h=>h.id),['BASH','TWIN_STRIKE','BASH'])
+  assert.equal(result.hits[0].plus,true)
+  assert.equal(result.hits[2].uncertain,true)
+  const fixed=analyzePages([{visual,text:'第三章',correction:'燃燒 × 2'}],db,'ironclad','merge')
+  assert.deepEqual(fixed.hits.map(h=>h.id),['INFLAME','INFLAME'])
+  assert.equal(fixed.act,3)
+})
+test('僅在底部看到戰鬥手牌時，避免自動匯入手牌',()=>{
+  const visual={aspect:1.8,portraits:[{id:'BASH',x:.55,y:.92,width:.12}],lines:[]}
+  assert.equal(analyze('',null,db,'ironclad','auto','chi_tra',visual).mode,'status')
+})
+
+import {routes,builds} from '../site/builds.js'
+import {recommendRewards} from '../site/engine.js'
+import {rewardChoices} from '../site/recognition.js'
+test('25 套流派對應圖鑑，核心牌按種類計算，追蹤影響選牌',()=>{
+  assert.equal(builds.length,25)
+  for(const b of builds){
+    assert([...b.core,...b.support].every(id=>cards.has(id)))
+    assert.equal(builds.filter(r=>r.hero===b.hero).length,5)
+    const s=start(b.hero)
+    s.style=b.style
+    s.deck=b.core.flatMap(id=>[item(id,true),item(id)])
+    assert.deepEqual(routes(s).focus.missing,[])
+    assert.equal(routes(s).focus.owned.length,b.core.length)
+    s.deck.splice(0,2)
+    assert.deepEqual(routes(s).focus.missing,[b.core[0]])
+  }
+  const s=start('ironclad')
+  s.deck.push(item('INFLAME',true),item('TWIN_STRIKE'))
+  assert.equal(routes(s).focus.style,'力量')
+  assert(score({...s,style:'力量'},'DEMON_FORM')>score(s,'DEMON_FORM'))
+  assert.equal(evaluate({...s,offers:[item('AGGRESSION')]}).skip,true)
+})
+test('章節三選一支援繁簡辨識，與持有遺物分離',()=>{
+  const ids=['GLASS_EYE','RADIANT_PEARL','TOUCH_OF_OROBAS']
+  for(const key of ['name','cn','en']){
+    const raw=ids.map(id=>relics.get(id)[key]).join('\n')
+    assert.deepEqual(rewardChoices(raw,null,db,'regent').map(x=>x.id),ids)
+  }
+  const engine=createEngine(db)
+  const s={...start('regent'),style:'星辰',rewards:ids}
+  const [best]=recommendRewards(s,engine)
+  assert.equal(best.c.id,'TOUCH_OF_OROBAS')
+  assert.equal(best.receive,'DIVINE_DESTINY')
+  assert.equal(best.replace,'DIVINE_RIGHT')
+  assert.deepEqual(s.relics,['DIVINE_RIGHT'])
+  s.relics=[]
+  assert(recommendRewards(s,engine).find(r=>r.replace).blocked)
+  s.hp=2
+  s.deck.push(item('DEMON_FORM'),item('BARRICADE'))
+  assert.equal(recommendRewards(s,engine)[0].c.id,'RADIANT_PEARL')
+})
+test('三章五職業的遠古遺物評分與替換結果有效',()=>{
+  const engine=createEngine(db)
+  const rewards=db.relics.filter(r=>r.rarity==='遠古遺物').map(r=>r.id)
+  assert.equal(rewards.length,102)
+  for(const hero of db.heroes)for(const act of [1,2,3]){
+    const s={...start(hero.id),act,rewards}
+    const rows=recommendRewards(s,engine)
+    assert.equal(rows.length,rewards.length)
+    assert(rows.every(r=>r.reasons.length&&r.score>=0&&r.score<=100))
+    const swap=rows.find(r=>r.replace)
+    assert.equal(swap.replace,s.relics[0])
+    assert(relics.has(swap.receive))
+    assert(!swap.blocked)
+    assert.equal(rows[0].score,Math.max(...rows.map(r=>r.score)))
+  }
+})

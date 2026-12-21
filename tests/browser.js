@@ -95,7 +95,72 @@ for(const width of [320,390,1051,1360]){
 }
 await act('toggleOffer 0')
 assert.equal(await p.textContent('.cardName'),'引路星＋（引导之星＋）')
+// These captions are deliberately hidden. Only the artwork can identify the cards.
+async function artFixture(ids,cols,width){
+  const buffer=await p.evaluate(async({ids,cols,width})=>{
+    const canvas=Object.assign(document.createElement('canvas'),{width,height:Math.round(width*9/16)})
+    const ctx=canvas.getContext('2d')
+    ctx.scale(width/1600,width/1600)
+    ctx.fillStyle='#141521'
+    ctx.fillRect(0,0,1600,900)
+    const w=cols===3?190:125
+    for(const [i,id] of ids.entries()){
+      const img=new Image()
+      img.src='art/cards/'+id.toLowerCase()+'.webp'
+      await img.decode()
+      const x=800+(i%cols-(cols-1)/2)*w*1.52-w/2
+      const y=cols===3?290:135+Math.floor(i/cols)*300
+      ctx.fillStyle='#794118'
+      ctx.fillRect(x-12,y-w*.26,w+24,w*1.8)
+      ctx.drawImage(img,x,y,w,w*.76)
+      ctx.fillStyle='#7d8889'
+      ctx.fillRect(x-2,y-w*.16,w+4,w*.16)
+      ctx.fillRect(x-2,y+w*.72,w+4,w*.12)
+      if(i===1){
+        ctx.fillStyle='#67ff28'
+        ctx.fillRect(x+w*.3,y-w*.1,w*.4,w*.05)
+      }
+    }
+    return canvas.toDataURL('image/jpeg',.79).split(',')[1]
+  },{ids,cols,width})
+  return {name:'art.jpg',mimeType:'image/jpeg',buffer:Buffer.from(buffer,'base64')}
+}
 await act('clear')
+const visible=example.map(([id])=>id)
+await p.setInputFiles('#file',await artFixture(visible,3,1280))
+await p.waitForSelector('#progress:text("已完成")',{timeout:65000})
+assert.match(await p.innerText('#review'),/已比對卡圖/)
+assert.deepEqual(await p.locator('.checkCard img').evaluateAll(imgs=>imgs.map(img=>img.alt)),example.map(x=>x[1]))
+assert.match(await p.innerText('#scanName1'),/超大質量＋/)
+await act('flipScan 1')
+assert.equal(await p.innerText('#scanName1'),'超大質量（超质量体）')
+await p.click('#edit summary')
+await p.fill('#raw','太陽打擊')
+assert.equal(await p.locator('.checkCard').count(),1)
+await act('restoreArt')
+assert.equal(await p.locator('.checkCard').count(),3)
+await act('apply')
+assert.equal(await p.locator('.candidate .portrait img').count(),3)
+await p.locator('.candidate .portrait').first().click()
+assert(await p.locator('.expandedCard img').isVisible())
+await p.keyboard.press('Escape')
+await act('clear')
+await p.click('nav a[href="#deck"]')
+await p.waitForSelector('.deckCard')
+const grid=['STRIKE_REGENT','DEFEND_REGENT','DEFEND_REGENT','FALLING_STAR','VENERATE','GUIDING_STAR','GUIDING_STAR','SUPERMASSIVE','SOLAR_STRIKE','BEGONE']
+await p.setInputFiles('#file',await artFixture(grid,5,960))
+await p.waitForSelector('#progress:text("已完成")',{timeout:65000})
+const artReview=await p.innerText('#review')
+assert.match(artReview,/辨識到 10 張牌/)
+assert.match(artReview,/引路星（引导之星） × 2/)
+await act('apply')
+await p.locator('.deckCard .portrait').first().click()
+assert(await p.locator('.expandedCard img').isVisible())
+await p.keyboard.press('Escape')
+await act('undo')
+await p.click('nav a[href="#pick"]')
+await p.waitForSelector('.pick')
+console.log('遮住牌名的壓縮截圖、卡圖排序、重複張數、升級、核對與放大通過')
 console.log('儲君三張候選牌、推薦與升級後繁簡名稱通過')
 for(const id of ['silent','defect','regent','necrobinder','ironclad']){
   await act('hero '+id)
@@ -103,6 +168,11 @@ for(const id of ['silent','defect','regent','necrobinder','ironclad']){
   assert.equal(await p.locator('.candidate').count(),3)
   await act('clear')
 }
+await act('offer 0')
+await p.fill('#search','進攻態勢')
+await act('select AGGRESSION')
+assert.match(await p.innerText('.candidate'),/目前沒有明顯搭配\s*建議本次略過/)
+assert.match(await p.innerText('.verdict'),/建議本次略過/)
 await act('offer 0')
 await p.fill('#search','雙重打擊')
 await act('select TWIN_STRIKE')
@@ -384,5 +454,54 @@ await p.waitForSelector('#gold')
 assert.equal(await p.inputValue('#gold'),'109')
 assert.match(await p.innerText('.pick'),/苦無/)
 console.log('商人金幣、綠色特價、15 個售價、卡圖與遺物藥水圖示、預算和切換通過')
+await act('hero regent')
+await act('shopping 0')
+await act('track 星辰')
+assert.equal(await p.locator('.routes button').count(),5)
+assert.match(await p.innerText('#builds'),/缺少的核心牌/)
+const prizeImage=await p.evaluate(async()=>{
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+  canvas.width=1022;canvas.height=348
+  ctx.fillStyle='#18292b';ctx.fillRect(0,0,1022,348)
+  const data=await fetch('data.json').then(r=>r.json())
+  for(const [i,id] of ['GLASS_EYE','RADIANT_PEARL','TOUCH_OF_OROBAS'].entries()){
+    const item=data.relics.find(r=>r.id===id)
+    const image=new Image()
+    image.src='art/relics/'+id.toLowerCase()+'.webp'
+    await image.decode()
+    const y=i*96
+    ctx.fillStyle='#141a24';ctx.fillRect(12,31+y,980,82)
+    ctx.drawImage(image,23,42+y,60,60)
+    ctx.font='bold 24px "Noto Serif CJK TC"'
+    ctx.fillStyle='#edc341';ctx.fillText(item.name,95,y+62)
+    ctx.fillStyle='#fcf4de';ctx.font='22px "Noto Sans CJK TC"'
+    ctx.fillText(item.text,95,y+96)
+  }
+  const {rewardImage}=await import('./vision.js?v=7')
+  const matches=await rewardImage(canvas)
+  return {ids:matches?.map(m=>m.id),jpeg:canvas.toDataURL('image/jpeg',.9).split(',')[1]}
+})
+assert.deepEqual(prizeImage.ids,['GLASS_EYE','RADIANT_PEARL','TOUCH_OF_OROBAS'])
+await p.setInputFiles('#file',{name:'chapter.jpg',mimeType:'image/jpeg',buffer:Buffer.from(prizeImage.jpeg,'base64')})
+await p.waitForSelector('#progress:text("已完成")',{timeout:65000})
+const checkPrizes=await p.innerText('#review')
+for(const text of ['章節獎勵','玻璃眼','光輝珍珠','歐洛巴斯之觸'])assert(checkPrizes.includes(text),checkPrizes)
+assert.equal(await p.locator('#review [name^=relic]').count(),0)
+for(const el of await p.locator('#review [name^=prize]').all())await el.check()
+await act('apply')
+assert.equal(await p.locator('.prize').count(),3)
+assert.match(await p.innerText('.prize.best'),/神授天命/)
+for(const width of [320,390,768,1024,1360]){
+  await p.setViewportSize({width,height:900})
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'章節獎勵 '+width)
+}
+await act('takeReward 2')
+assert(await p.locator('[data-do="info DIVINE_DESTINY"]').count())
+assert.equal(await p.locator('[data-do="info DIVINE_RIGHT"]').count(),0)
+await act('reward 1')
+await p.fill('#search','发光珍珠')
+await act('select RADIANT_PEARL')
+assert.equal(await p.locator('.prize').count(),1)
+console.log('流派推薦、裁切章節獎勵圖示比對、手動選擇與起始遺物替換通過')
 assert.deepEqual(errors,[])
 }finally{await b.close()}

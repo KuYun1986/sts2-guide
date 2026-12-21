@@ -1,5 +1,6 @@
-import {scanHUD,playArea,marketImage} from './vision.js?v=6'
-import {canUpgrade} from './engine.js?v=6'
+import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=7'
+import {findPortraits} from './cardVision.js?v=7'
+import {canUpgrade} from './engine.js?v=7'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
   if(Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<3)return false
@@ -160,14 +161,20 @@ export function marketStock(market,raw,db,hero,lang){
 export async function recognize(file,lang,progress,signal,contrast=true){
   if(!file || !/^image\/(jpeg|png|webp|bmp)$/.test(file.type)||file.size>20000000)throw Error('請使用 20 MB 以內的 PNG、JPEG、WebP 或 BMP 圖片。')
   const bitmap=await createImageBitmap(file)
-  let canvas,hud,market
+  let canvas,hud,market,prizes,visualTask,aspect
   try{
     const image=playArea(bitmap)
+    aspect=image.width/image.height
     canvas=prepare(image,contrast)
     hud=await scanHUD(image).catch(()=>null)
     market=await marketImage(image).catch(()=>null)
-  }finally{bitmap.close()}
-  signal.throwIfAborted()
+    signal.throwIfAborted()
+    if(!market?.slots){
+      progress('正在比對獎勵與卡牌插畫…')
+      prizes=await rewardImage(image).catch(()=>null)
+      visualTask=loadReferences().then(ref=>findPortraits(image,ref.cards,signal)).catch(()=>[])
+    }
+  }catch(err){bitmap.close();throw err}
   const dir=new URL('ocr/',document.baseURI).href
   let worker, timer
   function stop(){worker?.terminate()}
@@ -182,6 +189,13 @@ export async function recognize(file,lang,progress,signal,contrast=true){
     const lines=data.blocks?.flatMap(b=>b.paragraphs.flatMap(p=>p.lines))||[]
     // Hand cards at the bottom of combat do not represent the whole deck.
     const hand=lines.filter(l=>l.bbox.y0>canvas.height*.76).map(l=>l.text).join('\n')
+    if(prizes){
+      await worker.setParameters({tessedit_pageseg_mode:'7'})
+      for(const row of prizes){
+        if(row.title)row.text=(await worker.recognize(row.title)).data.text
+        delete row.title
+      }
+    }
     if(market){
       await worker.setParameters({tessedit_pageseg_mode:'7'})
       market=await readMarket(worker,market,signal,lang)
@@ -191,16 +205,26 @@ export async function recognize(file,lang,progress,signal,contrast=true){
       const header=await worker.recognize(hud.health)
       const hp=parseHP(header.data.text)
       delete hud.health
-      return {text:data.text,market,hud:{...hud,hp,hand}}
+      hud={...hud,hp,hand}
     }
-    return {text:data.text,market,hud:null}
+    const portraits=await visualTask
+    const visual=portraits?.length?{portraits,aspect,lines:lines.map(({text,bbox:b})=>({
+      text,x:(b.x0+b.x1)/2/canvas.width,y:(b.y0+b.y1)/2/canvas.height,w:(b.x1-b.x0)/canvas.width
+    }))}:null
+    return {text:data.text,market,hud,visual,prizes}
   }
   try{
     return await Promise.race([task(),new Promise((_,reject)=>{
       timer=setTimeout(()=>reject(Error('辨識逾時，請裁切到牌名後再試。')),60000)
       signal.addEventListener('abort',()=>reject(Error()),{once:true})
     })])
-  }finally{clearTimeout(timer);timer=null;stop()}
+  }catch(error){
+    if(signal.aborted)throw error
+    const portraits=await visualTask
+    if(prizes?.filter(r=>r.id).length>=2)return {text:'',prizes,ocrFailed:true,hud}
+    if(!portraits?.length)throw error
+    return {text:'',visual:{portraits,aspect,lines:[]},ocrFailed:true,hud}
+  }finally{clearTimeout(timer);timer=null;stop();bitmap.close()}
 }
 export function parseHP(text){
   const lines=text.normalize('NFKC').split('\n').filter(line=>!/(?:wins?|勝場|胜场|能量|energy)/i.test(line))
@@ -209,18 +233,60 @@ export function parseHP(text){
   return values.length===1?[+values[0][1],+values[0][2]]:null
 }
 
-export function analyze(raw,hud,db,hero,mode='auto',lang){
+// Keep one hit per visible card, in reading order. OCR can recover another
+// title in a row where the artwork was obscured. Never count both sources.
+function matchVisible(visual,db,hero,lang){
+  const byId=new Map(db.cards.map(c=>[c.id,c]))
+  const hits=visual.portraits.filter(h=>byId.has(h.id)).map(h=>({
+    ...h,plus:h.plus&&canUpgrade(byId.get(h.id)),source:'art'
+  }))
+  if(!hits.length)return []
+  const rows=[]
+  for(const hit of hits){
+    let row=rows.at(-1)
+    if(!row||Math.abs(hit.y-row.y)>hit.width*visual.aspect*.48){
+      row={y:hit.y,w:hit.width,items:[]}
+      rows.push(row)
+    }
+    row.items.push(hit)
+  }
+  for(const line of visual.lines){
+    const row=rows.find(r=>Math.abs(r.y-line.y-.42*r.w*visual.aspect)<.13*r.w*visual.aspect)
+    if(!row||line.w>row.w*1.18)continue
+    const labels=matchText(line.text,db.cards,hero,lang).hits
+    if(labels.length!==1)continue
+    const label=labels[0]
+    const item=row.items.find(h=>Math.abs(h.x-line.x)<.53*(h.width||row.w))
+    if(!item){
+      if(!label.uncertain)row.items.push({...label,x:line.x,source:'text'})
+      continue
+    }
+    if(item.id===label.id){
+      item.plus||=label.plus
+      if(!label.uncertain)item.uncertain=false
+    }else if(!label.uncertain&&byId.get(item.id).name!==byId.get(label.id).name){
+      item.uncertain=true
+    }
+  }
+  return rows.flatMap(row=>row.items.sort((a,b)=>a.x-b.x))
+}
+export function analyze(raw,hud,db,hero,mode='auto',lang,visual,correction){
   const player=hud?.hero||hero
-  const {hits,hp,act,team}=matchText(raw,db.cards,player,lang)
+  const {hits:ocr,hp,act,team}=matchText(raw,db.cards,player,lang)
+  const art=visual?matchVisible(visual,db,player,lang):[]
+  const hits=correction!=null?matchText(correction,db.cards,player,lang).hits:art.length?art:ocr
   const found=new Map()
-  for(const r of [...(hud?.relics||[]),...matchText(raw,db.relics,player).hits]){
+  const relicText=matchText(raw,db.relics,player).hits.filter(r=>!art.length||!r.uncertain)
+  for(const r of [...(hud?.relics||[]),...relicText]){
     if(!found.has(r.id)||!r.uncertain)found.set(r.id,r)
   }
   const isDeck=/^(?:我的牌組|牌組|牌组|卡組|卡组|主牌組|(?:master|your)?deck)(?:[（(]?\d+[)）]?)?$/im.test(raw.replace(/[ \t]/g,''))
-  const isBattle=/end\s*turn|結束回合|结束回合/i.test(raw)||hud?.hand&&matchText(hud.hand,db.cards,player).hits.length>=2
+  const bottomHand=visual?.portraits.length&&visual.portraits.every(h=>h.y>.84)
+  const isBattle=bottomHand||/end\s*turn|結束回合|结束回合/i.test(raw)||hud?.hand&&matchText(hud.hand,db.cards,player).hits.length>=2
   if(mode==='auto'){
     if(isDeck)mode='merge'
     else if(isBattle||!hits.length)mode='status'
+    else if(/選擇一張牌|选择一张牌|chooseacard/i.test(raw.replace(/\s/g,'')))mode='offer'
     else mode=hits.length>3?'merge':'offer'
   }
   return {mode,hero:player,hits,found:[...found.values()],hp:hud?hud.hp:hp,
@@ -253,8 +319,8 @@ export function analyzePages(pages,db,currentHero,mode,lang,keep=false,addCounts
   const hero=keep?currentHero:[...heroes].at(-1)||currentHero
   const combined={hero,mode,conflict:!keep&&heroes.size>1,hp:null,act:null,team:null}
   const relics=new Map(),groups=new Map()
-  for(const {text,hud} of pages){
-    const part=analyze(text,hud?{...hud,hero}:null,db,hero,mode,lang)
+  for(const {text,hud,visual,correction} of pages){
+    const part=analyze(text,hud?{...hud,hero}:null,db,hero,mode,lang,visual,correction)
     combined.mode=part.mode
     for(const key of ['hp','act','team'])combined[key]=part[key]??combined[key]
     for(const r of part.found)if(!relics.has(r.id)||!r.uncertain)relics.set(r.id,r)
@@ -277,4 +343,26 @@ export function analyzePages(pages,db,currentHero,mode,lang,keep=false,addCounts
     }
   }
   return {...combined,found:[...relics.values()],hits:[...groups.values()].flat()}
+}
+
+// Keep offered relics separate from the HUD inventory and card rewards.
+export function rewardChoices(raw,prizes,db,hero){
+  const ancients=db.relics.filter(c=>c.rarity==='遠古遺物')
+  const ids=new Set(ancients.map(c=>c.id))
+  const labels=text=>matchText(text||'',ancients,hero).hits
+  const hits=labels(raw)
+  const rows=prizes?.map(p=>{
+    const text=labels(p.text)[0]
+    if(!ids.has(p.id))return text
+    if(text?.id===p.id)return {id:p.id,uncertain:false}
+    if(text&&!text.uncertain)return {...text,uncertain:true}
+    return {id:p.id,uncertain:p.uncertain}
+  })
+  const found=rows?.filter(Boolean).length>=2?rows:hits.slice(0,3)
+  const seen=new Set()
+  return found.map(row=>{
+    if(!row||seen.has(row.id))return null
+    seen.add(row.id)
+    return row
+  })
 }

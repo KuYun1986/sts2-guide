@@ -1,5 +1,6 @@
-import {styles,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=6'
-import {normalize,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=6'
+import {routes} from './builds.js?v=7'
+import {styles,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=7'
+import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=7'
 import {icon} from './icons.js?v=6'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=6').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
@@ -48,7 +49,7 @@ function sidebar(){
     <section class="panel"><div class="head"><h2>${icon('settings')}冒險設定</h2>${button('reset',icon('reset')+' 重設','link')}</div>
     <div class="field">角色職業 <strong class="${s.hero}">${labels[s.hero]}</strong></div>
     <div class="heroes">${heroes.map(h=>button('hero '+h,icon(h),h+(s.hero===h?' chosen':''),`title="${labels[h]}" aria-label="${labels[h]}" aria-pressed="${s.hero===h}"`)).join('')}</div>
-    <label class="field" for="style">流派選擇</label>
+    <div class="field routeLabel"><label for="style">流派選擇</label>${button('seeRoute','缺少核心牌 ›','link')}</div>
     <select id="style">${options(['均衡',...styles[s.hero]],s.style)}</select>
     <div class="field">目前章節</div>${switcher('act',['第一章','第二章','第三章'],[1,2,3])}
     <div class="field">隊伍模式</div>${switcher('team',['單人','多人協作'],[false,true])}
@@ -63,6 +64,9 @@ function art(c,large=false){
   if(!c)return ''
   const group=c.type?'cards':potions.get(c.id)===c?'potions':'relics'
   return `<img loading="lazy" decoding="async" class="thumb ${large?'illustration':''}" src="art/${group}/${c.id.toLowerCase()}.webp" alt="${c.name}">`
+}
+function portrait(c,plus=false){
+  return button('zoom '+c.id+' '+Number(plus),art(c),'portrait','aria-label="放大'+name(c,plus)+'卡圖"')
 }
 function meta(c,plus=false){
   const energy=cost(c,plus)
@@ -81,8 +85,10 @@ function slotView(item,i,advice){
   const best=!advice.skip&&advice.results[0]===r
   return `<article class="candidate ${best?'best':''}">
     <div class="head"><b>${best?'首選 · ':''}${score} 分</b>${button('removeOffer '+i,'×','link','aria-label="移除候選牌"')}</div>
+    ${portrait(c,plus)}
     ${button('offer '+i,name(c,plus,true),'cardName','title="更換卡牌"')}${meta(c,plus)}
-    <p>${describe(c,plus)}</p>${reasons(r)}
+    ${coreHint(c)}<p>${describe(c,plus)}</p>${reasons(r)}
+    ${r.reasons.some(x=>x.why==='目前沒有明顯搭配')?'<strong class="skip">建議本次略過</strong>':''}
     ${canUpgrade(c)&&!autoUpgrade(c,state)?button('toggleOffer '+i,plus?'改為未升級':'標為已升級','link'):''}
     ${blocked?'':button('take '+i,'加入牌組',best?'primary':'')}</article>`
 }
@@ -90,7 +96,7 @@ function camp(){
   const viable=evaluate(state,true).results.filter(r=>!r.blocked)
   return `<section class="panel"><div class="head"><h2>${icon('camp')}營火升級建議</h2><a href="#deck">檢視牌組 ›</a></div>
   ${state.hp/state.max<=.4?'<p class="warn">生命值偏低，若下一戰有風險，優先考慮休息。</p>':''}
-  ${viable.slice(0,3).map(({c,index,reasons},i)=>`<div class="upgrade"><span class="rank">0${i+1}</span>
+  ${viable.slice(0,3).map(({c,index,reasons},i)=>`<div class="upgrade"><span class="rank">0${i+1}</span>${portrait(c)}
   <div><b>${name(c)}</b><small>${reasons.slice(0,2).map(r=>r.why).join('，')}</small>
   <details><summary>比較效果</summary>${compare(c)}</details></div>
   ${button('upgrade '+index,'升級 ＋')}</div>`).join('')||'<p>目前沒有可升級的卡牌。</p>'}</section>`
@@ -98,7 +104,7 @@ function camp(){
 function uploadPanel(forDeck=false){
   return `<div id="drop" class="${forDeck?'deckUpload':''}">
     <div class="art">${icon('scan')}</div>
-    <div><h3>${forDeck?'從遊戲截圖匯入牌組':state.shopping?'辨識商店商品、售價與金幣':'辨識選牌、商店與冒險狀態'}</h3>
+    <div><h3>${forDeck?'從遊戲截圖匯入牌組':state.chapter?'辨識章節獎勵 · 保留三列圖示與名稱':state.shopping?'辨識商店商品、售價與金幣':'辨識選牌、商店與冒險狀態'}</h3>
       <p>按 <kbd>Ctrl</kbd> + <kbd>V</kbd> ${forDeck?'可連續貼上多張，也可拖曳或一次選取多張。請保留頂部狀態列。':'直接貼上，或拖曳圖片到這裡。'}</p></div>
     ${button('upload',icon('upload')+(forDeck?'上傳牌組截圖':'上傳截圖'),'primary')}
   </div>`
@@ -122,7 +128,7 @@ function shop(){
       const c=shopData[item.kind]?.get(item.id)
       return `<article class="stockRow"><div class="stockTitle">
         ${art(c)}<div>${item.kind==='remove'?'<b>移除卡牌</b>':button('editItem '+i,stockName(item),'itemName','title="更換商品"')}
-        <small>${kindLabel[item.kind]} <span class="priceNote"></span></small></div>
+        ${coreHint(c)}<small>${kindLabel[item.kind]} <span class="priceNote"></span></small></div>
         <input aria-label="${stockName(item)}售價" data-price="${i}" type="number" min="0" max="99999" value="${item.price??''}" placeholder="售價">
         ${button('dropItem '+i,'×','link','aria-label="移除商品"')}</div>
         <div class="reason"></div>${c?`<details><summary>查看效果</summary><p>${describe(c)}</p></details>`:''}</article>`
@@ -158,18 +164,60 @@ function shopExample(){
     {kind:'remove',price:100}
   ]
 }
+function coreHint(c){
+  const {focus}=routes(state)
+  return c?.type&&focus.missing.includes(c.id)?'<small class="coreHint">'+focus.name+' · 缺少的核心牌</small>':''
+}
+function buildPanel(){
+  const {focus,chosen,ranked}=routes(state)
+  const showCards=(ids,missing)=>ids.map(id=>{
+    const c=cards.get(id)
+    const offer=page==='pick'&&!state.shopping&&!state.chapter&&state.offers.some(item=>item?.id===id)
+    const sale=page==='pick'&&state.shopping&&state.stock?.some(item=>item.kind==='card'&&item.id===id)
+    return `<div>${portrait(c)}<span>${name(c,false,true)}${missing&&offer?'<b>本次可選</b>':missing&&sale?'<b>商人販售</b>':''}</span></div>`
+  }).join('')
+  return `<section class="panel" id="builds">
+    <div class="head"><h2>${icon('star')}流派推薦</h2>${button('track 均衡','自動推薦',state.style==='均衡'?'link good':'link')}</div>
+    <p>${ranked[0].owned.length||ranked[0].supportCount?'目前最符合 '+ranked[0].name:'牌組方向尚未確定，先參考攻略分級'}。點選流派可同步調整選牌與升級建議。</p>
+    <div class="routes">${ranked.map(b=>button('track '+b.style,b.name+'<small>核心 '+b.owned.length+' / '+b.core.length+'</small>',focus===b?'active':'',`aria-pressed="${focus===b}"`)).join('')}</div>
+    <h3>${chosen?'追蹤':'推薦'} · ${focus.name} <small>已持有 ${focus.supportCount} 種輔助牌</small></h3>
+    <h4>缺少的核心牌 · ${focus.missing.length}</h4>
+    <div class="coreCards">${showCards(focus.missing,true)||'<span class="good">核心牌已收齊</span>'}</div>
+    ${focus.owned.length?`<h4 class="good">已持有 · ${focus.owned.length}</h4><div class="coreCards">${showCards(focus.owned,false)}</div>`:''}
+    <small>按核心牌持有比例、輔助牌種類及攻略分級排序。升級與重複牌只計一次。<br>流派資料為 Live v0.107.1　<a href="https://slaythespire2.net/zh-TW/build?v=beta" target="_blank" rel="noopener noreferrer">查看 Beta 攻略 ↗</a></small>
+  </section>`
+}
+function chapterPanel(){
+  const results=recommendRewards(state,engine)
+  const best=results.filter(r=>!r.blocked&&r.score===results.find(x=>!x.blocked)?.score)
+  return `<div class="divider">第 ${state.act} 章 · 三選一獎勵</div>
+    <div class="slots ${results.length?'filled':''}">${[0,1,2].map(i=>{
+      const r=results.find(r=>r.index===i)
+      if(!r)return button('reward '+i,icon('plus')+'選擇獎勵 '+(i+1),'empty')
+      return `<article class="candidate prize ${best.includes(r)?'best':''}">
+        <div class="head"><b>${best.includes(r)?'首選 · ':''}${r.score} 分</b>${button('dropReward '+i,'×','link','aria-label="移除候選獎勵"')}</div>
+        ${button('reward '+i,art(r.c)+name(r.c,false,true),'cardName','title="更換獎勵"')}
+        <p>${r.replace?relics.get(r.replace).name+'。'+relics.get(r.replace).text:r.c.text}</p>${reasons(r)}
+        ${r.blocked?'':button('takeReward '+i,r.replace?'替換起始遺物':'選擇此獎勵',best.includes(r)?'primary':'')}</article>`
+    }).join('')}</div>
+    <div class="verdict">${icon('star')}<b>${results.length<3?'請補齊三個獎勵以完整比較':best.length? (best.length===1?'建議選擇 ':'同分可選 ')+best.map(r=>name(r.c,false,true)).join('、'):'請核對目前持有的遺物'}</b></div>
+    <small>選定後只更新遺物。獲得、移除或轉化的卡牌，請用新牌組截圖核對。</small>`
+}
 function pick(){
   const advice=evaluate(state)
   const top=advice.results[0]
   return `<section class="panel pick"><div class="head"><h2>${icon('pick')}本次選牌</h2>
-    ${state.shopping?(state.stock?.length?button('clearShop','清空商品','link'):button('demoShop','載入範例','link')):top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
-    <div class="switch shopTabs">${button('shopping 0','獎勵選牌',!state.shopping?'on':'',`aria-pressed="${!state.shopping}"`)}${button('shopping 1','商人選購',state.shopping?'on':'',`aria-pressed="${!!state.shopping}"`)}</div>
+    ${state.chapter?(state.rewards?.some(Boolean)?button('clearRewards','清空獎勵','link'):button('demoRewards','載入範例','link')):state.shopping?(state.stock?.length?button('clearShop','清空商品','link'):button('demoShop','載入範例','link')):top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
+    <div class="switch shopTabs">${['獎勵選牌','商人選購','章節獎勵'].map((t,i)=>{
+      const on=(state.shopping?1:state.chapter?2:0)===i
+      return button('shopping '+i,t,on?'on':'',`aria-pressed="${on}"`)
+    }).join('')}</div>
     ${uploadPanel()}
-    ${state.shopping?shop():`
+    ${state.chapter?chapterPanel():state.shopping?shop():`
     <div class="divider">${top?'候選卡牌':'或手動選擇卡牌'}</div>
     <div class="slots ${top?'filled':''}">${state.offers.map((item,i)=>slotView(item,i,advice)).join('')}</div>
-    <div class="verdict">${icon('star')}${top?`<b>${advice.skip?'建議跳過本次獎勵':'建議選擇 '+name(top.c,top.plus,true)}</b>${button('clear','跳過本次','link')}`:'加入候選牌後，將自動分析搭配與優先順序。'}</div>`}
-  </section>${camp()}`
+    <div class="verdict">${icon('star')}${top?`<b>${advice.skip?'建議本次略過':'建議選擇 '+name(top.c,top.plus,true)}</b>${button('clear','略過本次','link')}`:'加入候選牌後，將自動分析搭配與優先順序。'}</div>`}
+  </section>${buildPanel()}${camp()}`
 }
 function compare(c){
   return `<p>原版　${meta(c)}<br>${describe(c)}</p>${canUpgrade(c)?`<p class="good">升級　${meta(c,true)}<br>${describe(c,true)}</p>`:''}`
@@ -182,10 +230,10 @@ function deck(){
     groups.get(key).count++
   })
   return `<section class="panel"><div class="head"><h2>${icon('deck')}卡牌 · ${state.deck.length}</h2>${button('addCard','＋ 新增卡牌','primary')}</div>
-  ${Array.from(groups.values(),({c,plus,count,i})=>`<div class="row"><div><b>${name(c,plus)} × ${count}</b>${meta(c,plus)}<p>${describe(c,plus)}</p></div>
+  ${Array.from(groups.values(),({c,plus,count,i})=>`<div class="row deckCard">${portrait(c,plus)}<div><b>${name(c,plus)} × ${count}</b>${meta(c,plus)}<p>${describe(c,plus)}</p></div>
   <div class="actions">${canUpgrade(c)?button('upgrade '+i,plus?'還原':'升級'):''}${button('copy '+i,'＋','','aria-label="增加一張"')}${button('delete '+i,'−','','aria-label="移除一張"')}</div></div>`).join('')||'<p>尚無卡牌</p>'}</section>
   <section class="panel"><div class="head"><h2>${icon('relics')}持有遺物</h2>${button('addRelic','＋ 新增遺物')}</div>
-  ${state.relics.map(id=>`<div class="row">${art(relics.get(id))}<div><b>${name(relics.get(id))}</b><p>${relics.get(id).text}</p></div>${button('deleteRelic '+id,'移除')}</div>`).join('')||'<p>尚無遺物</p>'}</section>${camp()}`
+  ${state.relics.map(id=>`<div class="row">${art(relics.get(id))}<div><b>${name(relics.get(id))}</b><p>${relics.get(id).text}</p></div>${button('deleteRelic '+id,'移除')}</div>`).join('')||'<p>尚無遺物</p>'}</section>${buildPanel()}${camp()}`
 }
 function render(){
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'pick'
@@ -262,7 +310,7 @@ function list(limit=36){
     const stocked=shopModes[searchMode]&&state.stock?.some((x,i)=>x.kind===shopModes[searchMode]&&x.id===c.id&&i!==slot)
     const disabled=owned||stocked
     const label=owned?'已持有':stocked?'已列入':slot!=null?'替換':chosen?'✓ 已選':'＋ 選取'
-    const action=searchMode==='potions'?'':searchMode==='addCard'?quantityControl(c):batchMode()?button((slot!=null?'replaceItem ':'increase ')+c.id,label,'',disabled?'disabled':`aria-pressed="${chosen}"`):button('select '+c.id,owned?'已持有':searchMode==='offer'?'選擇':isCard?'＋ 牌組':'＋ 遺物','',owned?'disabled':'')
+    const action=searchMode==='potions'?'':searchMode==='addCard'?quantityControl(c):batchMode()?button((slot!=null?'replaceItem ':'increase ')+c.id,label,'',disabled?'disabled':`aria-pressed="${chosen}"`):button('select '+c.id,owned?'已持有':['reward','offer'].includes(searchMode)?'選擇':isCard?'＋ 牌組':'＋ 遺物','',owned?'disabled':'')
     return `<article class="entry${chosen?' selected':''}">${art(c,isCard&&searchMode==='cards')}<div class="head"><h3 class="${c.color}">${name(c,false,true)}</h3>${action}</div>
       ${meta(c)}<p>${describe(c)}</p>
       ${isCard&&canUpgrade(c)?`<details><summary>升級效果</summary>${meta(c,true)}<p>${describe(c,true)}</p></details>`:''}</article>`
@@ -271,7 +319,8 @@ function list(limit=36){
 function openList(mode,n){
   searchMode=mode;slot=n
   pending.clear()
-  show(({offer:'選擇候選牌',addCard:'新增卡牌 · 可多選',addRelic:'新增遺物 · 可多選',shopCard:'商店卡牌',shopRelic:'商店遺物',shopPotion:'商店藥水'})[mode],filters())
+  show(({reward:'選擇章節獎勵',offer:'選擇候選牌',addCard:'新增卡牌 · 可多選',addRelic:'新增遺物 · 可多選',shopCard:'商店卡牌',shopRelic:'商店遺物',shopPotion:'商店藥水'})[mode],filters())
+  if(mode==='reward')$('#type').value='遠古遺物'
   list()
   $('#search').focus()
 }
@@ -294,14 +343,14 @@ function showScan(files){
   <label><input type="checkbox" id="contrast" checked>強化亮字</label>${button('retry','重新辨識')}</div>
   <select aria-label="截圖用途" id="purpose">
   <option value="auto">自動判斷畫面</option><option value="offer">選牌獎勵</option>
-  ${page==='pick'?`<option value="shop" ${state.shopping?'selected':''}>商人選購</option>`:''}
+  ${page==='pick'?`<option value="chapter" ${state.chapter?'selected':''}>章節獎勵</option><option value="shop" ${state.shopping?'selected':''}>商人選購</option>`:''}
   <option value="merge" ${page==='deck'?'selected':''}>牌組頁面 · 合併可見牌</option>
   <option value="replace">完整牌組 · 取代原有牌組</option>
   <option value="status">只更新冒險狀態</option></select>
   <label id="keepHero" hidden><input type="checkbox" id="keep"> 忽略畫面職業，套用到目前的${labels[state.hero]}</label>
   <p role="status" id="progress"></p>
   <div id="review"></div>
-  <details id="edit"><summary>修正辨識文字</summary><textarea id="raw" aria-label="辨識文字" placeholder="每行一個牌名，+ 表示已升級，例如「打擊 × 5」"></textarea></details>
+  <details id="edit"><summary>修正辨識文字</summary><p id="artTip" hidden>每行一個牌名，可用 ＋ 表示升級。修改只影響這張截圖的卡牌。${button('restoreArt','還原卡圖辨識','link')}</p><textarea id="raw" aria-label="辨識文字" placeholder="每行一個牌名，+ 表示已升級，例如「打擊 × 5」"></textarea></details>
   <div class="actions">${button('apply','套用辨識結果','primary')}${button('close','取消')}</div>`)
   appendFrames(page==='deck'?files:files.slice(0,1))
 }
@@ -313,7 +362,12 @@ function appendFrames(files){
 function selectFrame(frame){
   current=frame
   $('#preview').src=frame.url
-  $('#raw').value=frame.text
+  $('#artTip').hidden=!frame.visual
+  $('#edit summary').textContent=frame.visual?'修正這張圖的牌名與升級':'修正辨識文字'
+  if(frame.visual){
+    const {hits}=analyze(frame.text,frame.hud,db,state.hero,'merge',$('#lang').value,frame.visual)
+    $('#raw').value=frame.correction??hits.map(h=>cards.get(h.id).name+(h.plus?'＋':'')).join('\n')
+  }else $('#raw').value=frame.text
   $('#raw').disabled=!frame.done
   if(!$('#pages'))return
   const multi=frames.length>1
@@ -338,7 +392,7 @@ function removeFrame(){
 function retry(all=false){
   controller?.abort()
   controller=null
-  for(const frame of all?frames:[current])Object.assign(frame,{done:false,text:'',hud:null,market:null,error:null})
+  for(const frame of all?frames:[current])Object.assign(frame,{done:false,edited:false,text:'',hud:null,market:null,prizes:null,visual:null,correction:null,ocrFailed:false,error:null})
   selectFrame(current)
   runOCR()
 }
@@ -370,6 +424,16 @@ async function runOCR(){
   $('#progress').textContent=failures.length?'有 '+failures.length+' 張未完成。'+failures[0].error:'已完成 '+frames.length+' 張辨識。請核對已勾選的項目。'
   review()
 }
+function scanName(h){
+  return name(cards.get(h.id),h.plus)+(h.count>1?' × '+h.count:'')+(h.uncertain?'（待確認）':'')
+}
+function scannedCard(h,i,on){
+  const c=cards.get(h.id)
+  return `<div class="checkCard">
+    <label><input type="checkbox" name="card${i}" ${on?'checked':''}>${art(c)}
+      <b id="scanName${i}">${scanName(h)}</b></label>
+    ${canUpgrade(c)?button('flipScan '+i,h.plus?'還原':'標為已升級','link'):''}</div>`
+}
 function review(){
   if(controller)return
   $('#keepHero').hidden=!frames.some(f=>f.hud?.hero&&f.hud.hero!==state.hero)
@@ -377,11 +441,18 @@ function review(){
   const raw=current.text
   const purpose=$('#purpose').value
   const merchant=purpose==='shop'||purpose==='auto'&&page==='pick'&&(market?.slots?.length||/^(商人|商店|merchant|shop)$/im.test(raw))
-  scan=analyzePages(frames,db,state.hero,merchant?'status':purpose,$('#lang').value,$('#keep').checked,$('#sumPages')?.checked)
+  const prizes=page==='pick'?rewardChoices(raw,current.edited?null:current.prizes,db,state.hero):[]
+  const chapter=purpose==='chapter'||purpose==='auto'&&!merchant&&prizes.filter(Boolean).length>=2
+  scan=analyzePages(frames,db,state.hero,merchant||chapter?'status':purpose,$('#lang').value,$('#keep').checked,$('#sumPages')?.checked)
   $('[data-do="apply"]').disabled=!!scan.conflict
   if(scan.conflict){
     $('#review').innerHTML='<p class="warn">截圖中出現不同職業。請移除不相符的圖片，或確認後勾選「忽略畫面職業」。</p>'
     return
+  }
+  if(chapter){
+    scan.mode='chapter'
+    scan.found=current.hud?.relics||[]
+    scan.prizes=prizes
   }
   if(merchant){
     scan.mode='shop'
@@ -390,16 +461,18 @@ function review(){
     scan.stock=marketStock(market,raw,db,scan.hero,$('#lang').value)
   }
   const {hero,hits,hp,act,team,found,mode}=scan
+  const visual=frames.some(f=>f.visual&&f.correction==null)
+  const partial=frames.some(f=>f.ocrFailed)
   const target=saved[hero]||start(hero)
   const check=(k,text,on=true)=>`<label><input type="checkbox" name="${k}" ${on?'checked':''}> ${text}</label>`
   const groups=[]
-  for(const hit of merchant?[]:hits){
+  for(const hit of merchant||chapter?[]:hits){
     const group=mode==='offer'?null:groups.find(g=>g.id===hit.id&&g.plus===hit.plus&&g.uncertain===hit.uncertain)
     if(group)group.count++
     else groups.push({...hit,count:1})
   }
   checkedScan=groups
-  const summary={shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 最多三張',status:'只更新狀態 · 保留牌組與候選牌'}
+  const summary={chapter:'章節獎勵 · 只匯入候選項目',shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 最多三張',status:'只更新狀態 · 保留牌組與候選牌'}
   const fields=[
     hp?check('life','生命值 '+hp.join('/')):'',
     act?check('chapter','第 '+act+' 章'):'',
@@ -409,12 +482,18 @@ function review(){
     ${hero!==state.hero?'<p class="warn">將切換到辨識出的職業，保留目前職業的紀錄。</p>':''}
     <div class="scanGrid">${fields.join('')}</div>
     ${found.length?'<b>遺物</b><div class="scanGrid">'+found.map((h,i)=>target.relics.includes(h.id)?`<small>${name(relics.get(h.id))}（已持有）</small>`:check('relic'+i,name(relics.get(h.id))+(h.uncertain?'（待確認）':''),!h.uncertain)).join('')+'</div>':''}
+    ${chapter?`<p>核對三個候選獎勵。未辨識的項目可在套用後手動補上，選定前不會加入持有遺物。</p>
+      ${[0,1,2].map(i=>{
+        const h=prizes[i],r=h&&relics.get(h.id)
+        return '<div class="scanPrice">'+(r?art(r)+check('prize'+i,name(r)+(h.uncertain?'（待確認）':''),!h.uncertain):'第 '+(i+1)+' 項待補')+'</div>'
+      }).join('')}`:''}
     ${merchant?`<label>持有金幣 <input id="scanGold" type="number" min="0" max="99999" placeholder="待補" value="${scan.gold??''}"></label>
       <p>請核對售價。套用後可點商品名稱修正，缺少名稱或售價的商品不計入推薦。</p>
       ${scan.stock.map((item,i)=>`<label class="scanPrice">${art(shopData[item.kind]?.get(item.id))}<span>${stockName(item)}</span><input type="number" min="0" max="99999" data-scan-price="${i}" value="${item.price??''}" placeholder="待補價"></label>`).join('')}
       ${!scan.stock.length?'<p>未辨識到商品。可在下方修正文字，每行輸入「商品名稱 售價」，或套用後手動新增。</p>':''}`:''}
-    ${mode==='status'||merchant?'':`<b>辨識到 ${hits.length} 張牌</b><div class="scanGrid">${groups.map((h,i)=>check('card'+i,name(cards.get(h.id),h.plus)+(h.count>1?' × '+h.count:'')+(h.uncertain?'（待確認）':''),!h.uncertain&&(mode!=='offer'||hits.length<=3))).join('')}</div>`}
-    ${!merchant&&!hits.length&&!found.length&&!hp&&!act&&team==null?'<p>尚未找到可套用的資訊。請保留頂部狀態列，或展開修正辨識文字。</p>':''}`
+    ${partial?'<p class="warn">文字辨識未完成，已保留圖片比對結果。請核對名稱和冒險狀態。</p>':''}
+    ${mode==='status'||merchant||chapter?'':`<b>辨識到 ${hits.length} 張牌</b>${visual?' · 已比對卡圖':''}<div class="scanGrid scanCards">${groups.map((h,i)=>scannedCard(h,i,!h.uncertain&&(mode!=='offer'||hits.length<=3))).join('')}</div>`}
+    ${!merchant&&!chapter&&!hits.length&&!found.length&&!hp&&!act&&team==null?'<p>尚未找到可套用的資訊。請保留頂部狀態列，或展開修正辨識文字。</p>':''}`
 }
 function applyScan(){
   const {mode,hp,act,team,found,hero}=scan
@@ -428,6 +507,12 @@ function applyScan(){
   if(selected.length&&mode==='replace'&&!confirm('要將 '+target.deck.length+' 張原有牌組換成已勾選的 '+selected.length+' 張牌嗎？未顯示的牌將移除。'))return
   undo={previous:state.hero,hero,before:structuredClone(target)}
   state=target
+  if(mode==='chapter'){
+    state.shopping=false
+    state.chapter=true
+    state.rewards=scan.prizes.map((row,i)=>checked.has('prize'+i)?row.id:null)
+  }
+  if(['shop','offer'].includes(mode))state.chapter=false
   if(mode==='shop'){
     const amount=el=>el.value===''?null:Math.min(99999,Math.max(0,Math.floor(+el.value)))
     state.shopping=true
@@ -456,12 +541,32 @@ document.addEventListener('click',e=>{
   const s=state
   switch(action){
     case 'close':return modal.close()
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議跳過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
+    case 'zoom':{
+      const c=cards.get(arg),plus=target.dataset.do.endsWith(' 1')
+      return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
+        ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
+    }
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
     case 'reset':if(!confirm('要重設'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
     case 'team':s.team=!!n;break
-    case 'shopping':s.shopping=!!n;break
+    case 'seeRoute':return $('#builds').scrollIntoView({behavior:'smooth'})
+    case 'track':s.style=arg;update();return $('#builds').scrollIntoView({block:'nearest'})
+    case 'shopping':s.shopping=n===1;s.chapter=n===2;break
+    case 'demoRewards':s.rewards=['GLASS_EYE','RADIANT_PEARL','TOUCH_OF_OROBAS'];break
+    case 'clearRewards':s.rewards=[];break
+    case 'reward':return openList(action,n)
+    case 'dropReward':s.rewards[n]=null;break
+    case 'takeReward':{
+      const r=recommendRewards(s,engine).find(r=>r.index===n)
+      if(!r||r.blocked)return
+      if(r.replace)s.relics=s.relics.map(id=>id===r.replace?r.receive:id)
+      else s.relics.push(r.receive)
+      s.rewards=[]
+      toast('已記錄 '+name(relics.get(r.receive)))
+      break
+    }
     case 'demoShop':shopExample();break
     case 'clearShop':s.stock=[];break
     case 'addRemoval':(s.stock??=[]).push({kind:'remove',price:null});break
@@ -497,7 +602,10 @@ document.addEventListener('click',e=>{
       break
     }
     case 'select':
-      if(searchMode==='offer')s.offers[slot]={id:arg,plus:false}
+      if(searchMode==='reward'){
+        if(s.rewards?.includes(arg))return toast('已列入候選獎勵')
+        ;(s.rewards??=[])[slot]=arg
+      }else if(searchMode==='offer')s.offers[slot]={id:arg,plus:false}
       else if(['addRelic','relics'].includes(searchMode)){
         if(!s.relics.includes(arg))s.relics.push(arg)
         toast('已加入 '+name(relics.get(arg)))
@@ -535,6 +643,14 @@ document.addEventListener('click',e=>{
       break
     case 'retry':return retry()
     case 'frame':return selectFrame(frames[n])
+    case 'restoreArt':current.correction=null;selectFrame(current);return review()
+    case 'flipScan':{
+      const hit=checkedScan[n]
+      hit.plus=!hit.plus
+      $('#scanName'+n).textContent=scanName(hit)
+      target.textContent=hit.plus?'還原':'標為已升級'
+      return
+    }
     case 'removeFrame':return removeFrame()
     case 'apply':return applyScan()
     default:return
@@ -552,7 +668,11 @@ document.addEventListener('input',e=>{
     priceAdvice()
   }
   if(e.target.id==='search')list()
-  if(e.target.id==='raw'){current.text=e.target.value;review()}
+  if(e.target.id==='raw'){
+    if(current.visual)current.correction=e.target.value
+    else {current.text=e.target.value;current.edited=true}
+    review()
+  }
 })
 document.addEventListener('change',e=>{
   const {id,value}=e.target
