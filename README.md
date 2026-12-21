@@ -1,4 +1,4 @@
-# 尖塔手札 · Slay the Spire 2
+# 尖塔助手 · Slay the Spire 2
 
 繁體中文的非官方、非商業選牌工具。純靜態網頁，入口為 site/index.html。正式站為 https://kuyun1986.github.io/sts2-guide/ 。
 
