@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import db from '../site/data.json' with {type:'json'}
 import {createEngine,styles,autoUpgrade,canUpgrade,describe,cost} from '../site/engine.js'
-import {matchText} from '../site/recognition.js'
+import {matchText,analyzePages} from '../site/recognition.js'
 const {start,cards,relics,evaluate}=createEngine(db)
 const item=(id,plus=false)=>({id,plus})
 const score=(s,id,up=false)=>evaluate({...s,offers:[item(id)]},up).results.find(r=>r.c.id===id)?.score
@@ -129,4 +129,23 @@ test('繁簡卡名都連到同一張牌，跨語言重名時尊重指定語言',
   assert.equal(matchText('撕碎',db.cards,'ironclad','chi_sim').hits[0].id,'REND')
   assert.equal(matchText('撕碎',db.cards,'ironclad','chi_tra').hits[0].id,'TEAR_ASUNDER')
   assert(matchText('撕碎',db.cards,'ironclad','chi_tra+chi_sim').hits[0].uncertain)
+})
+test('多張截圖合併時辨別升級狀態、最新數值、重疊頁及職業衝突',()=>{
+  const pages=[
+    {text:'燃燒 × 2\n憤怒',hud:{hero:'ironclad',hp:[43,80],team:true,relics:[{id:'SHURIKEN'}]}},
+    {text:'燃烧\n燃烧+\n痛击',hud:{hero:'ironclad',hp:[25,80],act:2,relics:[{id:'SHURIKEN'}]}}
+  ]
+  const read=(keep=false,sum=false)=>analyzePages(pages,db,'ironclad','merge','chi_sim',keep,sum)
+  const result=read()
+  assert.equal(result.hits.length,5)
+  assert.equal(result.hits.filter(h=>h.plus).length,1)
+  assert.equal(result.found.length,1)
+  assert.deepEqual(result.hp,[25,80])
+  assert.equal(result.team,true)
+  assert.equal(result.act,2)
+  assert.equal(read(false,true).hits.length,6)
+  pages[1].hud.hero='silent'
+  assert.equal(read().conflict,true)
+  assert.equal(read(true).hero,'ironclad')
+  assert.equal(read(true).conflict,false)
 })

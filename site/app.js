@@ -1,5 +1,5 @@
 import {styles,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=4'
-import {normalize,analyze,mergeDeck,recognize} from './recognition.js?v=4'
+import {normalize,analyzePages,mergeDeck,recognize} from './recognition.js?v=5'
 import {icon} from './icons.js'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=4').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
@@ -8,7 +8,7 @@ const heroes=['ironclad','silent','defect','regent','necrobinder']
 const labels={...Object.fromEntries(db.heroes.map(h=>[h.id,h.name])),shared:'共用',colorless:'無色',event:'事件',curse:'詛咒',token:'衍生',status:'狀態',quest:'任務'}
 const pages={pick:'選牌助手',deck:'我的牌組',cards:'卡牌圖鑑',relics:'遺物圖鑑'}
 const modal=$('#modal'),file=$('#file'),key='spire-runs-v1'
-let saved={},page,searchMode,slot,controller,scanFile,preview,toastTimer
+let saved={},page,searchMode,slot,controller,toastTimer
 try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
 let state=saved[saved.hero]||start('ironclad')
 function toast(text){
@@ -29,8 +29,10 @@ function show(title,body){
 }
 function cleanUp(){
   controller?.abort()
-  if(preview)URL.revokeObjectURL(preview)
-  preview=scanFile=hud=scan=checkedScan=null
+  controller=null
+  for(const frame of frames)URL.revokeObjectURL(frame.url)
+  frames=[]
+  current=scan=checkedScan=null
 }
 modal.addEventListener('close',()=>{if(!modal.open)cleanUp()})
 const button=(action,text,cls='',extra='')=>`<button class="${cls}" data-do="${action}" ${extra}>${text}</button>`
@@ -88,7 +90,7 @@ function uploadPanel(forDeck=false){
   return `<div id="drop" class="${forDeck?'deckUpload':''}">
     <div class="art">${icon('scan')}</div>
     <div><h3>${forDeck?'從遊戲截圖匯入牌組':'辨識選牌、牌組與冒險狀態'}</h3>
-      <p>${forDeck?'請保留頂部狀態列。':''}拖曳圖片到這裡，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上</p></div>
+      <p>按 <kbd>Ctrl</kbd> + <kbd>V</kbd> ${forDeck?'可連續貼上多張，也可拖曳或一次選取多張。請保留頂部狀態列。':'直接貼上，或拖曳圖片到這裡。'}</p></div>
     ${button('upload',icon('upload')+(forDeck?'上傳牌組截圖':'上傳截圖'),'primary')}
   </div>`
 }
@@ -121,6 +123,7 @@ function deck(){
 }
 function render(){
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'pick'
+  file.multiple=page==='deck'
   $('nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a class="${id===page?'current':''}" href="#${id}">${icon(id)}${label}</a>`).join('')
   $('h1').textContent=pages[page]
   $('#sub').textContent=({pick:'依照你的牌組與冒險狀態，找出適合下一戰的卡牌。',deck:'管理持有卡牌、升級與遺物。每個職業的進度會分開儲存。',cards:'收錄 '+db.cards.length+' 張卡牌，可搜尋效果並比較升級前後的差異。',relics:'收錄 '+db.relics.length+' 件遺物，可搜尋名稱與效果。'})[page]
@@ -188,13 +191,21 @@ function openList(mode,n){
   list()
   $('#search').focus()
 }
-let hud,scan,undo,checkedScan
-function showScan(file){
-  if(modal.open)return
+let frames=[],current,scan,undo,checkedScan
+function showScan(files){
+  if(!files.length)return
+  if(modal.open){
+    if(page==='deck'&&$('#pages'))appendFrames(files)
+    return
+  }
   cleanUp()
-  scanFile=file
-  preview=URL.createObjectURL(file)
-  show('核對截圖',`<img id="preview" src="${preview}" alt="本次截圖預覽">
+  show('核對截圖',`${page==='deck'?`<div class="scanTools">
+    <span>可繼續按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上，或拖入多張</span>
+    ${button('upload','＋ 加入截圖')}</div>
+    <div class="scanTools"><div id="pages"></div>${button('removeFrame','移除這張','link')}</div>
+    <div id="overlap" hidden><label><input type="checkbox" id="sumPages"> 畫面沒有重疊，累加每張圖的牌數</label>
+    <p>預設同名、同升級狀態取單張圖的最高張數。冒險狀態以最後辨識到的各欄位為準。</p></div>`:''}
+  <img id="preview" alt="本次截圖預覽">
   <div class="filters"><select aria-label="截圖語言" id="lang"><option value="chi_tra+chi_sim">繁簡中文自動辨識</option><option value="chi_tra">繁體中文</option><option value="chi_sim">簡體中文</option><option value="eng">英文</option></select>
   <label><input type="checkbox" id="contrast" checked>強化亮字</label>${button('retry','重新辨識')}</div>
   <select aria-label="截圖用途" id="purpose">
@@ -207,33 +218,82 @@ function showScan(file){
   <div id="review"></div>
   <details id="edit"><summary>修正辨識文字</summary><textarea id="raw" aria-label="辨識文字" placeholder="每行一個牌名，+ 表示已升級，例如「打擊 × 5」"></textarea></details>
   <div class="actions">${button('apply','套用辨識結果','primary')}${button('close','取消')}</div>`)
+  appendFrames(page==='deck'?files:files.slice(0,1))
+}
+function appendFrames(files){
+  for(const file of files)frames.push({file,url:URL.createObjectURL(file),text:'',done:false})
+  selectFrame(frames.at(-1))
+  runOCR()
+}
+function selectFrame(frame){
+  current=frame
+  $('#preview').src=frame.url
+  $('#raw').value=frame.text
+  $('#raw').disabled=!frame.done
+  if(!$('#pages'))return
+  const multi=frames.length>1
+  $('#overlap').hidden=!multi
+  if(!multi)$('#sumPages').checked=false
+  for(const option of $('#purpose').options){
+    if(!['auto','offer'].includes(option.value))continue
+    if(multi&&option.selected)$('#purpose').value='merge'
+    option.disabled=multi
+  }
+  $('#pages').innerHTML=frames.map((f,i)=>button('frame '+i,'第 '+(i+1)+' 張'+(f.error?' ⚠':f.done?' ✓':' …'),f===frame?'on':'',`aria-pressed="${f===frame}"`)).join('')
+}
+function removeFrame(){
+  if(frames.length===1)return modal.close()
+  const index=frames.indexOf(current)
+  if(!current.done){controller?.abort();controller=null}
+  URL.revokeObjectURL(current.url)
+  frames.splice(index,1)
+  selectFrame(frames[Math.min(index,frames.length-1)])
+  runOCR()
+}
+function retry(all=false){
+  controller?.abort()
+  controller=null
+  for(const frame of all?frames:[current])Object.assign(frame,{done:false,text:'',hud:null,error:null})
+  selectFrame(current)
   runOCR()
 }
 async function runOCR(){
-  controller?.abort()
+  if(controller)return
   controller=new AbortController()
   const {signal}=controller
-  const message=text=>{if(!signal.aborted)$('#progress').textContent=text}
-  message('正在讀取截圖…')
-  $('#raw').value=''
-  $('#raw').disabled=true
-  hud=null
+  $('#review').innerHTML=''
+  $('[data-do="apply"]').disabled=true
+  while(frames.some(f=>!f.done)){
+    const frame=frames.find(f=>!f.done)
+    const message=text=>{
+      if(!signal.aborted)$('#progress').textContent='第 '+(frames.indexOf(frame)+1)+' / '+frames.length+' 張 · '+text
+    }
+    message('正在讀取截圖…')
+    try{
+      const value=await recognize(frame.file,$('#lang').value,message,signal,$('#contrast').checked)
+      if(signal.aborted)return
+      Object.assign(frame,value)
+    }catch(e){
+      if(signal.aborted)return
+      frame.error=e.message?.startsWith('請')?e.message:'辨識失敗，請換張清晰截圖再試，或展開修正辨識文字。'
+    }
+    frame.done=true
+    selectFrame(current)
+  }
+  controller=null
+  const failures=frames.filter(f=>f.error)
+  $('#progress').textContent=failures.length?'有 '+failures.length+' 張未完成。'+failures[0].error:'已完成 '+frames.length+' 張辨識。請核對已勾選的項目。'
   review()
-  try{
-    const value=await recognize(scanFile,$('#lang').value,message,signal,$('#contrast').checked)
-    if(signal.aborted)return
-    hud=value.hud
-    $('#raw').value=value.text
-    review()
-    message('已完成辨識。請核對已勾選的項目，未辨識的狀態會沿用原紀錄。')
-  }catch(e){
-    message(e.message?.startsWith('請')?e.message:'辨識失敗，請換張清晰截圖再試，或展開修正辨識文字。')
-  }finally{if(!signal.aborted)$('#raw').disabled=false}
 }
 function review(){
-  $('#keepHero').hidden=!hud?.hero||hud.hero===state.hero
-  const info=hud&&$('#keep').checked?{...hud,hero:state.hero}:hud
-  scan=analyze($('#raw').value,info,db,state.hero,$('#purpose').value,$('#lang').value)
+  if(controller)return
+  $('#keepHero').hidden=!frames.some(f=>f.hud?.hero&&f.hud.hero!==state.hero)
+  scan=analyzePages(frames,db,state.hero,$('#purpose').value,$('#lang').value,$('#keep').checked,$('#sumPages')?.checked)
+  $('[data-do="apply"]').disabled=!!scan.conflict
+  if(scan.conflict){
+    $('#review').innerHTML='<p class="warn">截圖中出現不同職業。請移除不相符的圖片，或確認後勾選「忽略畫面職業」。</p>'
+    return
+  }
   const {hero,hits,hp,act,team,found,mode}=scan
   const target=saved[hero]||start(hero)
   const check=(k,text,on=true)=>`<label><input type="checkbox" name="${k}" ${on?'checked':''}> ${text}</label>`
@@ -290,7 +350,7 @@ document.addEventListener('click',e=>{
   const s=state
   switch(action){
     case 'close':return modal.close()
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。牌組請另截牌組頁，預設只補入可見張數，整副都在畫面上時可選取代。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議跳過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議跳過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
     case 'reset':if(!confirm('要重設'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
@@ -352,7 +412,9 @@ document.addEventListener('click',e=>{
       saved[undo.hero]=undo.before
       state=saved[undo.previous]
       break
-    case 'retry':return runOCR()
+    case 'retry':return retry()
+    case 'frame':return selectFrame(frames[n])
+    case 'removeFrame':return removeFrame()
     case 'apply':return applyScan()
     default:return
   }
@@ -360,13 +422,13 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
   if(e.target.id==='search')list()
-  if(e.target.id==='raw')review()
+  if(e.target.id==='raw'){current.text=e.target.value;review()}
 })
 document.addEventListener('change',e=>{
   const {id,value}=e.target
-  if(id==='purpose'||id==='keep')review()
-  if(id==='lang')runOCR()
-  if(id==='file'&&file.files[0]){showScan(file.files[0]);file.value=''}
+  if(['purpose','keep','sumPages'].includes(id))review()
+  if(id==='lang')retry(true)
+  if(id==='file'&&file.files[0]){showScan([...file.files]);file.value=''}
   if(id==='selectedOnly'){
     for(const field of document.querySelectorAll('#modal .filters input,#modal .filters select'))field.disabled=e.target.checked
     list()
@@ -380,15 +442,15 @@ document.addEventListener('change',e=>{
   }
 })
 document.addEventListener('paste',e=>{
-  const image=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))
-  if(image&&!modal.open){e.preventDefault();showScan(image)}
+  const images=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'))
+  if(images.length){e.preventDefault();showScan(images)}
 })
 document.addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('hover')})
 document.addEventListener('dragleave',()=>$('#drop')?.classList.remove('hover'))
 document.addEventListener('drop',e=>{
   e.preventDefault()
   $('#drop')?.classList.remove('hover')
-  if(e.dataTransfer.files[0])showScan(e.dataTransfer.files[0])
+  showScan([...e.dataTransfer.files])
 })
 window.addEventListener('hashchange',()=>{
   if(page!==location.hash.slice(1)){modal.close();render()}
