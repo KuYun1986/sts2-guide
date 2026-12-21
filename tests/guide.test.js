@@ -74,3 +74,59 @@ test('辨識繁中、簡中、英文與升級標記，處理空白和同名職�
   assert.deepEqual(read('造成 8 點傷害。').hits,[])
   assert.equal(matchText('異蛇頭骨',db.relics,'silent').hits[0].id,'SNECKO_SKULL')
 })
+
+import {analyze,mergeDeck,parseHP} from '../site/recognition.js'
+import vision from '../site/vision.json' with {type:'json'}
+test('圖示參照完整，章節依照首領分類',()=>{
+  assert.equal(Object.keys(vision.relics).length,296)
+  assert.equal(Object.keys(vision.bosses).length,12)
+  for(const [id,signature] of Object.entries(vision.relics)){
+    assert(relics.has(id))
+    assert.equal(Buffer.from(signature,'base64').length,9*9*4)
+  }
+  assert.equal(vision.acts.KAISER_CRAB_BOSS,2)
+  assert.equal(vision.acts.QUEEN_BOSS,3)
+})
+test('牌組頁支援數量與升級，合併同張截圖不重複灌入',()=>{
+  const result=analyze('我的牌組\n防禦 × 4\n打擊＋\n3x打擊\n燃燒\n燃燒','',db,'ironclad')
+  assert.equal(result.mode,'merge')
+  assert.equal(result.hits.length,10)
+  assert.equal(result.hits[4].plus,true)
+  const before=start('ironclad').deck
+  const deck=mergeDeck(before,result.hits)
+  assert.equal(deck.length,12)
+  assert.equal(deck.filter(e=>e.plus).length,1)
+  assert.equal(before.filter(e=>e.plus).length,0)
+  assert.deepEqual(mergeDeck(deck,result.hits),deck)
+  assert.equal(mergeDeck([],result.hits).length,10)
+})
+test('辨識單人、多人與地區；戰鬥只同步狀態，保留未知值',()=>{
+  const read=(t,hud=null)=>analyze(t,hud,db,'ironclad')
+  assert.equal(read('多人協作\n蟲巢').team,true)
+  assert.equal(read('多人協作\n蟲巢').act,2)
+  assert.equal(read('Single Player\nGlory').team,false)
+  assert.equal(read('Single Player\nGlory').act,3)
+  assert.equal(read('Act 1').team,null)
+  assert.equal(read('多人模式\n單人模式').team,null)
+  assert.equal(read('1/1\n2/2\n3/3').hp,null)
+  assert.equal(parseHP('2/2 wins 100%'),null)
+  const combat=read('2/2 wins\n3/3\nStrike\nDefend\nEnd Turn\n禁縛命匣',{hero:'necrobinder',hp:[52,66],act:1,team:false,relics:[{id:'BOUND_PHYLACTERY'}]})
+  assert.deepEqual(combat.hp,[52,66])
+  assert.equal(combat.mode,'status')
+  assert.equal(combat.team,false)
+  assert.equal(combat.hits[0].id,'STRIKE_NECROBINDER')
+  assert.equal(combat.found.length,1)
+  assert.equal(read('錨').found[0].id,'ANCHOR')
+  assert.equal(read('錨？？？').found[0].id,'FAKE_ANCHOR')
+})
+test('繁簡卡名都連到同一張牌，跨語言重名時尊重指定語言',()=>{
+  for(const c of db.cards){
+    for(const [alias,lang] of [[c.name,'chi_tra'],[c.cn,'chi_sim']]){
+      const matches=matchText(alias,db.cards,c.color,lang).hits
+      assert.equal(matches[0]?.id,c.id,alias)
+    }
+  }
+  assert.equal(matchText('撕碎',db.cards,'ironclad','chi_sim').hits[0].id,'REND')
+  assert.equal(matchText('撕碎',db.cards,'ironclad','chi_tra').hits[0].id,'TEAR_ASUNDER')
+  assert(matchText('撕碎',db.cards,'ironclad','chi_tra+chi_sim').hits[0].uncertain)
+})

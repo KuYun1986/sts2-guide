@@ -1,3 +1,4 @@
+import {scanHUD} from './vision.js'
 import {canUpgrade} from './engine.js'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
@@ -12,18 +13,44 @@ function near(a,b){
   return miss+(a.length-i)+(b.length-j)<=1
 }
 // Prefer complete names. A short substring inside a card description is not a title.
-export function matchText(raw,items,hero){
+export function matchText(raw,items,hero,lang){
   const names=new Map()
   for(const c of [...items].sort((a,b)=>Number(a.color===hero)-Number(b.color===hero))){
-    for(const alias of [c.name,c.cn,c.en]) names.set(normalize(alias),c)
+    for(const alias of [c.name,c.cn,c.en]) {
+      const key=normalize(alias)
+      if(!c.id.startsWith('FAKE_')||!names.has(key))names.set(key,c)
+      if(c.id.startsWith('FAKE_'))names.set(key+'???',c)
+    }
+  }
+  // Do not override game names with machine-transliterated aliases.
+  for(const c of items)for(const alias of c.aliases||[]){
+    const key=normalize(alias)
+    if(!names.has(key))names.set(key,c)
+  }
+  // A few translations share a spelling across scripts but have different IDs.
+  const collisions=new Set()
+  for(const c of items){
+    if(!c.type)continue
+    const traditional=normalize(c.name),simplified=normalize(c.cn)
+    if(names.get(traditional)?.name!==c.name)collisions.add(traditional)
+    if(names.get(simplified)?.cn!==c.cn)collisions.add(simplified)
+    if(lang==='chi_sim'&&names.get(simplified)?.cn!==c.cn)names.set(simplified,c)
+    if(lang==='chi_tra'&&names.get(traditional)?.name!==c.name)names.set(traditional,c)
   }
   const hits=[]
-  const lines=raw.normalize('NFKC').split(/[\n|｜、,，;；\t]+|\s{3,}/)
+  const lines=raw.normalize('NFKC').split(/[\n|｜;；\t]+|\s{3,}/)
+    .flatMap(line=>names.has(normalize(line))?[line]:line.split(/[、,，]/))
   for(const line of lines){
-    const s=normalize(line.replace(/^\s*\d+\s*/,''))
-    if(!s||s.length>45)continue
-    const put=(c,uncertain=false)=>hits.push({id:c.id,plus:line.includes('+')&&canUpgrade(c),uncertain})
-    if(names.has(s)){put(names.get(s));continue}
+    const quantity=line.match(/^\s*(\d{1,2})\s*[×x*]\s*|\s*[×x*]\s*(\d{1,2})\s*$/i)
+    const count=quantity?Number(quantity[1]||quantity[2]):1
+    if(count<1||count>50)continue
+    const title=line.replace(quantity?.[0]||'','').replace(/^\s*\d+\s*/,'')
+    const s=normalize(title)+(title.includes('???')?'???':'')
+    if(!s||s.length>45||hits.length>=200)continue
+    const put=(c,uncertain=false)=>{
+      for(let n=0;n<count&&hits.length<200;n++)hits.push({id:c.id,plus:line.includes('+')&&canUpgrade(c),uncertain})
+    }
+    if(names.has(s)){put(names.get(s),collisions.has(s)&&!['chi_sim','chi_tra'].includes(lang));continue}
     // OCR sometimes joins the three reward labels into one line.
     let rest=s
     const chain=[]
@@ -39,10 +66,14 @@ export function matchText(raw,items,hero){
     for(const [name,c] of names) if(near(name,s))close.add(c)
     if(close.size===1)put([...close][0],true)
   }
-  const hp=raw.match(/(?:^|[^0-9])(\d{1,3})\s*[／/]\s*(\d{1,3})(?!\d)/)
-  const act=raw.match(/(?:第\s*([一二三123])\s*章|act\s*([123])\b)/i)
-  return {hits,hp:hp&&+hp[1]<=+hp[2]&&+hp[2]>0?[+hp[1],+hp[2]]:null,
-    act:act?Number(act[1]||act[2])||' 一二三'.indexOf(act[1]):null}
+  const compact=raw.normalize('NFKC').replace(/[ \t]/g,'')
+  const explicit=compact.match(/(?:第([一二三123])[章幕]|act([123])\b)/i)
+  const locations=['密林|暗港|overgrowth|underdocks','蟲巢|巢穴|hive','榮耀|荣耀|glory']
+  const area=locations.findIndex(pattern=>new RegExp('^(?:'+pattern+')$','im').test(compact))
+  const act=explicit?Number(explicit[1]||explicit[2])||' 一二三'.indexOf(explicit[1]):area<0?null:area+1
+  const multi=/多人(?:遊戲|游戏|協作|合作|模式)?$|聯機模式|联机模式|隊友|队友|multiplayer|co-?op\b|[234]人隊伍/im.test(compact)
+  const solo=/單人(?:遊戲|模式)?$|单人(?:游戏|模式)?$|singleplayer|^solo$/im.test(compact)
+  return {hits,hp:parseHP(raw),act,team:multi===solo?null:multi}
 }
 function prepare(bitmap,contrast){
   const canvas=document.createElement('canvas')
@@ -65,8 +96,11 @@ function prepare(bitmap,contrast){
 export async function recognize(file,lang,progress,signal,contrast=true){
   if(!file || !/^image\/(jpeg|png|webp|bmp)$/.test(file.type)||file.size>20000000)throw Error('請使用 20 MB 以內的 PNG、JPEG、WebP 或 BMP 圖片。')
   const bitmap=await createImageBitmap(file)
-  let canvas
-  try{canvas=prepare(bitmap,contrast)}finally{bitmap.close()}
+  let canvas,hud
+  try{
+    canvas=prepare(bitmap,contrast)
+    hud=await scanHUD(bitmap).catch(()=>null)
+  }finally{bitmap.close()}
   signal.throwIfAborted()
   const dir=new URL('ocr/',document.baseURI).href
   let worker, timer
@@ -78,14 +112,18 @@ export async function recognize(file,lang,progress,signal,contrast=true){
     })
     if(signal.aborted||!timer){stop();throw Error()}
     await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'})
-    const {data}=await worker.recognize(canvas)
-    const health=data.text.match(/\d{1,3}\s*[/／]\s*\d{1,3}/)
-    if(!health && canvas.width/canvas.height>1.45){
-      await worker.setParameters({tessedit_char_whitelist:'0123456789/'})
-      const header=await worker.recognize(canvas,{rectangle:{left:0,top:0,width:Math.floor(canvas.width*.6),height:Math.floor(canvas.height*.12)}})
-      return data.text+'\n'+header.data.text
+    const {data}=await worker.recognize(canvas,{}, {text:true,blocks:true})
+    const lines=data.blocks?.flatMap(b=>b.paragraphs.flatMap(p=>p.lines))||[]
+    // Hand cards at the bottom of combat do not represent the whole deck.
+    const hand=lines.filter(l=>l.bbox.y0>canvas.height*.76).map(l=>l.text).join('\n')
+    if(hud){
+      await worker.setParameters({tessedit_char_whitelist:'0123456789/',tessedit_pageseg_mode:'7'})
+      const header=await worker.recognize(hud.health)
+      const hp=parseHP(header.data.text)
+      delete hud.health
+      return {text:data.text,hud:{...hud,hp,hand}}
     }
-    return data.text
+    return {text:data.text,hud:null}
   }
   try{
     return await Promise.race([task(),new Promise((_,reject)=>{
@@ -93,4 +131,47 @@ export async function recognize(file,lang,progress,signal,contrast=true){
       signal.addEventListener('abort',()=>reject(Error()),{once:true})
     })])
   }finally{clearTimeout(timer);timer=null;stop()}
+}
+export function parseHP(text){
+  const lines=text.normalize('NFKC').split('\n').filter(line=>!/(?:wins?|勝場|胜场|能量|energy)/i.test(line))
+  const values=[...lines.join('\n').matchAll(/(?:^|[^0-9])(\d{1,3})\s*\/\s*(\d{1,3})(?!\d)/g)]
+    .filter(m=>+m[1]<=+m[2]&&+m[2]>0)
+  return values.length===1?[+values[0][1],+values[0][2]]:null
+}
+
+export function analyze(raw,hud,db,hero,mode='auto',lang){
+  const player=hud?.hero||hero
+  const {hits,hp,act,team}=matchText(raw,db.cards,player,lang)
+  const found=new Map()
+  for(const r of [...(hud?.relics||[]),...matchText(raw,db.relics,player).hits]){
+    if(!found.has(r.id)||!r.uncertain)found.set(r.id,r)
+  }
+  const isDeck=/^(?:我的牌組|牌組|牌组|卡組|卡组|主牌組|(?:master|your)?deck)(?:[（(]?\d+[)）]?)?$/im.test(raw.replace(/[ \t]/g,''))
+  const isBattle=/end\s*turn|結束回合|结束回合/i.test(raw)||hud?.hand&&matchText(hud.hand,db.cards,player).hits.length>=2
+  if(mode==='auto'){
+    if(isDeck)mode='merge'
+    else if(isBattle||!hits.length)mode='status'
+    else mode=hits.length>3?'merge':'offer'
+  }
+  return {mode,hero:player,hits,found:[...found.values()],hp:hud?hud.hp:hp,
+    act:hud?.act??act,team:hud?.team??team}
+}
+
+// Merge visible counts rather than appending the same page repeatedly.
+// A newly visible upgrade promotes an existing copy when possible.
+export function mergeDeck(deck,visible){
+  const result=deck.map(e=>({...e}))
+  for(const id of new Set(visible.map(e=>e.id))){
+    const group=visible.filter(e=>e.id===id)
+    const owned=result.filter(e=>e.id===id)
+    const plus=Math.max(group.filter(e=>e.plus).length,owned.filter(e=>e.plus).length)
+    const total=Math.max(owned.length,plus+group.filter(e=>!e.plus).length)
+    let needed=plus-owned.filter(e=>e.plus).length
+    for(const e of owned)if(!e.plus&&needed>0){e.plus=true;needed--}
+    for(let i=owned.length;i<total;i++){
+      result.push({id,plus:needed>0})
+      if(needed>0)needed--
+    }
+  }
+  return result
 }

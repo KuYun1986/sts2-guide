@@ -42,7 +42,7 @@ await p.click('nav a[href="#deck"]')
 await act('delete 10')
 assert.equal(await count(),10)
 await act('upgrade 9')
-assert.match(await p.innerText('.content'),/猛擊＋/)
+assert.match(await p.innerText('.content'),/猛擊＋（痛击＋）/)
 await p.click('nav a[href="#pick"]')
 await p.selectOption('#style','力量')
 await act('team 1')
@@ -51,7 +51,7 @@ await p.fill('#hp','15')
 await p.keyboard.press('Tab')
 await p.waitForSelector('.warn')
 console.log('五種畫面寬度、四個頁面、五職業、牌組、遺物、升級與本機進度通過')
-const buf=await p.evaluate(()=>{
+const rewardImage=(simplified=false)=>p.evaluate(simplified=>{
  const canvas=document.createElement('canvas')
  canvas.width=1600;canvas.height=900
  const ctx=canvas.getContext('2d')
@@ -61,7 +61,9 @@ const buf=await p.evaluate(()=>{
  ctx.fillStyle='#fff'
  ctx.fillText('32/80',185,62)
  ctx.fillText('第二章',710,62)
- ;['雙重打擊','聳肩帶過','燃燒'].forEach((name,i)=>{
+ if(simplified)ctx.font='bold 32px "Noto Sans CJK SC"'
+ const names=simplified?['双重打击','耸肩无视','燃烧']:['雙重打擊','聳肩帶過','燃燒']
+ names.forEach((name,i)=>{
   ctx.fillStyle='#5a303a'
   ctx.fillRect(230+400*i,230,310,450)
   ctx.fillStyle='#ffefdd'
@@ -69,7 +71,8 @@ const buf=await p.evaluate(()=>{
   ctx.fillText(name,385+400*i,284)
  })
  return canvas.toDataURL().split(',')[1]
-})
+},simplified)
+const buf=await rewardImage()
 await p.setInputFiles('#file',{name:'test.png',mimeType:'image/png',buffer:Buffer.from(buf,'base64')})
 await p.waitForFunction(()=>/完成|失敗/.test(document.querySelector('#progress').textContent),null,{timeout:25000}).catch(()=>{})
 const result=await p.innerText('#review')
@@ -89,4 +92,79 @@ await act('close')
 assert.equal(await p.locator('.candidate').count(),3)
 assert.deepEqual(errors,[])
 console.log('本機 OCR、校對套用與檔案錯誤處理通過')
+await p.setViewportSize({width:1280,height:800})
+const makeDeckImage=(simplified=false)=>p.evaluate(simplified=>{
+  const c=Object.assign(document.createElement('canvas'),{width:1600,height:900})
+  const g=c.getContext('2d')
+  g.fillStyle='#293447'
+  g.fillRect(0,0,1600,900)
+  g.font='bold 34px "Noto Sans CJK TC"'
+  g.fillStyle='white'
+  g.fillText(simplified?'我的牌组':'我的牌組',660,110)
+  g.fillText('多人模式',1240,110)
+  g.fillText('第三章',220,110)
+  const names=simplified?['打击','防御','痛击','燃烧','燃烧','双重打击']:['打擊','防禦','猛擊','燃燒','燃燒','雙重打擊']
+  for(const [i,title] of names.entries()){
+    const x=200+420*(i%3), y=i<3?200:520
+    g.fillStyle='#633331'
+    g.fillRect(x,y,330,260)
+    g.fillStyle='white'
+    g.fillText(title,x+95,y+60)
+  }
+  return c.toDataURL().split(',')[1]
+},simplified)
+const deckImage=await makeDeckImage()
+const input={name:'deck.png',mimeType:'image/png',buffer:Buffer.from(deckImage,'base64')}
+async function scan(screenshot){
+  await p.setInputFiles('#file',screenshot)
+  await p.waitForFunction(()=>{
+    const progress=document.querySelector('#progress')
+    return !document.querySelector('#modal').open||/已完成|失敗|逾時/.test(progress?.textContent)
+  },null,{timeout:65000})
+  assert(await p.locator('#modal').isVisible(),'掃描對話框不應關閉')
+  assert.match(await p.innerText('#progress'),/已完成/)
+  return p.innerText('#review')
+}
+const simplifiedOffers=await scan({...input,buffer:Buffer.from(await rewardImage(true),'base64')})
+console.log('簡體選牌',simplifiedOffers)
+for(const label of ['雙重打擊（双重打击）','聳肩帶過（耸肩无视）','燃燒（燃烧）'])assert(simplifiedOffers.includes(label),label)
+await act('close')
+const review=await scan(input)
+console.log(review)
+assert.match(review,/合併牌組/)
+assert.match(review,/燃燒（燃烧） × 2/)
+await act('apply')
+await p.waitForSelector('#app .row')
+const after=await count()
+assert(after>=12)
+await scan(input)
+await act('apply')
+assert.equal(await count(),after)
+await scan(input)
+await p.selectOption('#purpose','replace')
+p.once('dialog',d=>d.accept())
+await act('apply')
+assert(await count()<after)
+await act('undo')
+assert.equal(await count(),after)
+console.log('牌組頁重複匯入、整副取代、復原通過')
+const cn=await scan({...input,buffer:Buffer.from(await makeDeckImage(true),'base64')})
+console.log('簡體測試',cn)
+assert.match(cn,/雙重打擊（双重打击）/)
+assert.match(cn,/猛擊（痛击）/)
+await act('close')
+if(process.env.HUD_SCREENSHOT){
+  await p.click('nav a[href="#pick"]')
+  await p.waitForSelector('#drop')
+  const status=await scan(process.env.HUD_SCREENSHOT)
+  console.log(status)
+  for(const word of ['縛亡者','只更新狀態','52/66','禁縛命匣','詛咒珍珠','第 1 章','單人'])assert(status.includes(word),word)
+  await act('apply')
+  assert.equal(await p.inputValue('#hp'),'52')
+  assert.equal(await p.locator('.inventory .pill').count(),2)
+  await act('undo')
+  assert.equal(await count(),after)
+  console.log('實機截圖與跨職業復原通過')
+}
+assert.deepEqual(errors,[])
 }finally{await b.close()}

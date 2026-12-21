@@ -2,6 +2,10 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 
+import {Converter} from 'opencc-js'
+const traditional=Converter({from:'cn',to:'t'})
+const simplified=Converter({from:'t',to:'cn'})
+
 const revision = '4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0'
 async function get(lang, type) {
   const source = process.env.DATA_DIR
@@ -27,6 +31,9 @@ async function items(type){
     const {id,name,rarity} = x
     const item = {id,name,rarity,en:en.get(id),cn:cn.get(id),color:x.color||x.pool,text:clean(x.description)}
     assert(name && item.en && item.cn,id)
+    // The OCR model can transliterate one locale instead of using the game's translation.
+    const aliases=[...new Set([traditional(item.cn),simplified(name)])].filter(a=>a!==name&&a!==item.cn)
+    if(aliases.length)item.aliases=aliases
     if(type==='relics') return item
     let improved=clean(x.upgrade_description)
     // Some localized entries supply only the numeric upgrade delta.

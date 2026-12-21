@@ -113,6 +113,10 @@
    "cn": "好勇斗狠",
    "color": "ironclad",
    "text": "在你的回合開始時，將你棄牌堆中的一張隨機攻擊牌放入你的手牌，並將其升級。",
+   "aliases": [
+    "好勇鬥狠",
+    "进攻态势"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -131,6 +135,9 @@
    "cn": "愤怒",
    "color": "ironclad",
    "text": "造成 6 點傷害。 將此牌的一張複製品加入你的棄牌堆。",
+   "aliases": [
+    "憤怒"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -203,6 +210,10 @@
    "cn": "痛击",
    "color": "ironclad",
    "text": "造成 8 點傷害。 施加 2 層易傷。",
+   "aliases": [
+    "痛擊",
+    "猛击"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -312,6 +323,10 @@
    "cn": "全身撞击",
    "color": "ironclad",
    "text": "造成與你格擋值相同的傷害。",
+   "aliases": [
+    "全身撞擊",
+    "全身砸击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -348,6 +363,10 @@
    "cn": "破击",
    "color": "ironclad",
    "text": "造成 20 點傷害。 施加 5 層易傷。",
+   "aliases": [
+    "破擊",
+    "破坏"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -385,6 +404,9 @@
    "cn": "欺凌",
    "color": "ironclad",
    "text": "造成 4 點傷害。 敵人每有一層易傷，就額外造成 2 點傷害。",
+   "aliases": [
+    "恃强凌弱"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -421,6 +443,10 @@
    "cn": "倾泻",
    "color": "ironclad",
    "text": "打出你抽牌堆頂部的 X 張牌。",
+   "aliases": [
+    "傾瀉",
+    "连锁倾泻"
+   ],
    "type": "技能",
    "cost": "X",
    "stars": null,
@@ -475,6 +501,9 @@
    "cn": "焚烧",
    "color": "ironclad",
    "text": "對所有敵人造成 4 次 2 點傷害。",
+   "aliases": [
+    "焚燒"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -695,6 +724,10 @@
    "cn": "跃跃欲试",
    "color": "ironclad",
    "text": "獲得 15 點格擋。 你每有一層力量，就額外獲得 5 點格擋。",
+   "aliases": [
+    "躍躍欲試",
+    "整装待战"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -811,6 +844,10 @@
    "cn": "被遗忘的仪式",
    "color": "ironclad",
    "text": "獲得 3 能量。",
+   "aliases": [
+    "被遺忘的儀式",
+    "失传仪式"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -921,6 +958,10 @@
    "cn": "岿然不动",
    "color": "ironclad",
    "text": "獲得 30 點格擋。",
+   "aliases": [
+    "巋然不動",
+    "坚不可摧"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -961,6 +1002,10 @@
    "cn": "狱火",
    "color": "ironclad",
    "text": "在你的回合開始時，失去 1 點生命。 每當你在自己的回合失去生命時，對所有敵人造成 6 點傷害。",
+   "aliases": [
+    "獄火",
+    "炼狱"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1016,6 +1061,10 @@
    "cn": "势不可当",
    "color": "ironclad",
    "text": "每當你獲得格擋時，對一名隨機敵人造成 6 點傷害。",
+   "aliases": [
+    "勢不可當",
+    "势不可挡"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -1052,6 +1101,9 @@
    "cn": "凌虐",
    "color": "ironclad",
    "text": "造成 20 點傷害。 敵人本回合失去 10 層力量。",
+   "aliases": [
+    "重创"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -1167,6 +1219,9 @@
    "cn": "群情激愤",
    "color": "ironclad",
    "text": "造成 9 點傷害。 將此牌的一張複製品加入每個人的棄牌堆。",
+   "aliases": [
+    "羣情激憤"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -1221,6 +1276,9 @@
    "cn": "劫掠",
    "color": "ironclad",
    "text": "造成 6 點傷害。 持續抽牌，直到抽到一張非攻擊牌。",
+   "aliases": [
+    "抢掠"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -1330,6 +1388,9 @@
    "cn": "撕裂",
    "color": "ironclad",
    "text": "每當你在自己的回合失去生命時，獲得 1 層力量。",
+   "aliases": [
+    "绽裂"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1385,6 +1446,10 @@
    "cn": "耸肩无视",
    "color": "ironclad",
    "text": "獲得 8 點格擋。 抽 1 張牌。",
+   "aliases": [
+    "聳肩無視",
+    "耸肩带过"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -1421,6 +1486,9 @@
    "cn": "惊逃",
    "color": "ironclad",
    "text": "在你的回合結束時，從你的手牌中打出 1 張隨機攻擊牌，並以隨機敵人為目標。",
+   "aliases": [
+    "驚逃"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -1457,6 +1525,9 @@
    "cn": "踩踏",
    "color": "ironclad",
    "text": "對所有敵人造成 12 點傷害。 本回合每打出一張攻擊牌，此牌耗能就減少 1 能量。",
+   "aliases": [
+    "践踏"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -1475,6 +1546,10 @@
    "cn": "岩石铠甲",
    "color": "ironclad",
    "text": "獲得 4 層鍍甲。",
+   "aliases": [
+    "岩石鎧甲",
+    "岩石护甲"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1511,6 +1586,10 @@
    "cn": "飞剑回旋镖",
    "color": "ironclad",
    "text": "對一名隨機敵人造成 3 次 3 點傷害。",
+   "aliases": [
+    "飛劍迴旋鏢",
+    "回力剑"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -1529,6 +1608,9 @@
    "cn": "肉盾",
    "color": "ironclad",
    "text": "敵人對你造成的傷害提高 50%。 敵人對盟友造成的傷害減少 50%。",
+   "aliases": [
+    "坦护"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1547,6 +1629,10 @@
    "cn": "挑衅",
    "color": "ironclad",
    "text": "獲得 6 點格擋。 施加 1 層易傷。",
+   "aliases": [
+    "挑釁",
+    "嘲讽"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -1584,6 +1670,10 @@
    "cn": "痛殴",
    "color": "ironclad",
    "text": "造成 2 次 4 點傷害。 隨機消耗你手牌中的一張攻擊牌，並將其傷害加到此牌上。",
+   "aliases": [
+    "痛毆",
+    "狂击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -1602,6 +1692,10 @@
    "cn": "闪电霹雳",
    "color": "ironclad",
    "text": "對所有敵人造成 4 點傷害並施加 1 層易傷。",
+   "aliases": [
+    "閃電霹靂",
+    "雷霆霹雳"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -1640,6 +1734,10 @@
    "cn": "坚毅",
    "color": "ironclad",
    "text": "獲得 7 點格擋。 隨機消耗 1 張牌。",
+   "aliases": [
+    "堅毅",
+    "坚毅不屈"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -1694,6 +1792,9 @@
    "cn": "无情猛攻",
    "color": "ironclad",
    "text": "造成 14 點傷害。 你打出的下一張攻擊牌耗能為 0 能量。",
+   "aliases": [
+    "無情猛攻"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -1730,6 +1831,10 @@
    "cn": "凶恶",
    "color": "ironclad",
    "text": "每當你施加易傷時，抽 1 張牌。",
+   "aliases": [
+    "兇惡",
+    "凶狠"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1786,6 +1891,10 @@
    "cn": "触媒",
    "color": "silent",
    "text": "中毒會額外觸發 1 次。",
+   "aliases": [
+    "觸媒",
+    "催化剂"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -1860,6 +1969,10 @@
    "cn": "余像",
    "color": "silent",
    "text": "每當你打出一張牌時，獲得 1 點格擋。",
+   "aliases": [
+    "餘像",
+    "残影"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -2013,6 +2126,9 @@
    "cn": "残影",
    "color": "silent",
    "text": "獲得 5 點格擋。 下回合開始時不會移除格擋。",
+   "aliases": [
+    "殘影"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -2103,6 +2219,9 @@
    "cn": "计算下注",
    "color": "silent",
    "text": "丟棄你的手牌， 然後抽取等量的牌。",
+   "aliases": [
+    "計算下注"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -2268,6 +2387,9 @@
    "cn": "偏折",
    "color": "silent",
    "text": "獲得 4 點格擋。",
+   "aliases": [
+    "偏转"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -2340,6 +2462,9 @@
    "cn": "逃脱计划",
    "color": "silent",
    "text": "抽 1 張牌。 若抽到技能牌，就獲得 3 點格擋。",
+   "aliases": [
+    "逃脫計劃"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -2358,6 +2483,10 @@
    "cn": "独门技术",
    "color": "silent",
    "text": "抽 2 張牌。 這些牌會在本回合獲得保留。",
+   "aliases": [
+    "獨門技術",
+    "专业知识"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -2488,6 +2617,10 @@
    "cn": "翻越撑击",
    "color": "silent",
    "text": "對所有敵人造成 7 點傷害。",
+   "aliases": [
+    "翻越撐擊",
+    "翻身撑击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -2508,6 +2641,9 @@
    "cn": "灵动步法",
    "color": "silent",
    "text": "獲得 2 層敏捷。",
+   "aliases": [
+    "靈動步法"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -2544,6 +2680,9 @@
    "cn": "手上技法",
    "color": "silent",
    "text": "獲得 7 點格擋。 本回合為你手牌中的一張技能牌附加奇巧。",
+   "aliases": [
+    "掌上戏法"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -2581,6 +2720,9 @@
    "cn": "隐秘匕首",
    "color": "silent",
    "text": "丟棄 2 張牌。 將 2 張小刀加入你的手牌。",
+   "aliases": [
+    "隱祕匕首"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -2635,6 +2777,10 @@
    "cn": "先制打击",
    "color": "silent",
    "text": "造成 3 點傷害。 將 2 張小刀加入你的手牌。",
+   "aliases": [
+    "先制打擊",
+    "先导打击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -2729,6 +2875,9 @@
    "cn": "蜃景",
    "color": "silent",
    "text": "獲得與所有敵人中毒層數等量的格擋。",
+   "aliases": [
+    "海市蜃楼"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -2786,6 +2935,10 @@
    "cn": "夜魇",
    "color": "silent",
    "text": "選擇一張牌。 下回合，將該牌的 3 張複製牌加入你的手牌。",
+   "aliases": [
+    "夜魘",
+    "梦魇"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -2824,6 +2977,10 @@
    "cn": "毒性爆发",
    "color": "silent",
    "text": "對所有敵人施加 9 層中毒。 中毒會被立即觸發。",
+   "aliases": [
+    "毒性爆發",
+    "毒疫爆发"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -2860,6 +3017,9 @@
    "cn": "尖啸",
    "color": "silent",
    "text": "所有敵人本回合失去 6 層力量。",
+   "aliases": [
+    "尖嘯"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -2917,6 +3077,10 @@
    "cn": "猛扑",
    "color": "silent",
    "text": "造成 14 點傷害。 你打出的下一張技能牌耗能為 0 能量。",
+   "aliases": [
+    "猛撲",
+    "扑击"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -2935,6 +3099,10 @@
    "cn": "精确切击",
    "color": "silent",
    "text": "造成 13 點傷害。 你手牌中每有一張其他牌，就少造成 2 點傷害。",
+   "aliases": [
+    "精確切擊",
+    "精确切割"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -2989,6 +3157,10 @@
    "cn": "本能反应",
    "color": "silent",
    "text": "抽 2 張牌。",
+   "aliases": [
+    "本能反應",
+    "反射神经"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -3009,6 +3181,10 @@
    "cn": "连续反弹",
    "color": "silent",
    "text": "對一名隨機敵人造成 4 次 3 點傷害。",
+   "aliases": [
+    "連續反彈",
+    "弹射"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -3029,6 +3205,9 @@
    "cn": "群蛇形态",
    "color": "silent",
    "text": "每當你打出一張牌時，對一名隨機敵人造成 4 點傷害。",
+   "aliases": [
+    "羣蛇形態"
+   ],
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -3213,6 +3392,10 @@
    "cn": "紧勒",
    "color": "silent",
    "text": "造成 8 點傷害。 本回合每當你打出一張牌時，敵人失去 2 點生命。",
+   "aliases": [
+    "緊勒",
+    "绞杀"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -3250,6 +3433,9 @@
    "cn": "突然一拳",
    "color": "silent",
    "text": "造成 8 點傷害。 施加 1 層虛弱。",
+   "aliases": [
+    "突袭拳"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -3308,6 +3494,10 @@
    "cn": "战术大师",
    "color": "silent",
    "text": "獲得 1 能量。",
+   "aliases": [
+    "戰術大師",
+    "战术家"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -3348,6 +3538,9 @@
    "cn": "必备工具",
    "color": "silent",
    "text": "在你的回合開始時，抽 1 張牌並丟棄 1 張牌。",
+   "aliases": [
+    "必備工具"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -3366,6 +3559,10 @@
    "cn": "跟踪",
    "color": "silent",
    "text": "虛弱狀態的敵人受到攻擊牌的傷害增加 50%。",
+   "aliases": [
+    "跟蹤",
+    "追踪"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -3404,6 +3601,9 @@
    "cn": "袖里乾坤",
    "color": "silent",
    "text": "將 3 張小刀加入你的手牌。 此牌耗能減少 1 點。",
+   "aliases": [
+    "袖裏乾坤"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -3422,6 +3622,9 @@
    "cn": "计划妥当",
    "color": "silent",
    "text": "在你的回合結束時，你不再丟棄手牌。",
+   "aliases": [
+    "計劃妥當"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -3458,6 +3661,9 @@
    "cn": "星位序列",
    "color": "regent",
    "text": "獲得 2 能量。",
+   "aliases": [
+    "星位连珠"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": 2,
@@ -3532,6 +3738,9 @@
    "cn": "下去！",
    "color": "regent",
    "text": "選擇你手牌中的一張牌，將其轉化為手下打擊。",
+   "aliases": [
+    "滚开！"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -3588,6 +3797,10 @@
    "cn": "轰击",
    "color": "regent",
    "text": "造成 18 點傷害。 在你的回合開始時，若此牌在你的消耗堆中，將其打出。",
+   "aliases": [
+    "轟擊",
+    "轰炸"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -3608,6 +3821,10 @@
    "cn": "铸墙",
    "color": "regent",
    "text": "獲得 12 點格擋。 鑄造 10。",
+   "aliases": [
+    "鑄牆",
+    "堡垒"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -3683,6 +3900,9 @@
    "cn": "群星之子",
    "color": "regent",
    "text": "每當你花費 1 星辰 時，每個 1 星辰 都會使你獲得 2 點格擋。",
+   "aliases": [
+    "羣星之子"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -3701,6 +3921,9 @@
    "cn": "群星斗篷",
    "color": "regent",
    "text": "獲得 7 點格擋。",
+   "aliases": [
+    "羣星斗篷"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": 1,
@@ -3773,6 +3996,9 @@
    "cn": "群星荟萃",
    "color": "regent",
    "text": "另一名玩家抽 1 張牌、獲得 1 能量，並獲得 9 點格擋。",
+   "aliases": [
+    "羣星薈萃"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": 2,
@@ -3791,6 +4017,10 @@
    "cn": "汇流",
    "color": "regent",
    "text": "下回合， 獲得 1 能量 和 1 星辰。 在本回合保留你的手牌。",
+   "aliases": [
+    "匯流",
+    "收敛"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -3920,6 +4150,9 @@
    "cn": "葬送",
    "color": "regent",
    "text": "造成 35 點傷害。",
+   "aliases": [
+    "摧毁"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": 4,
@@ -3938,6 +4171,9 @@
    "cn": "星灭",
    "color": "regent",
    "text": "對所有敵人造成 9 點傷害。所有敵人本回合失去 9 層力量。",
+   "aliases": [
+    "星滅"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": 3,
@@ -4013,6 +4249,10 @@
    "cn": "伽马爆破",
    "color": "regent",
    "text": "造成 13 點傷害。 施加 2 層虛弱。 施加 2 層易傷。",
+   "aliases": [
+    "伽馬爆破",
+    "伽玛轰射"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": 3,
@@ -4031,6 +4271,9 @@
    "cn": "收集光辉",
    "color": "regent",
    "text": "獲得 8 點格擋。 獲得 1 星辰。",
+   "aliases": [
+    "收集光輝"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4049,6 +4292,10 @@
    "cn": "创世纪",
    "color": "regent",
    "text": "在你的回合開始時，獲得 2 星辰。",
+   "aliases": [
+    "創世紀",
+    "创世"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -4142,6 +4389,9 @@
    "cn": "引导之星",
    "color": "regent",
    "text": "造成 12 點傷害。 下回合，抽 2 張牌。",
+   "aliases": [
+    "引導之星"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": 1,
@@ -4161,6 +4411,9 @@
    "cn": "锤子时间",
    "color": "regent",
    "text": "每當你鑄造時，所有盟友也會鑄造。",
+   "aliases": [
+    "錘子時間"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -4216,6 +4469,10 @@
    "cn": "传承之锤",
    "color": "regent",
    "text": "造成 20 點傷害。 選擇你手牌中的一張無色牌，將該牌的一張複製品加入你的手牌。",
+   "aliases": [
+    "傳承之錘",
+    "传家战锤"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -4234,6 +4491,10 @@
    "cn": "隐秘藏品",
    "color": "regent",
    "text": "獲得 1 星辰。 下回合，獲得 3 星辰。",
+   "aliases": [
+    "隱祕藏品",
+    "隐密宝库"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4307,6 +4568,10 @@
    "cn": "决胜一击",
    "color": "regent",
    "text": "造成 30 點傷害。 若此牌殺死敵人，就獲得 5 星辰。",
+   "aliases": [
+    "決勝一擊",
+    "终结重拳"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -4345,6 +4610,9 @@
    "cn": "慷慨捐助",
    "color": "regent",
    "text": "另一名玩家將 1 張隨機無色牌加入其手牌。",
+   "aliases": [
+    "慷慨赏赐"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -4363,6 +4631,10 @@
    "cn": "月面射击",
    "color": "regent",
    "text": "本回合每打出過一張技能牌，就造成 4 點傷害。",
+   "aliases": [
+    "月面射擊",
+    "月面轰射"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -4399,6 +4671,10 @@
    "cn": "君权自授",
    "color": "regent",
    "text": "獲得 7 點格擋。 將 1 張隨機無色牌加入你的手牌。",
+   "aliases": [
+    "君權自授",
+    "彰显权威"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4471,6 +4747,9 @@
    "cn": "中子护盾",
    "color": "regent",
    "text": "獲得 8 層鍍甲。",
+   "aliases": [
+    "中子護盾"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": 5,
@@ -4561,6 +4840,10 @@
    "cn": "星星点点",
    "color": "regent",
    "text": "獲得 8 點格擋。 獲得 2 層活力。",
+   "aliases": [
+    "星星點點",
+    "星点轻敲"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4599,6 +4882,10 @@
    "cn": "创世之柱",
    "color": "regent",
    "text": "你每次創造一張牌時，獲得 2 點格擋。",
+   "aliases": [
+    "創世之柱",
+    "创造之柱"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -4617,6 +4904,10 @@
    "cn": "筹划",
    "color": "regent",
    "text": "下回合，所有玩家抽 2 張牌。",
+   "aliases": [
+    "籌劃",
+    "谋划"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4725,6 +5016,9 @@
    "cn": "共鸣",
    "color": "regent",
    "text": "獲得 1 層力量。所有敵人失去 1 層力量。",
+   "aliases": [
+    "共鳴"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": 2,
@@ -4743,6 +5037,10 @@
    "cn": "王国资产",
    "color": "regent",
    "text": "戰鬥結束時，獲得 30 枚金幣。",
+   "aliases": [
+    "王國資產",
+    "王室权利金"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -4761,6 +5059,10 @@
    "cn": "胜券在王",
    "color": "regent",
    "text": "獲得 9 星辰。",
+   "aliases": [
+    "勝券在王",
+    "王室豪赌"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": 5,
@@ -4781,6 +5083,10 @@
    "cn": "追踪之刃",
    "color": "regent",
    "text": "鑄造 7。 君王之劍現在會對所有敵人造成傷害。",
+   "aliases": [
+    "追蹤之刃",
+    "寻敌锋刃"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -4872,6 +5178,10 @@
    "cn": "战利品",
    "color": "regent",
    "text": "鑄造 6。 抽 2 張牌。",
+   "aliases": [
+    "戰利品",
+    "征战所得"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4926,6 +5236,10 @@
    "cn": "征召上前",
    "color": "regent",
    "text": "無論君王之劍在何處，將其放入你的手牌。 鑄造 8。",
+   "aliases": [
+    "徵召上前",
+    "召唤现身"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -4944,6 +5258,10 @@
    "cn": "超质量体",
    "color": "regent",
    "text": "造成 5 點傷害。 本場戰鬥中每創造一張牌，就額外造成 3 點傷害。",
+   "aliases": [
+    "超質量體",
+    "超大质量"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -5016,6 +5334,10 @@
    "cn": "铸剑者",
    "color": "regent",
    "text": "鑄造 30。",
+   "aliases": [
+    "鑄劍者",
+    "锻匠"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": 4,
@@ -5222,6 +5544,10 @@
    "cn": "预借时间",
    "color": "necrobinder",
    "text": "獲得 4 能量。 本回合卡牌需額外消耗 1 能量。",
+   "aliases": [
+    "預借時間",
+    "预支时间"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -5258,6 +5584,10 @@
    "cn": "不谐合曲",
    "color": "necrobinder",
    "text": "所有玩家合計每抽 33 張牌，就對一名隨機敵人造成 66 點傷害。",
+   "aliases": [
+    "不諧合曲",
+    "不协杂音"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -5294,6 +5624,10 @@
    "cn": "虚空之唤",
    "color": "necrobinder",
    "text": "在你的回合開始時，將 1 張隨機卡牌加入你的手牌。該牌獲得虛無。",
+   "aliases": [
+    "虛空之喚",
+    "虚空呼唤"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -5331,6 +5665,10 @@
    "cn": "洁净",
    "color": "necrobinder",
    "text": "召喚 3。 消耗你抽牌堆中的 1 張牌。",
+   "aliases": [
+    "潔淨",
+    "净化"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -5477,6 +5815,9 @@
    "cn": "玷污",
    "color": "necrobinder",
    "text": "造成 13 點傷害。",
+   "aliases": [
+    "亵渎"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -5517,6 +5858,9 @@
    "cn": "拖延",
    "color": "necrobinder",
    "text": "獲得 11 點格擋。 下回合， 獲得 1 能量。",
+   "aliases": [
+    "延迟"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -5536,6 +5880,10 @@
    "cn": "领域",
    "color": "necrobinder",
    "text": "在你的回合開始時，獲得 1 能量 並額外抽 1 張牌。",
+   "aliases": [
+    "領域",
+    "领地"
+   ],
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -5613,6 +5961,9 @@
    "cn": "清淤",
    "color": "necrobinder",
    "text": "將你棄牌堆中的 3 張牌放入你的手牌。",
+   "aliases": [
+    "打捞"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -5633,6 +5984,9 @@
    "cn": "幻景",
    "color": "necrobinder",
    "text": "打出你消耗堆中所有虛無牌。",
+   "aliases": [
+    "灵影"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -5653,6 +6007,9 @@
    "cn": "末日降临",
    "color": "necrobinder",
    "text": "對所有敵人施加 29 層惡兆。 殺死惡兆層數不低於其生命的敵人。",
+   "aliases": [
+    "末日降臨"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -5671,6 +6028,10 @@
    "cn": "弱化之触",
    "color": "necrobinder",
    "text": "敵人本回合失去 8 層力量。",
+   "aliases": [
+    "弱化之觸",
+    "衰弱之触"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -5711,6 +6072,10 @@
    "cn": "恐惧",
    "color": "necrobinder",
    "text": "造成 7 點傷害。 施加 1 層易傷。",
+   "aliases": [
+    "恐懼",
+    "惊惧"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -5750,6 +6115,9 @@
    "cn": "重压",
    "color": "necrobinder",
    "text": "奧斯提造成 12 點傷害。 若奧斯提本回合攻擊過，此牌耗能為 0 能量。",
+   "aliases": [
+    "重壓"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -5826,6 +6194,10 @@
    "cn": "坟冢爆射",
    "color": "necrobinder",
    "text": "造成 4 點傷害。 將你棄牌堆中的一張牌放入你的手牌。",
+   "aliases": [
+    "墳冢爆射",
+    "墓冢轰射"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -5847,6 +6219,9 @@
    "cn": "守墓人",
    "color": "necrobinder",
    "text": "獲得 8 點格擋。 將一張靈魂加入你的抽牌堆。",
+   "aliases": [
+    "墓穴守卫"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -5865,6 +6240,10 @@
    "cn": "吊杀",
    "color": "necrobinder",
    "text": "造成 10 點傷害。 使所有吊掛牌對該敵人造成的傷害加倍。",
+   "aliases": [
+    "吊殺",
+    "吊挂"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -5883,6 +6262,9 @@
    "cn": "纠缠",
    "color": "necrobinder",
    "text": "每當你打出一張靈魂時，一名隨機敵人失去 7 點生命。",
+   "aliases": [
+    "糾纏"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -5957,6 +6339,9 @@
    "cn": "致死性",
    "color": "necrobinder",
    "text": "每回合第一張攻擊牌的傷害提高 50%。",
+   "aliases": [
+    "杀伤性"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -6032,6 +6417,10 @@
    "cn": "负能量脉冲",
    "color": "necrobinder",
    "text": "獲得 5 點格擋。 對所有敵人施加 7 層惡兆。",
+   "aliases": [
+    "負能量脈衝",
+    "负能脉冲"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -6051,6 +6440,10 @@
    "cn": "精神过载",
    "color": "necrobinder",
    "text": "獲得 3 能量。 抽 2 張牌。 在你的回合開始時，對自己施加 3 層惡兆。",
+   "aliases": [
+    "精神過載",
+    "神经涌动"
+   ],
    "type": "能力",
    "cost": 0,
    "stars": null,
@@ -6143,6 +6536,9 @@
    "cn": "戳击",
    "color": "necrobinder",
    "text": "奧斯提造成 6 點傷害。",
+   "aliases": [
+    "戳擊"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -6161,6 +6557,10 @@
    "cn": "守护者",
    "color": "necrobinder",
    "text": "奧斯提造成 10 點傷害。 額外造成與奧斯提的最大生命等量的傷害。",
+   "aliases": [
+    "守護者",
+    "护卫者"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6199,6 +6599,10 @@
    "cn": "亡魂牵引",
    "color": "necrobinder",
    "text": "本場戰鬥中每打出過一張虛無牌，就造成 5 點傷害。",
+   "aliases": [
+    "亡魂牽引",
+    "幽冥牵引"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6255,6 +6659,10 @@
    "cn": "死者苏生",
    "color": "necrobinder",
    "text": "召喚 20。",
+   "aliases": [
+    "死者蘇生",
+    "复生"
+   ],
    "type": "技能",
    "cost": 3,
    "stars": null,
@@ -6444,6 +6852,10 @@
    "cn": "切断",
    "color": "necrobinder",
    "text": "造成 13 點傷害。 分別將一張靈魂加入你的抽牌堆、手牌與棄牌堆。",
+   "aliases": [
+    "切斷",
+    "断绝"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -6482,6 +6894,9 @@
    "cn": "厄运之衣",
    "color": "necrobinder",
    "text": "每當你施加惡兆時，獲得 3 點格擋。",
+   "aliases": [
+    "厄運之衣"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -6500,6 +6915,9 @@
    "cn": "紧追不放",
    "color": "necrobinder",
    "text": "奧斯提造成 5 點傷害。 本回合每當奧斯提擊中該敵人時，召喚 3。",
+   "aliases": [
+    "緊追不放"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6537,6 +6955,10 @@
    "cn": "响指",
    "color": "necrobinder",
    "text": "奧斯提造成 7 點傷害。 為你手牌中的一張牌附加保留。",
+   "aliases": [
+    "響指",
+    "弹指"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6629,6 +7051,9 @@
    "cn": "增生",
    "color": "necrobinder",
    "text": "召喚 3。 奧斯提恢復 5 點生命。",
+   "aliases": [
+    "激励"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -6650,6 +7075,9 @@
    "cn": "榨取",
    "color": "necrobinder",
    "text": "奧斯提造成 25 點傷害。 你每擁有一張其他奧斯提攻擊牌，就額外造成 5 點傷害。",
+   "aliases": [
+    "紧握"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -6783,6 +7211,10 @@
    "cn": "出击",
    "color": "necrobinder",
    "text": "奧斯提造成 6 點傷害。 額外造成與奧斯提目前生命等量的傷害。",
+   "aliases": [
+    "出擊",
+    "解缚出击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6801,6 +7233,9 @@
    "cn": "刺破帷幕",
    "color": "necrobinder",
    "text": "造成 10 點傷害。 你打出的下一張虛無牌耗能為 0 能量。",
+   "aliases": [
+    "帷幕贯穿"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6857,6 +7292,10 @@
    "cn": "万物一心",
    "color": "defect",
    "text": "造成 10 點傷害。 將你棄牌堆中所有耗能為 0 能量 的牌放入你的手牌。",
+   "aliases": [
+    "萬物一心",
+    "全为一"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -6893,6 +7332,10 @@
    "cn": "弹幕齐射",
    "color": "defect",
    "text": "你每有一個已凝聚的充能球，就造成 5 點傷害。",
+   "aliases": [
+    "彈幕齊射",
+    "弹幕"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -6911,6 +7354,10 @@
    "cn": "光束射线",
    "color": "defect",
    "text": "造成 3 點傷害。 施加 1 層易傷。",
+   "aliases": [
+    "光束射線",
+    "光束电池"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -6948,6 +7395,10 @@
    "cn": "高速脱离",
    "color": "defect",
    "text": "獲得 6 點格擋。 將一張暈眩牌加入你的棄牌堆。",
+   "aliases": [
+    "高速脫離",
+    "推进脱离"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -6966,6 +7417,9 @@
    "cn": "启动流程",
    "color": "defect",
    "text": "獲得 10 點格擋。",
+   "aliases": [
+    "啓動流程"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -7005,6 +7459,10 @@
    "cn": "暴涨",
    "color": "defect",
    "text": "失去 1 個充能球欄位。 獲得 2 層力量。 獲得 2 層敏捷。",
+   "aliases": [
+    "暴漲",
+    "强化体魄"
+   ],
    "type": "能力",
    "cost": 2,
    "stars": null,
@@ -7189,6 +7647,10 @@
    "cn": "冷却剂",
    "color": "defect",
    "text": "在你的回合開始時，你每擁有一種不同的充能球，就獲得 2 點格擋。",
+   "aliases": [
+    "冷卻劑",
+    "冷却液"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -7225,6 +7687,10 @@
    "cn": "创造性AI",
    "color": "defect",
    "text": "在你的回合開始時，將一張隨機能力牌加入你的手牌。",
+   "aliases": [
+    "創造性AI",
+    "创造性 AI"
+   ],
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -7317,6 +7783,10 @@
    "cn": "双重释放",
    "color": "defect",
    "text": "激發你最右側的充能球兩次。",
+   "aliases": [
+    "雙重釋放",
+    "双重施放"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -7467,6 +7937,9 @@
    "cn": "聚变",
    "color": "defect",
    "text": "凝聚 1 個電漿。",
+   "aliases": [
+    "聚變"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -7487,6 +7960,9 @@
    "cn": "遗传算法",
    "color": "defect",
    "text": "獲得 1 點格擋。 使此牌的格擋永久提高 3 點。",
+   "aliases": [
+    "遺傳算法"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -7543,6 +8019,10 @@
    "cn": "眼部攻击",
    "color": "defect",
    "text": "造成 3 點傷害。 若敵人意圖攻擊，施加 1 層虛弱。",
+   "aliases": [
+    "眼部攻擊",
+    "瞄准眼睛"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -7562,6 +8042,10 @@
    "cn": "污秽攻击",
    "color": "defect",
    "text": "造成 3 次 4 點傷害。 將一張黏液覆體加入你的棄牌堆。",
+   "aliases": [
+    "污穢攻擊",
+    "污泥覆体"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -7598,6 +8082,10 @@
    "cn": "螺旋钻击",
    "color": "defect",
    "text": "本回合每在其他牌上花費 1 能量，就造成 3 點傷害。",
+   "aliases": [
+    "螺旋鑽擊",
+    "螺旋钻头"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -7655,6 +8143,10 @@
    "cn": "热修复",
    "color": "defect",
    "text": "本回合獲得 2 層集中。",
+   "aliases": [
+    "熱修復",
+    "紧急修正"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -7693,6 +8185,10 @@
    "cn": "冰之长枪",
    "color": "defect",
    "text": "造成 19 點傷害。 凝聚 3 個冰霜。",
+   "aliases": [
+    "冰之長槍",
+    "冰枪"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -7877,6 +8373,10 @@
    "cn": "趁势打击",
    "color": "defect",
    "text": "造成 11 點傷害。 使此牌耗能降為 0 能量。",
+   "aliases": [
+    "趁勢打擊",
+    "动量打击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -7895,6 +8395,9 @@
    "cn": "多重释放",
    "color": "defect",
    "text": "激發你最右側的充能球 X 次。",
+   "aliases": [
+    "多重釋放"
+   ],
    "type": "技能",
    "cost": "X",
    "stars": null,
@@ -7913,6 +8416,9 @@
    "cn": "空值",
    "color": "defect",
    "text": "造成 10 點傷害。 施加 1 層虛弱。 凝聚 1 個黑暗。",
+   "aliases": [
+    "归零"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -7932,6 +8438,10 @@
    "cn": "一心化万",
    "color": "defect",
    "text": "所有人的 0 能量 攻擊牌額外造成 3 點傷害。",
+   "aliases": [
+    "一心化萬",
+    "一为全"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -7968,6 +8478,9 @@
    "cn": "四重释放",
    "color": "defect",
    "text": "激發你最右側的充能球 4 次。",
+   "aliases": [
+    "四重釋放"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8006,6 +8519,10 @@
    "cn": "重启",
    "color": "defect",
    "text": "將你的所有牌洗入抽牌堆。 抽 4 張牌。",
+   "aliases": [
+    "重啓",
+    "重新启动"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -8063,6 +8580,9 @@
    "cn": "内存清理",
    "color": "defect",
    "text": "消耗一張牌。 下回合，獲得 2 能量。",
+   "aliases": [
+    "內存清理"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8100,6 +8620,9 @@
    "cn": "暗影之盾",
    "color": "defect",
    "text": "獲得 11 點格擋。 凝聚 1 個黑暗。",
+   "aliases": [
+    "暗影护盾"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -8138,6 +8661,10 @@
    "cn": "信号增强",
    "color": "defect",
    "text": "你打出的下一張能力牌會額外打出一次。",
+   "aliases": [
+    "信號增強",
+    "讯号增幅"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8158,6 +8685,10 @@
    "cn": "快速检索",
    "color": "defect",
    "text": "抽 3 張牌。",
+   "aliases": [
+    "快速檢索",
+    "扫读"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8194,6 +8725,10 @@
    "cn": "旋转工艺",
    "color": "defect",
    "text": "在你的回合開始時，凝聚 1 個玻璃。",
+   "aliases": [
+    "旋轉工藝",
+    "回旋凝聚"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -8266,6 +8801,9 @@
    "cn": "分离",
    "color": "defect",
    "text": "造成 26 點傷害。 若此牌殺死敵人，就獲得 3 能量。",
+   "aliases": [
+    "分離"
+   ],
    "type": "攻擊",
    "cost": 3,
    "stars": null,
@@ -8284,6 +8822,10 @@
    "cn": "超临界态",
    "color": "defect",
    "text": "獲得 4 能量。",
+   "aliases": [
+    "超臨界態",
+    "超临界"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -8304,6 +8846,10 @@
    "cn": "扫荡射线",
    "color": "defect",
    "text": "對所有敵人造成 6 點傷害。 抽 1 張牌。",
+   "aliases": [
+    "掃蕩射線",
+    "扫射光束"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -8412,6 +8958,10 @@
    "cn": "化废为宝",
    "color": "defect",
    "text": "每當你創造一張狀態牌時，凝聚 1 個隨機充能球。",
+   "aliases": [
+    "化廢爲寶",
+    "化腐朽为神奇"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -8430,6 +8980,10 @@
    "cn": "内核加速",
    "color": "defect",
    "text": "獲得 2 能量。 將一張虛空牌加入你的棄牌堆。",
+   "aliases": [
+    "內核加速",
+    "涡轮加速"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -8486,6 +9040,9 @@
    "cn": "白噪声",
    "color": "defect",
    "text": "將一張隨機能力牌加入你的手牌。本回合可免費打出。",
+   "aliases": [
+    "白噪聲"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8544,6 +9101,9 @@
    "cn": "天选",
    "color": "colorless",
    "text": "將你抽牌堆中所有稀有牌放入你的手牌。",
+   "aliases": [
+    "天選"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8636,6 +9196,9 @@
    "cn": "流星锤",
    "color": "colorless",
    "text": "造成 3 點傷害。 下回合開始時，將此牌放回你的手牌。",
+   "aliases": [
+    "流星錘"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -8654,6 +9217,10 @@
    "cn": "劫难",
    "color": "colorless",
    "text": "每當你打出一張攻擊牌時，將一張隨機攻擊牌加入你的手牌。",
+   "aliases": [
+    "劫難",
+    "灾厄"
+   ],
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -8672,6 +9239,9 @@
    "cn": "横祸",
    "color": "colorless",
    "text": "打出你抽牌堆中的 2 張隨機卡牌。",
+   "aliases": [
+    "橫禍"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -8690,6 +9260,10 @@
    "cn": "协同配合",
    "color": "colorless",
    "text": "本回合使另一名玩家獲得 5 層力量。",
+   "aliases": [
+    "協同配合",
+    "协调"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8805,6 +9379,10 @@
    "cn": "永恒铠甲",
    "color": "colorless",
    "text": "獲得 9 層鍍甲。",
+   "aliases": [
+    "永恆鎧甲",
+    "永恒护甲"
+   ],
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -8823,6 +9401,10 @@
    "cn": "勒紧",
    "color": "colorless",
    "text": "從防禦牌獲得額外 4 點格擋。",
+   "aliases": [
+    "勒緊",
+    "绑紧"
+   ],
    "type": "能力",
    "cost": 1,
    "stars": null,
@@ -8859,6 +9441,10 @@
    "cn": "拳斗",
    "color": "colorless",
    "text": "造成 7 點傷害。 獲得與所造成傷害等量的格擋。",
+   "aliases": [
+    "拳鬥",
+    "挥拳相向"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -8877,6 +9463,10 @@
    "cn": "亮剑",
    "color": "colorless",
    "text": "造成 5 點傷害。 抽 1 張牌。",
+   "aliases": [
+    "亮劍",
+    "钢芒一闪"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -8895,6 +9485,10 @@
    "cn": "群起攻之",
    "color": "colorless",
    "text": "造成 5 點傷害。 本回合內其他玩家每攻擊過該敵人一次，就額外造成 5 點傷害。",
+   "aliases": [
+    "羣起攻之",
+    "围攻"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -8950,6 +9544,10 @@
    "cn": "未掘宝石",
    "color": "colorless",
    "text": "你抽牌堆中一張不具有重演的隨機卡牌獲得重演 2。",
+   "aliases": [
+    "未掘寶石",
+    "秘藏瑰宝"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -8968,6 +9566,10 @@
    "cn": "抱团",
    "color": "colorless",
    "text": "所有玩家抽 2 張牌。",
+   "aliases": [
+    "抱團",
+    "围拢"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -9042,6 +9644,10 @@
    "cn": "花样百出",
    "color": "colorless",
    "text": "將 1 張隨機無色牌加入你的手牌。",
+   "aliases": [
+    "花樣百出",
+    "万事通"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -9137,6 +9743,9 @@
    "cn": "拟态",
    "color": "colorless",
    "text": "獲得與另一名玩家的格擋值相同的格擋。",
+   "aliases": [
+    "擬態"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -9157,6 +9766,10 @@
    "cn": "心灵震慑",
    "color": "colorless",
    "text": "造成與你抽牌堆中的卡牌數量相同的傷害。",
+   "aliases": [
+    "心靈震懾",
+    "心灵轰射"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -9213,6 +9826,10 @@
    "cn": "神气制胜",
    "color": "colorless",
    "text": "每當你在單一回合內打出 5 張牌時，對所有敵人造成 10 點傷害。",
+   "aliases": [
+    "神氣制勝",
+    "潇洒制胜"
+   ],
    "type": "能力",
    "cost": 0,
    "stars": null,
@@ -9269,6 +9886,10 @@
    "cn": "生产制造",
    "color": "colorless",
    "text": "獲得 2 能量。",
+   "aliases": [
+    "生產製造",
+    "生产"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -9289,6 +9910,9 @@
    "cn": "延伸",
    "color": "colorless",
    "text": "下回合，獲得與你目前的格擋值相同的格擋。",
+   "aliases": [
+    "延长"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -9328,6 +9952,10 @@
    "cn": "净化",
    "color": "colorless",
    "text": "消耗你手牌中最多 3 張牌。",
+   "aliases": [
+    "淨化",
+    "纯净"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -9407,6 +10035,10 @@
    "cn": "滚石",
    "color": "colorless",
    "text": "在你的回合開始時，對所有敵人造成 5 點傷害，並使此傷害提高 5 點。",
+   "aliases": [
+    "滾石",
+    "滚动巨石"
+   ],
    "type": "能力",
    "cost": 3,
    "stars": null,
@@ -9425,6 +10057,9 @@
    "cn": "箭雨",
    "color": "colorless",
    "text": "造成 12 點傷害。 本回合保留你的手牌。",
+   "aliases": [
+    "齐射"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -9443,6 +10078,9 @@
    "cn": "潦草急就",
    "color": "colorless",
    "text": "持續抽牌，直到你的手牌滿為止。",
+   "aliases": [
+    "潦草疾书"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -9463,6 +10101,9 @@
    "cn": "秘密技法",
    "color": "colorless",
    "text": "將你抽牌堆中的一張技能牌放入你的手牌。",
+   "aliases": [
+    "祕密技法"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -9483,6 +10124,9 @@
    "cn": "秘密武器",
    "color": "colorless",
    "text": "將你抽牌堆中的一張攻擊牌放入你的手牌。",
+   "aliases": [
+    "祕密武器"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -9503,6 +10147,10 @@
    "cn": "探寻打击",
    "color": "colorless",
    "text": "造成 9 點傷害。 從你抽牌堆中的 3 張牌中選擇 1 張加入你的手牌。",
+   "aliases": [
+    "探尋打擊",
+    "追踪打击"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -9577,6 +10225,10 @@
    "cn": "双打组合",
    "color": "colorless",
    "text": "造成 11 點傷害。 另一名玩家對該敵人打出的下一張攻擊牌會額外打出一次。",
+   "aliases": [
+    "雙打組合",
+    "联手合击"
+   ],
    "type": "攻擊",
    "cost": 2,
    "stars": null,
@@ -9669,6 +10321,10 @@
    "cn": "无休手斧",
    "color": "colorless",
    "text": "造成 11 點傷害。 下回合開始時，將此牌放回你的手牌。",
+   "aliases": [
+    "無休手斧",
+    "震鸣手斧"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -9741,6 +10397,10 @@
    "cn": "进阶之灾",
    "color": "curse",
    "text": "",
+   "aliases": [
+    "進階之災",
+    "晋阶者之祸"
+   ],
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -9761,6 +10421,9 @@
    "cn": "霉运",
    "color": "curse",
    "text": "在你的回合結束時，若此牌在你的手牌中，失去 13 點生命。",
+   "aliases": [
+    "黴運"
+   ],
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -9799,6 +10462,10 @@
    "cn": "铃铛的诅咒",
    "color": "curse",
    "text": "",
+   "aliases": [
+    "鈴鐺的詛咒",
+    "铃铛诅咒"
+   ],
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -9984,6 +10651,9 @@
    "cn": "睡眠不佳",
    "color": "curse",
    "text": "",
+   "aliases": [
+    "辗转难眠"
+   ],
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -10039,6 +10709,9 @@
    "cn": "孢子心灵",
    "color": "curse",
    "text": "",
+   "aliases": [
+    "孢子心靈"
+   ],
    "type": "詛咒",
    "cost": 1,
    "stars": null,
@@ -10057,6 +10730,10 @@
    "cn": "苦恼",
    "color": "curse",
    "text": "",
+   "aliases": [
+    "苦惱",
+    "挣扭"
+   ],
    "type": "詛咒",
    "cost": -1,
    "stars": null,
@@ -10157,6 +10834,10 @@
    "cn": "异鸟扑击",
    "color": "event",
    "text": "造成 14 點傷害。",
+   "aliases": [
+    "異鳥撲擊",
+    "异鸟俯冲"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -10287,6 +10968,10 @@
    "cn": "杀灭",
    "color": "event",
    "text": "對所有敵人造成 4 次 3 點傷害。",
+   "aliases": [
+    "殺滅",
+    "灭绝"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -10305,6 +10990,10 @@
    "cn": "疯狂进食",
    "color": "event",
    "text": "本回合獲得 5 層力量。",
+   "aliases": [
+    "瘋狂進食",
+    "疯狂吞食"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -10359,6 +11048,9 @@
    "cn": "撕咬",
    "color": "event",
    "text": "造成 2 次 5 點傷害。 本場戰鬥中，所有猛襲牌的傷害提高 2 點。",
+   "aliases": [
+    "猛袭"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -10378,6 +11070,9 @@
    "cn": "羽化",
    "color": "event",
    "text": "將 3 張隨機攻擊牌加入你的抽牌堆。本場戰鬥中可免費打出。",
+   "aliases": [
+    "蜕变"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -10419,6 +11114,9 @@
    "cn": "抢占先机",
    "color": "event",
    "text": "下回合，獲得 2 能量。",
+   "aliases": [
+    "搶佔先機"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -10455,6 +11153,10 @@
    "cn": "弹回",
    "color": "event",
    "text": "造成 9 點傷害。 將你本回合打出的下一張牌放到你的抽牌堆頂部。",
+   "aliases": [
+    "彈回",
+    "回弹"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -10495,6 +11197,9 @@
    "cn": "狂乱撕扯",
    "color": "event",
    "text": "對一名隨機敵人造成 2 次 7 點傷害。",
+   "aliases": [
+    "狂亂撕扯"
+   ],
    "type": "攻擊",
    "cost": 1,
    "stars": null,
@@ -10532,6 +11237,10 @@
    "cn": "堆栈",
    "color": "event",
    "text": "獲得與你棄牌堆中卡牌數量等量的格擋。",
+   "aliases": [
+    "堆棧",
+    "堆叠"
+   ],
    "type": "技能",
    "cost": 1,
    "stars": null,
@@ -10550,6 +11259,10 @@
    "cn": "坚韧之环",
    "color": "event",
    "text": "獲得 5 點格擋。 接下來 2 個回合開始時，獲得 5 點格擋。",
+   "aliases": [
+    "堅韌之環",
+    "环状韧性"
+   ],
    "type": "技能",
    "cost": 2,
    "stars": null,
@@ -10588,6 +11301,10 @@
    "cn": "许愿",
    "color": "event",
    "text": "將你抽牌堆中的一張牌放入你的手牌。",
+   "aliases": [
+    "許願",
+    "祈愿"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -10608,6 +11325,10 @@
    "cn": "多尼斯异鸟蛋",
    "color": "quest",
    "text": "可在休息處孵化。",
+   "aliases": [
+    "多尼斯異鳥蛋",
+    "异鸟成鸟之蛋"
+   ],
    "type": "任務",
    "cost": -1,
    "stars": null,
@@ -10733,6 +11454,9 @@
    "cn": "碎屑",
    "color": "status",
    "text": "",
+   "aliases": [
+    "残骸"
+   ],
    "type": "狀態",
    "cost": 1,
    "stars": null,
@@ -10751,6 +11475,10 @@
    "cn": "狂乱逃离",
    "color": "status",
    "text": "拉開更多距離。 使沙坑增加 1 層。 此牌耗能增加 1 點。",
+   "aliases": [
+    "狂亂逃離",
+    "仓皇脱逃"
+   ],
    "type": "狀態",
    "cost": 1,
    "stars": null,
@@ -10785,6 +11513,9 @@
    "cn": "黏液",
    "color": "status",
    "text": "抽 1 張牌。",
+   "aliases": [
+    "黏液覆体"
+   ],
    "type": "狀態",
    "cost": 1,
    "stars": null,
@@ -10803,6 +11534,9 @@
    "cn": "煤灰",
    "color": "status",
    "text": "",
+   "aliases": [
+    "烟灰"
+   ],
    "type": "狀態",
    "cost": -1,
    "stars": null,
@@ -10821,6 +11555,9 @@
    "cn": "毒素",
    "color": "status",
    "text": "在你的回合結束時，若此牌在你的手牌中，受到 5 點傷害。",
+   "aliases": [
+    "剧毒"
+   ],
    "type": "狀態",
    "cost": 1,
    "stars": null,
@@ -10971,6 +11708,10 @@
    "cn": "心灵腐化",
    "color": "token",
    "text": "每回合少抽 1 張牌。",
+   "aliases": [
+    "心靈腐化",
+    "心智侵蚀"
+   ],
    "type": "狀態",
    "cost": -1,
    "stars": null,
@@ -10987,6 +11728,10 @@
    "cn": "仆从俯冲",
    "color": "token",
    "text": "造成 13 點傷害。",
+   "aliases": [
+    "僕從俯衝",
+    "手下坠击"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -11007,6 +11752,10 @@
    "cn": "仆从捐躯",
    "color": "token",
    "text": "獲得 7 點格擋。",
+   "aliases": [
+    "僕從捐軀",
+    "手下牺牲"
+   ],
    "type": "技能",
    "cost": 0,
    "stars": null,
@@ -11027,6 +11776,10 @@
    "cn": "仆从打击",
    "color": "token",
    "text": "造成 6 點傷害。 抽 1 張牌。",
+   "aliases": [
+    "僕從打擊",
+    "手下打击"
+   ],
    "type": "攻擊",
    "cost": 0,
    "stars": null,
@@ -11067,6 +11820,9 @@
    "cn": "懒惰",
    "color": "token",
    "text": "你每回合最多只能打出 3 張牌。",
+   "aliases": [
+    "懶惰"
+   ],
    "type": "狀態",
    "cost": -1,
    "stars": null,
@@ -11197,7 +11953,11 @@
    "en": "Divine Right",
    "cn": "天赋君权",
    "color": "regent",
-   "text": "每場戰鬥開始時，獲得 3 星辰。"
+   "text": "每場戰鬥開始時，獲得 3 星辰。",
+   "aliases": [
+    "天賦君權",
+    "神授君权"
+   ]
   },
   {
    "id": "DIVINE_DESTINY",
@@ -11206,7 +11966,10 @@
    "en": "Divine Destiny",
    "cn": "天命所归",
    "color": "regent",
-   "text": "每場戰鬥開始時，獲得 7 星辰。"
+   "text": "每場戰鬥開始時，獲得 7 星辰。",
+   "aliases": [
+    "天命所歸"
+   ]
   },
   {
    "id": "BOUND_PHYLACTERY",
@@ -11215,7 +11978,11 @@
    "en": "Bound Phylactery",
    "cn": "缚魂命匣",
    "color": "necrobinder",
-   "text": "在你的回合開始時，召喚 1。"
+   "text": "在你的回合開始時，召喚 1。",
+   "aliases": [
+    "縛魂命匣",
+    "禁缚命匣"
+   ]
   },
   {
    "id": "RING_OF_THE_SNAKE",
@@ -11260,7 +12027,11 @@
    "en": "Juzu Bracelet",
    "cn": "佛珠手链",
    "color": "shared",
-   "text": "？房間中不會再遇到普通敵人戰鬥。"
+   "text": "？房間中不會再遇到普通敵人戰鬥。",
+   "aliases": [
+    "佛珠手鍊",
+    "佛珠手环"
+   ]
   },
   {
    "id": "VENERABLE_TEA_SET",
@@ -11269,7 +12040,11 @@
    "en": "Venerable Tea Set",
    "cn": "古茶具套装",
    "color": "shared",
-   "text": "每當你進入休息處時，下一場戰鬥開始時額外獲得 2 能量。"
+   "text": "每當你進入休息處時，下一場戰鬥開始時額外獲得 2 能量。",
+   "aliases": [
+    "古茶具套裝",
+    "古老茶具组"
+   ]
   },
   {
    "id": "BAG_OF_MARBLES",
@@ -11305,7 +12080,11 @@
    "en": "Fencing Manual",
    "cn": "击剑指南",
    "color": "regent",
-   "text": "每場戰鬥開始時，鑄造 10。"
+   "text": "每場戰鬥開始時，鑄造 10。",
+   "aliases": [
+    "擊劍指南",
+    "击剑手册"
+   ]
   },
   {
    "id": "PENDULUM",
@@ -11314,7 +12093,11 @@
    "en": "Pendulum",
    "cn": "摆动球",
    "color": "shared",
-   "text": "每經過 3 回合，就抽 1 張牌。"
+   "text": "每經過 3 回合，就抽 1 張牌。",
+   "aliases": [
+    "擺動球",
+    "摆锤"
+   ]
   },
   {
    "id": "BAG_OF_PREPARATION",
@@ -11341,7 +12124,11 @@
    "en": "Oddly Smooth Stone",
    "cn": "意外光滑的石头",
    "color": "shared",
-   "text": "每場戰鬥開始時，獲得 1 層敏捷。"
+   "text": "每場戰鬥開始時，獲得 1 層敏捷。",
+   "aliases": [
+    "意外光滑的石頭",
+    "异常光滑的石头"
+   ]
   },
   {
    "id": "SNECKO_SKULL",
@@ -11368,7 +12155,11 @@
    "en": "Regal Pillow",
    "cn": "皇家枕头",
    "color": "shared",
-   "text": "每當你休息時，額外恢復 15 點生命。"
+   "text": "每當你休息時，額外恢復 15 點生命。",
+   "aliases": [
+    "皇家枕頭",
+    "皇室枕头"
+   ]
   },
   {
    "id": "WHETSTONE",
@@ -11386,7 +12177,11 @@
    "en": "Festive Popper",
    "cn": "节日拉炮",
    "color": "shared",
-   "text": "每場戰鬥開始時，對所有敵人造成 9 點傷害。"
+   "text": "每場戰鬥開始時，對所有敵人造成 9 點傷害。",
+   "aliases": [
+    "節日拉炮",
+    "节庆拉炮"
+   ]
   },
   {
    "id": "RED_MASK",
@@ -11449,7 +12244,11 @@
    "en": "Gorget",
    "cn": "护喉甲",
    "color": "shared",
-   "text": "每場戰鬥開始時，獲得 4 層鍍甲。"
+   "text": "每場戰鬥開始時，獲得 4 層鍍甲。",
+   "aliases": [
+    "護喉甲",
+    "护颈甲"
+   ]
   },
   {
    "id": "DATA_DISK",
@@ -11458,7 +12257,11 @@
    "en": "Data Disk",
    "cn": "数据磁盘",
    "color": "defect",
-   "text": "每場戰鬥開始時，獲得 1 層集中。"
+   "text": "每場戰鬥開始時，獲得 1 層集中。",
+   "aliases": [
+    "數據磁盤",
+    "资料磁碟"
+   ]
   },
   {
    "id": "VAJRA",
@@ -11494,7 +12297,11 @@
    "en": "Bronze Scales",
    "cn": "铜质鳞片",
    "color": "shared",
-   "text": "每場戰鬥開始時，獲得 3 層荊棘。"
+   "text": "每場戰鬥開始時，獲得 3 層荊棘。",
+   "aliases": [
+    "銅質鱗片",
+    "青铜鳞片"
+   ]
   },
   {
    "id": "MEAL_TICKET",
@@ -11521,7 +12328,11 @@
    "en": "Book Repair Knife",
    "cn": "修书小刀",
    "color": "necrobinder",
-   "text": "每當一名非手下敵人因惡兆死亡時，恢復 3 點生命。"
+   "text": "每當一名非手下敵人因惡兆死亡時，恢復 3 點生命。",
+   "aliases": [
+    "修書小刀",
+    "修书刀"
+   ]
   },
   {
    "id": "SYMBIOTIC_VIRUS",
@@ -11566,7 +12377,11 @@
    "en": "Lucky Fysh",
    "cn": "招财异鱼",
    "color": "shared",
-   "text": "每當你將一張牌加入你的牌組時，獲得 15 枚金幣。"
+   "text": "每當你將一張牌加入你的牌組時，獲得 15 枚金幣。",
+   "aliases": [
+    "招財異魚",
+    "幸运异鱼"
+   ]
   },
   {
    "id": "MINIATURE_CANNON",
@@ -11602,7 +12417,10 @@
    "en": "Lasting Candy",
    "cn": "吃不完的糖",
    "color": "shared",
-   "text": "每隔一場戰鬥，你的卡牌獎勵就會多一張能力牌。"
+   "text": "每隔一場戰鬥，你的卡牌獎勵就會多一張能力牌。",
+   "aliases": [
+    "喫不完的糖"
+   ]
   },
   {
    "id": "PLANISPHERE",
@@ -11611,7 +12429,11 @@
    "en": "Planisphere",
    "cn": "活动星图",
    "color": "shared",
-   "text": "每當你進入？房間時，恢復 5 點生命。"
+   "text": "每當你進入？房間時，恢復 5 點生命。",
+   "aliases": [
+    "活動星圖",
+    "星座盘"
+   ]
   },
   {
    "id": "CANDELABRA",
@@ -11620,7 +12442,11 @@
    "en": "Candelabra",
    "cn": "烛台",
    "color": "shared",
-   "text": "你的第 2 個回合開始時，獲得 2 能量。"
+   "text": "你的第 2 個回合開始時，獲得 2 能量。",
+   "aliases": [
+    "燭臺",
+    "枝形烛台"
+   ]
   },
   {
    "id": "PEAR",
@@ -11674,7 +12500,11 @@
    "en": "Reptile Trinket",
    "cn": "爬行动物饰品",
    "color": "shared",
-   "text": "每當你使用一瓶藥水時，本回合獲得 3 層力量。"
+   "text": "每當你使用一瓶藥水時，本回合獲得 3 層力量。",
+   "aliases": [
+    "爬行動物飾品",
+    "爬虫饰品"
+   ]
   },
   {
    "id": "REGALITE",
@@ -11683,7 +12513,11 @@
    "en": "Regalite",
    "cn": "君王矿石",
    "color": "regent",
-   "text": "你每回合第一次創造一張牌時，獲得 4 點格擋。"
+   "text": "你每回合第一次創造一張牌時，獲得 4 點格擋。",
+   "aliases": [
+    "君王礦石",
+    "皇室矿"
+   ]
   },
   {
    "id": "PETRIFIED_TOAD",
@@ -11701,7 +12535,10 @@
    "en": "Stone Cracker",
    "cn": "碎石钻",
    "color": "shared",
-   "text": "每場戰鬥開始時，升級你抽牌堆中的 2 張隨機卡牌，持續至本場戰鬥結束。"
+   "text": "每場戰鬥開始時，升級你抽牌堆中的 2 張隨機卡牌，持續至本場戰鬥結束。",
+   "aliases": [
+    "碎石鑽"
+   ]
   },
   {
    "id": "ORNAMENTAL_FAN",
@@ -11710,7 +12547,11 @@
    "en": "Ornamental Fan",
    "cn": "精致折扇",
    "color": "shared",
-   "text": "每當你在單一回合中打出 3 張攻擊牌時，獲得 4 點格擋。"
+   "text": "每當你在單一回合中打出 3 張攻擊牌時，獲得 4 點格擋。",
+   "aliases": [
+    "精緻摺扇",
+    "精致扇子"
+   ]
   },
   {
    "id": "PAPER_PHROG",
@@ -11719,7 +12560,11 @@
    "en": "Paper Phrog",
    "cn": "纸蛙",
    "color": "ironclad",
-   "text": "處於易傷狀態的敵人受到的傷害增加 75%，而非 50%。"
+   "text": "處於易傷狀態的敵人受到的傷害增加 75%，而非 50%。",
+   "aliases": [
+    "紙蛙",
+    "纸异蛙"
+   ]
   },
   {
    "id": "PANTOGRAPH",
@@ -11737,7 +12582,11 @@
    "en": "Horn Cleat",
    "cn": "船夹板",
    "color": "shared",
-   "text": "你的第 2 個回合開始時，獲得 14 點格擋。"
+   "text": "你的第 2 個回合開始時，獲得 14 點格擋。",
+   "aliases": [
+    "船夾板",
+    "羊角系缆栓"
+   ]
   },
   {
    "id": "VAMBRACE",
@@ -11746,7 +12595,10 @@
    "en": "Vambrace",
    "cn": "臂甲",
    "color": "shared",
-   "text": "每場戰鬥中，你第一次透過卡牌獲得格擋時，獲得量加倍。"
+   "text": "每場戰鬥中，你第一次透過卡牌獲得格擋時，獲得量加倍。",
+   "aliases": [
+    "臂铠"
+   ]
   },
   {
    "id": "SELF_FORMING_CLAY",
@@ -11782,7 +12634,11 @@
    "en": "Tiny Mailbox",
    "cn": "小邮箱",
    "color": "shared",
-   "text": "每當你休息時，取得 2 瓶隨機藥水。"
+   "text": "每當你休息時，取得 2 瓶隨機藥水。",
+   "aliases": [
+    "小郵箱",
+    "迷你邮箱"
+   ]
   },
   {
    "id": "JOSS_PAPER",
@@ -11800,7 +12656,11 @@
    "en": "Galactic Dust",
    "cn": "星系尘埃",
    "color": "regent",
-   "text": "每花費 10 個 1 星辰，就獲得 10 點格擋。"
+   "text": "每花費 10 個 1 星辰，就獲得 10 點格擋。",
+   "aliases": [
+    "星系塵埃",
+    "银河尘埃"
+   ]
   },
   {
    "id": "TINGSHA",
@@ -11836,7 +12696,10 @@
    "en": "Kusarigama",
    "cn": "锁镰",
    "color": "shared",
-   "text": "每當你在單一回合中打出 3 張攻擊牌時，對一名隨機敵人造成 6 點傷害。"
+   "text": "每當你在單一回合中打出 3 張攻擊牌時，對一名隨機敵人造成 6 點傷害。",
+   "aliases": [
+    "鎖鐮"
+   ]
   },
   {
    "id": "SPARKLING_ROUGE",
@@ -11863,7 +12726,11 @@
    "en": "Nunchaku",
    "cn": "双截棍",
    "color": "shared",
-   "text": "你每打出 10 張攻擊牌，就獲得 1 能量。"
+   "text": "你每打出 10 張攻擊牌，就獲得 1 能量。",
+   "aliases": [
+    "雙截棍",
+    "双节棍"
+   ]
   },
   {
    "id": "TUNING_FORK",
@@ -11899,7 +12766,11 @@
    "en": "Frozen Egg",
    "cn": "冻结之蛋",
    "color": "shared",
-   "text": "每當你將一張能力牌加入你的牌組時，將其升級。"
+   "text": "每當你將一張能力牌加入你的牌組時，將其升級。",
+   "aliases": [
+    "凍結之蛋",
+    "冰冻之蛋"
+   ]
   },
   {
    "id": "ICE_CREAM",
@@ -11953,7 +12824,11 @@
    "en": "Sturdy Clamp",
    "cn": "坚固钳子",
    "color": "shared",
-   "text": "最多 10 點格擋會保留至下回合。"
+   "text": "最多 10 點格擋會保留至下回合。",
+   "aliases": [
+    "堅固鉗子",
+    "坚固夹具"
+   ]
   },
   {
    "id": "TOUGH_BANDAGES",
@@ -11962,7 +12837,11 @@
    "en": "Tough Bandages",
    "cn": "结实绷带",
    "color": "silent",
-   "text": "每當你在自己的回合中丟棄一張牌時，獲得 3 點格擋。"
+   "text": "每當你在自己的回合中丟棄一張牌時，獲得 3 點格擋。",
+   "aliases": [
+    "結實繃帶",
+    "坚韧绷带"
+   ]
   },
   {
    "id": "GIRYA",
@@ -11989,7 +12868,11 @@
    "en": "Intimidating Helmet",
    "cn": "骇人头盔",
    "color": "shared",
-   "text": "每當你打出一張耗能不少於 2 能量 的牌時，獲得 4 點格擋。"
+   "text": "每當你打出一張耗能不少於 2 能量 的牌時，獲得 4 點格擋。",
+   "aliases": [
+    "駭人頭盔",
+    "威吓头盔"
+   ]
   },
   {
    "id": "ART_OF_WAR",
@@ -12043,7 +12926,11 @@
    "en": "Vexing Puzzlebox",
    "cn": "烦人机关盒",
    "color": "shared",
-   "text": "每場戰鬥開始時，將一張隨機卡牌加入你的手牌。該牌本回合可免費打出。"
+   "text": "每場戰鬥開始時，將一張隨機卡牌加入你的手牌。該牌本回合可免費打出。",
+   "aliases": [
+    "煩人機關盒",
+    "恼人谜盒"
+   ]
   },
   {
    "id": "POCKETWATCH",
@@ -12097,7 +12984,10 @@
    "en": "Mummified Hand",
    "cn": "干瘪之手",
    "color": "shared",
-   "text": "每當你打出一張能力牌時，你手牌中的一張隨機卡牌可在本回合免費打出。"
+   "text": "每當你打出一張能力牌時，你手牌中的一張隨機卡牌可在本回合免費打出。",
+   "aliases": [
+    "乾癟之手"
+   ]
   },
   {
    "id": "GAME_PIECE",
@@ -12115,7 +13005,11 @@
    "en": "Orange Dough",
    "cn": "橙色团块",
    "color": "regent",
-   "text": "每場戰鬥開始時，將 2 張隨機無色牌加入你的手牌。"
+   "text": "每場戰鬥開始時，將 2 張隨機無色牌加入你的手牌。",
+   "aliases": [
+    "橙色團塊",
+    "橘色团块"
+   ]
   },
   {
    "id": "TOXIC_EGG",
@@ -12160,7 +13054,11 @@
    "en": "Stone Calendar",
    "cn": "历石",
    "color": "shared",
-   "text": "在第 7 個回合結束時，對所有敵人造成 52 點傷害。"
+   "text": "在第 7 個回合結束時，對所有敵人造成 52 點傷害。",
+   "aliases": [
+    "歷石",
+    "石制日历"
+   ]
   },
   {
    "id": "RUINED_HELMET",
@@ -12169,7 +13067,11 @@
    "en": "Ruined Helmet",
    "cn": "损毁头盔",
    "color": "ironclad",
-   "text": "每場戰鬥中你第一次獲得力量時，使該次獲得量加倍。"
+   "text": "每場戰鬥中你第一次獲得力量時，使該次獲得量加倍。",
+   "aliases": [
+    "損毀頭盔",
+    "破损头盔"
+   ]
   },
   {
    "id": "METRONOME",
@@ -12205,7 +13107,11 @@
    "en": "Beating Remnant",
    "cn": "律动残余",
    "color": "shared",
-   "text": "你每回合最多只能失去 20 點生命。"
+   "text": "你每回合最多只能失去 20 點生命。",
+   "aliases": [
+    "律動殘餘",
+    "脉动残片"
+   ]
   },
   {
    "id": "CAPTAINS_WHEEL",
@@ -12214,7 +13120,11 @@
    "en": "Captain's Wheel",
    "cn": "舵盘",
    "color": "shared",
-   "text": "你的第 3 個回合開始時，獲得 18 點格擋。"
+   "text": "你的第 3 個回合開始時，獲得 18 點格擋。",
+   "aliases": [
+    "舵盤",
+    "船长舵轮"
+   ]
   },
   {
    "id": "MANGO",
@@ -12250,7 +13160,11 @@
    "en": "Helical Dart",
    "cn": "螺线飞镖",
    "color": "silent",
-   "text": "每當你打出一張小刀時，本回合獲得 1 層敏捷。"
+   "text": "每當你打出一張小刀時，本回合獲得 1 層敏捷。",
+   "aliases": [
+    "螺線飛鏢",
+    "螺旋镖"
+   ]
   },
   {
    "id": "IVORY_TILE",
@@ -12304,7 +13218,11 @@
    "en": "Tungsten Rod",
    "cn": "钨合金棍",
    "color": "shared",
-   "text": "每當你即將失去生命時，少失去 1 點生命。"
+   "text": "每當你即將失去生命時，少失去 1 點生命。",
+   "aliases": [
+    "鎢合金棍",
+    "钨合金棒"
+   ]
   },
   {
    "id": "SHOVEL",
@@ -12331,7 +13249,10 @@
    "en": "Undying Sigil",
    "cn": "不死符文",
    "color": "necrobinder",
-   "text": "若敵人的惡兆層數不低於其生命，該敵人造成的傷害減少 50%。"
+   "text": "若敵人的惡兆層數不低於其生命，該敵人造成的傷害減少 50%。",
+   "aliases": [
+    "不死印记"
+   ]
   },
   {
    "id": "SLING_OF_COURAGE",
@@ -12349,7 +13270,11 @@
    "en": "Chemical X",
    "cn": "化学物X",
    "color": "shared",
-   "text": "你的耗能為 X 的卡牌效果提高 2。"
+   "text": "你的耗能為 X 的卡牌效果提高 2。",
+   "aliases": [
+    "化學物X",
+    "化学物 X"
+   ]
   },
   {
    "id": "DOLLYS_MIRROR",
@@ -12367,7 +13292,11 @@
    "en": "Gnarled Hammer",
    "cn": "扭曲锤子",
    "color": "shared",
-   "text": "拾取時，為最多 3 張攻擊牌附魔上鋒利 3。"
+   "text": "拾取時，為最多 3 張攻擊牌附魔上鋒利 3。",
+   "aliases": [
+    "扭曲錘子",
+    "多节战锤"
+   ]
   },
   {
    "id": "CAULDRON",
@@ -12466,7 +13395,11 @@
    "en": "Lee's Waffle",
    "cn": "李家华夫饼",
    "color": "shared",
-   "text": "拾取時，使你的最大生命提高 7 點並完全恢復生命。"
+   "text": "拾取時，使你的最大生命提高 7 點並完全恢復生命。",
+   "aliases": [
+    "李家華夫餅",
+    "李家松饼"
+   ]
   },
   {
    "id": "DRAGON_FRUIT",
@@ -12520,7 +13453,11 @@
    "en": "Mystic Lighter",
    "cn": "神秘打火机",
    "color": "shared",
-   "text": "已附魔的攻擊牌額外造成 9 點傷害。"
+   "text": "已附魔的攻擊牌額外造成 9 點傷害。",
+   "aliases": [
+    "神祕打火機",
+    "秘术打火机"
+   ]
   },
   {
    "id": "RUNIC_CAPACITOR",
@@ -12547,7 +13484,11 @@
    "en": "Vitruvian Minion",
    "cn": "维特鲁威仆从",
    "color": "regent",
-   "text": "名稱中含有「手下」的卡牌造成雙倍傷害，並獲得雙倍格擋。"
+   "text": "名稱中含有「手下」的卡牌造成雙倍傷害，並獲得雙倍格擋。",
+   "aliases": [
+    "維特魯威僕從",
+    "维特鲁威手下"
+   ]
   },
   {
    "id": "WING_CHARM",
@@ -12583,7 +13524,11 @@
    "en": "Ringing Triangle",
    "cn": "三角铃鼓",
    "color": "shared",
-   "text": "戰鬥的第一個回合會保留你的手牌。"
+   "text": "戰鬥的第一個回合會保留你的手牌。",
+   "aliases": [
+    "三角鈴鼓",
+    "鸣响三角铁"
+   ]
   },
   {
    "id": "BREAD",
@@ -12592,7 +13537,10 @@
    "en": "Bread",
    "cn": "面包",
    "color": "shared",
-   "text": "你的第一個回合開始時，失去 2 能量。此後每個回合開始時，獲得 1 能量。"
+   "text": "你的第一個回合開始時，失去 2 能量。此後每個回合開始時，獲得 1 能量。",
+   "aliases": [
+    "麪包"
+   ]
   },
   {
    "id": "TRI_BOOMERANG",
@@ -12601,7 +13549,11 @@
    "en": "Tri-Boomerang",
    "cn": "三刃回旋镖",
    "color": "shared",
-   "text": "從你的牌組中選擇 3 張攻擊牌，為其附魔上本能。"
+   "text": "從你的牌組中選擇 3 張攻擊牌，為其附魔上本能。",
+   "aliases": [
+    "三刃迴旋鏢",
+    "三刃回力镖"
+   ]
   },
   {
    "id": "GLITTER",
@@ -12718,7 +13670,11 @@
    "en": "Radiant Pearl",
    "cn": "发光珍珠",
    "color": "shared",
-   "text": "每場戰鬥開始時，將 1 張幽光加入你的手牌。"
+   "text": "每場戰鬥開始時，將 1 張幽光加入你的手牌。",
+   "aliases": [
+    "發光珍珠",
+    "光辉珍珠"
+   ]
   },
   {
    "id": "CLAWS",
@@ -12763,7 +13719,10 @@
    "en": "Signet Ring",
    "cn": "图章戒指",
    "color": "shared",
-   "text": "拾取時，獲得 888 枚金幣。"
+   "text": "拾取時，獲得 888 枚金幣。",
+   "aliases": [
+    "圖章戒指"
+   ]
   },
   {
    "id": "SCROLL_BOXES",
@@ -12808,7 +13767,11 @@
    "en": "Dusty Tome",
    "cn": "尘封魔典",
    "color": "shared",
-   "text": "拾取時，獲得一張遠古牌。"
+   "text": "拾取時，獲得一張遠古牌。",
+   "aliases": [
+    "塵封魔典",
+    "尘封古籍"
+   ]
   },
   {
    "id": "BIIIG_HUG",
@@ -12835,7 +13798,10 @@
    "en": "Lost Coffer",
    "cn": "失物盒",
    "color": "shared",
-   "text": "拾取時，獲得 1 份卡牌獎勵並取得 1 瓶隨機藥水。"
+   "text": "拾取時，獲得 1 份卡牌獎勵並取得 1 瓶隨機藥水。",
+   "aliases": [
+    "失落宝匣"
+   ]
   },
   {
    "id": "ARCANE_SCROLL",
@@ -12853,7 +13819,11 @@
    "en": "Preserved Fog",
    "cn": "腌制活雾",
    "color": "shared",
-   "text": "拾取時，從你的牌組中移除 3 張牌。將愚行加入你的牌組。"
+   "text": "拾取時，從你的牌組中移除 3 張牌。將愚行加入你的牌組。",
+   "aliases": [
+    "醃製活霧",
+    "封存活雾"
+   ]
   },
   {
    "id": "DISTINGUISHED_CAPE",
@@ -12862,7 +13832,10 @@
    "en": "Distinguished Cape",
    "cn": "卓越斗篷",
    "color": "shared",
-   "text": "拾取時，將 2 張隨機詛咒與 3 張靈體加入你的牌組。"
+   "text": "拾取時，將 2 張隨機詛咒與 3 張靈體加入你的牌組。",
+   "aliases": [
+    "尊贵披风"
+   ]
   },
   {
    "id": "SMALL_CAPSULE",
@@ -12889,7 +13862,11 @@
    "en": "Massive Scroll",
    "cn": "巨大卷轴",
    "color": "shared",
-   "text": "拾取時，從 3 張多人遊戲卡牌中選擇 1 張加入你的牌組。"
+   "text": "拾取時，從 3 張多人遊戲卡牌中選擇 1 張加入你的牌組。",
+   "aliases": [
+    "巨大卷軸",
+    "巨型卷轴"
+   ]
   },
   {
    "id": "LARGE_CAPSULE",
@@ -12907,7 +13884,11 @@
    "en": "Spiked Gauntlets",
    "cn": "带刺手甲",
    "color": "shared",
-   "text": "每回合開始時，獲得 1 能量。能力牌的耗能增加 1 1 能量。"
+   "text": "每回合開始時，獲得 1 能量。能力牌的耗能增加 1 1 能量。",
+   "aliases": [
+    "帶刺手甲",
+    "带刺护手"
+   ]
   },
   {
    "id": "WAR_HAMMER",
@@ -12916,7 +13897,10 @@
    "en": "War Hammer",
    "cn": "战锤",
    "color": "shared",
-   "text": "每當你擊殺一名菁英時，升級 4 張隨機卡牌。"
+   "text": "每當你擊殺一名菁英時，升級 4 張隨機卡牌。",
+   "aliases": [
+    "戰錘"
+   ]
   },
   {
    "id": "DOWSING_ROD",
@@ -12925,7 +13909,11 @@
    "en": "Dowsing Rod",
    "cn": "寻龙尺",
    "color": "shared",
-   "text": "拾取時，將 1 張探尋加入你的牌組。"
+   "text": "拾取時，將 1 張探尋加入你的牌組。",
+   "aliases": [
+    "尋龍尺",
+    "探寻杖"
+   ]
   },
   {
    "id": "ELECTRIC_SHRYMP",
@@ -13051,7 +14039,11 @@
    "en": "Neow's Bones",
    "cn": "涅奥骨骰",
    "color": "shared",
-   "text": "拾取時，獲得 2 件隨機涅奧遺物。將 1 張隨機詛咒加入你的牌組。"
+   "text": "拾取時，獲得 2 件隨機涅奧遺物。將 1 張隨機詛咒加入你的牌組。",
+   "aliases": [
+    "涅奧骨骰",
+    "涅奥之骨"
+   ]
   },
   {
    "id": "NEOWS_SACRIFICE",
@@ -13096,7 +14088,11 @@
    "en": "Very Hot Cocoa",
    "cn": "烫嘴可可",
    "color": "shared",
-   "text": "每場戰鬥開始時，額外獲得 4 能量。"
+   "text": "每場戰鬥開始時，額外獲得 4 能量。",
+   "aliases": [
+    "燙嘴可可",
+    "滚烫可可"
+   ]
   },
   {
    "id": "PANDORAS_BOX",
@@ -13168,7 +14164,11 @@
    "en": "Jeweled Mask",
    "cn": "宝石面具",
    "color": "shared",
-   "text": "每場戰鬥開始時，將你抽牌堆中的一張隨機能力牌放入你的手牌。本場戰鬥可免費打出。"
+   "text": "每場戰鬥開始時，將你抽牌堆中的一張隨機能力牌放入你的手牌。本場戰鬥可免費打出。",
+   "aliases": [
+    "寶石面具",
+    "珠宝面具"
+   ]
   },
   {
    "id": "BRILLIANT_SCARF",
@@ -13177,7 +14177,11 @@
    "en": "Brilliant Scarf",
    "cn": "艳丽围巾",
    "color": "shared",
-   "text": "你每回合從手牌打出的第 5 張牌可免費打出。"
+   "text": "你每回合從手牌打出的第 5 張牌可免費打出。",
+   "aliases": [
+    "豔麗圍巾",
+    "璀璨围巾"
+   ]
   },
   {
    "id": "SNECKO_EYE",
@@ -13195,7 +14199,11 @@
    "en": "Silver Crucible",
    "cn": "白银熔炉",
    "color": "shared",
-   "text": "你看到的前 3 份卡牌獎勵中的卡牌皆為已升級版本。你開啟的第一個財寶箱是空的。"
+   "text": "你看到的前 3 份卡牌獎勵中的卡牌皆為已升級版本。你開啟的第一個財寶箱是空的。",
+   "aliases": [
+    "白銀熔爐",
+    "白银坩埚"
+   ]
   },
   {
    "id": "STONE_HUMIDIFIER",
@@ -13204,7 +14212,11 @@
    "en": "Stone Humidifier",
    "cn": "石炉加湿器",
    "color": "shared",
-   "text": "每當你在休息處進行休息時，使你的最大生命提高 5 點。"
+   "text": "每當你在休息處進行休息時，使你的最大生命提高 5 點。",
+   "aliases": [
+    "石爐加溼器",
+    "石制加湿器"
+   ]
   },
   {
    "id": "PRISMATIC_GEM",
@@ -13213,7 +14225,10 @@
    "en": "Prismatic Gem",
    "cn": "棱彩宝石",
    "color": "shared",
-   "text": "每回合開始時，獲得 1 能量。卡牌獎勵現在會包含其他顏色的卡牌。"
+   "text": "每回合開始時，獲得 1 能量。卡牌獎勵現在會包含其他顏色的卡牌。",
+   "aliases": [
+    "棱彩寶石"
+   ]
   },
   {
    "id": "EMPTY_CAGE",
@@ -13240,7 +14255,10 @@
    "en": "Precise Scissors",
    "cn": "精准剪刀",
    "color": "shared",
-   "text": "拾取時，從你的牌組中移除 1 張牌。"
+   "text": "拾取時，從你的牌組中移除 1 張牌。",
+   "aliases": [
+    "精準剪刀"
+   ]
   },
   {
    "id": "BEAUTIFUL_BRACELET",
@@ -13249,7 +14267,11 @@
    "en": "Beautiful Bracelet",
    "cn": "华美手镯",
    "color": "shared",
-   "text": "拾取時，為你的牌組中隨機 4 張牌附魔上迅捷 2。"
+   "text": "拾取時，為你的牌組中隨機 4 張牌附魔上迅捷 2。",
+   "aliases": [
+    "華美手鐲",
+    "精美手环"
+   ]
   },
   {
    "id": "SILKEN_TRESS",
@@ -13258,7 +14280,11 @@
    "en": "Silken Tress",
    "cn": "华美发束",
    "color": "shared",
-   "text": "拾取時，失去所有金幣。為你首次卡牌獎勵中的所有卡牌附魔上華彩。"
+   "text": "拾取時，失去所有金幣。為你首次卡牌獎勵中的所有卡牌附魔上華彩。",
+   "aliases": [
+    "華美髮束",
+    "丝绸发束"
+   ]
   },
   {
    "id": "LOOMING_FRUIT",
@@ -13267,7 +14293,11 @@
    "en": "Looming Fruit",
    "cn": "布质果实",
    "color": "shared",
-   "text": "拾取時，使你的最大生命提高 31 點。"
+   "text": "拾取時，使你的最大生命提高 31 點。",
+   "aliases": [
+    "布質果實",
+    "织机之果"
+   ]
   },
   {
    "id": "DELICATE_FROND",
@@ -13276,7 +14306,11 @@
    "en": "Delicate Frond",
    "cn": "娇嫩蕨草",
    "color": "shared",
-   "text": "每場戰鬥開始時，以隨機藥水填滿所有空的藥水欄位。"
+   "text": "每場戰鬥開始時，以隨機藥水填滿所有空的藥水欄位。",
+   "aliases": [
+    "嬌嫩蕨草",
+    "纤细叶片"
+   ]
   },
   {
    "id": "YUMMY_COOKIE",
@@ -13303,7 +14337,11 @@
    "en": "Leafy Poultice",
    "cn": "树叶药膏",
    "color": "shared",
-   "text": "拾取時，轉化你的 1 張打擊和 1 張防禦，並失去 12 點最大生命。"
+   "text": "拾取時，轉化你的 1 張打擊和 1 張防禦，並失去 12 點最大生命。",
+   "aliases": [
+    "樹葉藥膏",
+    "叶片膏药"
+   ]
   },
   {
    "id": "PHIAL_HOLSTER",
@@ -13312,7 +14350,11 @@
    "en": "Phial Holster",
    "cn": "药瓶皮套",
    "color": "shared",
-   "text": "拾取時，獲得 1 個藥水欄位，並取得 2 瓶隨機藥水。"
+   "text": "拾取時，獲得 1 個藥水欄位，並取得 2 瓶隨機藥水。",
+   "aliases": [
+    "藥瓶皮套",
+    "药瓶套"
+   ]
   },
   {
    "id": "BLOOD_SOAKED_ROSE",
@@ -13375,7 +14417,11 @@
    "en": "Fishing Rod",
    "cn": "钓鱼竿",
    "color": "shared",
-   "text": "每經過 3 場普通戰鬥，就升級你牌組中的一張隨機卡牌。"
+   "text": "每經過 3 場普通戰鬥，就升級你牌組中的一張隨機卡牌。",
+   "aliases": [
+    "釣魚竿",
+    "钓竿"
+   ]
   },
   {
    "id": "SAI",
@@ -13393,7 +14439,11 @@
    "en": "Lead Paperweight",
    "cn": "铅制镇纸",
    "color": "shared",
-   "text": "拾取時，從 2 張無色牌中選擇 1 張加入你的牌組。"
+   "text": "拾取時，從 2 張無色牌中選擇 1 張加入你的牌組。",
+   "aliases": [
+    "鉛製鎮紙",
+    "铅制纸镇"
+   ]
   },
   {
    "id": "ALCHEMICAL_COFFER",
@@ -13402,7 +14452,11 @@
    "en": "Alchemical Coffer",
    "cn": "炼金箱",
    "color": "shared",
-   "text": "拾取時，獲得 4 個藥水欄位，並以隨機藥水填滿。"
+   "text": "拾取時，獲得 4 個藥水欄位，並以隨機藥水填滿。",
+   "aliases": [
+    "鍊金箱",
+    "炼金宝匣"
+   ]
   },
   {
    "id": "IRON_CLUB",
@@ -13420,7 +14474,11 @@
    "en": "Diamond Diadem",
    "cn": "钻石头冠",
    "color": "shared",
-   "text": "每場戰鬥開始時，擁有 20 點格擋。你的第 2 回合開始時不會移除你的格擋。"
+   "text": "每場戰鬥開始時，擁有 20 點格擋。你的第 2 回合開始時不會移除你的格擋。",
+   "aliases": [
+    "鑽石頭冠",
+    "钻石冠冕"
+   ]
   },
   {
    "id": "ECTOPLASM",
@@ -13429,7 +14487,11 @@
    "en": "Ectoplasm",
    "cn": "灵体外质",
    "color": "shared",
-   "text": "你無法再獲得金幣。每回合開始時，獲得 1 能量。"
+   "text": "你無法再獲得金幣。每回合開始時，獲得 1 能量。",
+   "aliases": [
+    "靈體外質",
+    "灵质"
+   ]
   },
   {
    "id": "MUSIC_BOX",
@@ -13456,7 +14518,10 @@
    "en": "Throwing Axe",
    "cn": "投斧",
    "color": "shared",
-   "text": "每場戰鬥中你打出的第一張牌會額外打出一次。"
+   "text": "每場戰鬥中你打出的第一張牌會額外打出一次。",
+   "aliases": [
+    "飞斧"
+   ]
   },
   {
    "id": "POMANDER",
@@ -13474,7 +14539,11 @@
    "en": "Precarious Shears",
    "cn": "松动羊毛剪",
    "color": "shared",
-   "text": "拾取時，從你的牌組中移除 2 張牌，並失去 16 點生命。"
+   "text": "拾取時，從你的牌組中移除 2 張牌，並失去 16 點生命。",
+   "aliases": [
+    "鬆動羊毛剪",
+    "松动大剪"
+   ]
   },
   {
    "id": "SEAL_OF_GOLD",
@@ -13483,7 +14552,11 @@
    "en": "Seal of Gold",
    "cn": "黄金印",
    "color": "shared",
-   "text": "在你的回合開始時，花費 3 枚金幣，獲得 1 能量。"
+   "text": "在你的回合開始時，花費 3 枚金幣，獲得 1 能量。",
+   "aliases": [
+    "黃金印",
+    "黄金印记"
+   ]
   },
   {
    "id": "GOLDEN_PEARL",
@@ -13492,7 +14565,10 @@
    "en": "Golden Pearl",
    "cn": "金色珍珠",
    "color": "shared",
-   "text": "拾取時，獲得 150 枚金幣。"
+   "text": "拾取時，獲得 150 枚金幣。",
+   "aliases": [
+    "黄金珍珠"
+   ]
   },
   {
    "id": "GOLDEN_COMPASS",
@@ -13519,7 +14595,11 @@
    "en": "Venerable Tea Set???",
    "cn": "古茶具套装？？？",
    "color": "shared",
-   "text": "每當你進入休息處時，下一場戰鬥開始時額外獲得 1 能量。"
+   "text": "每當你進入休息處時，下一場戰鬥開始時額外獲得 1 能量。",
+   "aliases": [
+    "古茶具套裝？？？",
+    "古老茶具组？？？"
+   ]
   },
   {
    "id": "FAKE_MERCHANTS_RUG",
@@ -13537,7 +14617,11 @@
    "en": "The Chosen Cheese",
    "cn": "天选芝士",
    "color": "shared",
-   "text": "戰鬥結束時，獲得 1 點最大生命。"
+   "text": "戰鬥結束時，獲得 1 點最大生命。",
+   "aliases": [
+    "天選芝士",
+    "天选起司"
+   ]
   },
   {
    "id": "FAKE_ORICHALCUM",
@@ -13555,7 +14639,11 @@
    "en": "Maw Bank",
    "cn": "巨口储蓄罐",
    "color": "shared",
-   "text": "每當你爬上一層樓，就獲得 12 枚金幣。你在商店花費任何金幣後，此效果就不再生效。"
+   "text": "每當你爬上一層樓，就獲得 12 枚金幣。你在商店花費任何金幣後，此效果就不再生效。",
+   "aliases": [
+    "巨口儲蓄罐",
+    "巨口扑满"
+   ]
   },
   {
    "id": "BIG_MUSHROOM",
@@ -13600,7 +14688,11 @@
    "en": "Lee's Waffle???",
    "cn": "李家华夫饼？？？",
    "color": "shared",
-   "text": "拾取時，恢復 10% 的生命。"
+   "text": "拾取時，恢復 10% 的生命。",
+   "aliases": [
+    "李家華夫餅？？？",
+    "李家松饼？？？"
+   ]
   },
   {
    "id": "HISTORY_COURSE",
@@ -13627,7 +14719,11 @@
    "en": "Sword of Jade",
    "cn": "玉之剑",
    "color": "shared",
-   "text": "每場戰鬥開始時，獲得 3 層力量。"
+   "text": "每場戰鬥開始時，獲得 3 層力量。",
+   "aliases": [
+    "玉之劍",
+    "玉剑"
+   ]
   },
   {
    "id": "ROYAL_POISON",
@@ -13636,7 +14732,10 @@
    "en": "Royal Poison",
    "cn": "王室猛毒",
    "color": "shared",
-   "text": "每場戰鬥開始時，失去 4 點生命。"
+   "text": "每場戰鬥開始時，失去 4 點生命。",
+   "aliases": [
+    "王室毒药"
+   ]
   },
   {
    "id": "FAKE_SNECKO_EYE",
@@ -13654,7 +14753,11 @@
    "en": "Byrdpip",
    "cn": "异鸟宝宝",
    "color": "shared",
-   "text": "拾取時，獲得異鳥俯衝卡牌。一隻異鳥雛鳥會陪你戰鬥。"
+   "text": "拾取時，獲得異鳥俯衝卡牌。一隻異鳥雛鳥會陪你戰鬥。",
+   "aliases": [
+    "異鳥寶寶",
+    "异鸟雏鸟"
+   ]
   },
   {
    "id": "THE_BOOT",
@@ -13708,7 +14811,10 @@
    "en": "Mr. Struggles",
    "cn": "抱抱先生",
    "color": "shared",
-   "text": "在你的回合開始時，對所有敵人造成與回合數等量的傷害。"
+   "text": "在你的回合開始時，對所有敵人造成與回合數等量的傷害。",
+   "aliases": [
+    "苦斗先生"
+   ]
   },
   {
    "id": "FRESNEL_LENS",
@@ -13726,7 +14832,11 @@
    "en": "Wongo's Mystery Ticket",
    "cn": "旺购神秘券",
    "color": "shared",
-   "text": "經過 5 場戰鬥後，獲得 3 件隨機遺物。"
+   "text": "經過 5 場戰鬥後，獲得 3 件隨機遺物。",
+   "aliases": [
+    "旺購神祕券",
+    "万戈的神秘票券"
+   ]
   },
   {
    "id": "WONGO_CUSTOMER_APPRECIATION_BADGE",
@@ -13735,7 +14845,11 @@
    "en": "Wongo Customer Appreciation Badge",
    "cn": "旺购客户感恩徽章",
    "color": "shared",
-   "text": "沒有任何作用。"
+   "text": "沒有任何作用。",
+   "aliases": [
+    "旺購客戶感恩徽章",
+    "万戈顾客感谢徽章"
+   ]
   },
   {
    "id": "FAKE_BLOOD_VIAL",
@@ -13753,7 +14867,11 @@
    "en": "Forgotten Soul",
    "cn": "遗忘之魂",
    "color": "shared",
-   "text": "每當你消耗一張牌時，對一名隨機敵人造成 1 點傷害。"
+   "text": "每當你消耗一張牌時，對一名隨機敵人造成 1 點傷害。",
+   "aliases": [
+    "遺忘之魂",
+    "被遗忘之魂"
+   ]
   },
   {
    "id": "BING_BONG",
@@ -13798,7 +14916,11 @@
    "en": "Daughter of the Wind",
    "cn": "风的女儿",
    "color": "shared",
-   "text": "每當你打出一張攻擊牌時，獲得 1 點格擋。"
+   "text": "每當你打出一張攻擊牌時，獲得 1 點格擋。",
+   "aliases": [
+    "風的女兒",
+    "风之女儿"
+   ]
   },
   {
    "id": "EMBER_TEA",
