@@ -60,6 +60,8 @@ select{width:100%;height:42px;padding:0 12px}
 .pill{display:inline-flex;padding:4px 10px;margin:3px;color:var(--gold)}
 .pick{padding:25px 28px}
 #drop{margin:22px 0 18px;padding:27px;gap:20px;border-radius:12px;border:1px dashed #5f9c9c;background:radial-gradient(circle at 8% 60%,#26525566,transparent 48%),#152c36}
+#drop.deckUpload{margin:0 0 20px;padding:20px 24px}
+#drop.deckUpload button{min-height:46px;font-size:16px}
 #drop.hover{border-color:#fff;background:#254357}
 .art{width:62px;height:62px;border:1px solid #578f8a70;background:#21444b;border-radius:50%;display:grid;place-items:center;color:#92e1cb}
 .art .icon{width:34px;height:34px}
@@ -85,7 +87,7 @@ summary{color:var(--green);font-size:13px;margin-top:3px}
 article,.entry{border:1px solid #34455b;border-radius:10px;background:#101b2b;padding:15px}
 .candidate{display:flex;flex-direction:column;gap:10px}
 .best{border-color:#bf9e65;background:linear-gradient(#392f25,#18212c)}
-.cardName{color:var(--cream);font-size:18px;font-weight:700;align-self:start;padding:0;background:none;border:0;white-space:normal}
+.cardName{display:block;text-align:left;max-width:100%;overflow-wrap:anywhere;color:var(--cream);font-size:18px;font-weight:700;align-self:start;padding:0;background:none;border:0;white-space:normal}
 article p,.row p,details p,dialog p{font-size:14px;margin:7px 0;color:#bccbde;white-space:pre-line}
 .reasons{font-size:13px;color:#93d8c8;margin-bottom:auto}
 .reasons div{padding:4px 0}
@@ -117,6 +119,7 @@ nav .icon{display:none}.wrap{width:93%}.sky{background-position:64% center}.sky 
 aside{display:block}.inventory{display:none}aside .panel{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:14px}
 aside .head,.hp,.meter{grid-column:span 2}.field{margin:4px 0}.heroes{gap:4px}.heroes .icon{width:23px;height:23px}.heroes button{height:38px}
 .field[for=style]{grid-column:2;grid-row:2}.switch{grid-row:5}.switch button{font-size:12px}aside select{height:38px}.meter{margin:0}.head h2{font-size:17px}
+#drop.deckUpload{padding:14px;margin-bottom:14px}
 #drop{flex-direction:column;align-items:start;padding:14px;gap:13px;margin:14px 0}#drop button{width:100%;padding:7px}#drop p{font-size:13px}
 .empty{min-height:100px;font-size:12px;padding:6px}.verdict{font-size:13px}.slots{gap:6px}.upgrade,.row{gap:9px}.rank{min-width:26px;font-size:19px}.upgrade button{padding:7px}
 dialog{padding:16px}.actions{flex-wrap:wrap}.filters input:not([type=checkbox]){flex-basis:100%}
@@ -139,3 +142,24 @@ aside .panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #review h3{font-size:16px;color:var(--gold)}
 .notice{background:#152d35;border:1px solid #34585e;border-radius:8px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#c0e8dc}
 .panel>.notice{margin:14px 0}
+.cardName span,.verdict b span,.entry h3 span{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.cardName span,.entry h3 span{color:#d1dbe9;font-size:.92em;font-weight:500}
+.entry h3{overflow-wrap:anywhere}
+.entry.selected{border-color:var(--gold);background:#242e37}
+.pill{white-space:normal;max-width:100%}
+dialog[open]:has(#batch){display:flex;flex-direction:column;max-height:90dvh}
+dialog:has(#batch) #list{overflow:auto;min-height:100px;overscroll-behavior:contain;scrollbar-gutter:stable}
+dialog:has(#batch) #matches{margin:0 0 10px}
+.quantity,#batch{display:flex;align-items:center;gap:10px}
+.quantity button{width:35px;height:35px;padding:0;font-size:19px}
+.quantity b{color:var(--gold);min-width:14px;text-align:center}
+#batch{border-top:1px solid var(--line);padding-top:14px;margin-top:12px;flex-wrap:wrap}
+#batch .primary{margin-left:auto}
+#batch input{accent-color:var(--green)}
+@media(max-width:625px){
+  dialog:has(#batch) .filters{margin:10px 0}
+  dialog:has(#batch) .entry .head{flex-wrap:wrap}
+  #batch{font-size:14px;gap:8px}
+  #batch .primary{padding:10px}
+  .quantity button{height:40px;width:40px}
+}

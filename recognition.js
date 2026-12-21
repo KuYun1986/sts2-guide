@@ -1,5 +1,5 @@
 import {scanHUD} from './vision.js'
-import {canUpgrade} from './engine.js'
+import {canUpgrade} from './engine.js?v=4'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
   if(Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<3)return false
