@@ -1,8 +1,8 @@
-import {styles,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js'
-import {normalize,analyze,mergeDeck,recognize} from './recognition.js'
+import {styles,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=4'
+import {normalize,analyze,mergeDeck,recognize} from './recognition.js?v=4'
 import {icon} from './icons.js'
 const $=q=>document.querySelector(q)
-const db=await fetch('./data.json').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
+const db=await fetch('./data.json?v=4').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
 const {cards,relics,start,evaluate}=createEngine(db)
 const heroes=['ironclad','silent','defect','regent','necrobinder']
 const labels={...Object.fromEntries(db.heroes.map(h=>[h.id,h.name])),shared:'共用',colorless:'無色',event:'事件',curse:'詛咒',token:'衍生',status:'狀態',quest:'任務'}
@@ -51,16 +51,16 @@ function sidebar(){
     <section class="panel inventory"><div class="head"><h2>${icon('deck')}目前牌組 <small>${s.deck.length}</small></h2><a href="#deck">管理 ›</a></div>
     <div class="counts">${['攻擊','技能','能力'].map(t=>t+' '+s.deck.filter(e=>cards.get(e.id).type===t).length).join('　')}</div>
     <div class="head"><h2>${icon('relics')}持有遺物 <small>${s.relics.length}</small></h2>${button('addRelic','＋ 新增','link')}</div>
-    ${s.relics.map(id=>button('info '+id,relics.get(id).name,'pill')).join('')}</section></aside>`
+    ${s.relics.map(id=>button('info '+id,name(relics.get(id)),'pill')).join('')}</section></aside>`
 }
 function meta(c,plus=false){
   const energy=cost(c,plus)
   return `<small>${[labels[c.color],c.rarity,c.type,c.type&&energy!=null&&energy!==-1?energy+' 費':'',c.stars?'★ '+c.stars:'',c.team?'多人限定':''].filter(Boolean).join(' · ')}</small>`
 }
-function name(c,plus=false){
-  if(!c.type)return c.name
+function name(c,plus=false,markup=false){
   const mark=plus?'＋':''
-  return c.name+mark+'（'+c.cn+mark+'）'
+  const cn='（'+c.cn+mark+'）'
+  return c.name+mark+(markup?`<span lang="zh-Hans">${cn}</span>`:cn)
 }
 function reasons(r){return `<div class="reasons">${r.reasons.map(({n,why})=>`<div class="${n<0?'warn':''}">${why}</div>`).join('')}</div>`}
 function slotView(item,i,advice){
@@ -70,7 +70,7 @@ function slotView(item,i,advice){
   const best=!advice.skip&&advice.results[0]===r
   return `<article class="candidate ${best?'best':''}">
     <div class="head"><b>${best?'首選 · ':''}${score} 分</b>${button('removeOffer '+i,'×','link','aria-label="移除候選牌"')}</div>
-    ${button('offer '+i,name(c,plus),'cardName','title="更換卡牌"')}${meta(c,plus)}
+    ${button('offer '+i,name(c,plus,true),'cardName','title="更換卡牌"')}${meta(c,plus)}
     <p>${describe(c,plus)}</p>${reasons(r)}
     ${canUpgrade(c)&&!autoUpgrade(c,state)?button('toggleOffer '+i,plus?'改為未升級':'標為已升級','link'):''}
     ${blocked?'':button('take '+i,'加入牌組',best?'primary':'')}</article>`
@@ -84,17 +84,23 @@ function camp(){
   <details><summary>比較效果</summary>${compare(c)}</details></div>
   ${button('upgrade '+index,'升級 ＋')}</div>`).join('')||'<p>目前沒有可升級的卡牌。</p>'}</section>`
 }
+function uploadPanel(forDeck=false){
+  return `<div id="drop" class="${forDeck?'deckUpload':''}">
+    <div class="art">${icon('scan')}</div>
+    <div><h3>${forDeck?'從遊戲截圖匯入牌組':'辨識選牌、牌組與冒險狀態'}</h3>
+      <p>${forDeck?'請保留頂部狀態列。':''}拖曳圖片到這裡，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上</p></div>
+    ${button('upload',icon('upload')+(forDeck?'上傳牌組截圖':'上傳截圖'),'primary')}
+  </div>`
+}
 function pick(){
   const advice=evaluate(state)
   const top=advice.results[0]
   return `<section class="panel pick"><div class="head"><h2>${icon('pick')}本次選牌</h2>
     ${top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
-    <div id="drop"><div class="art">${icon('scan')}</div>
-    <div><h3>辨識選牌、牌組與冒險狀態</h3><p>拖曳圖片到這裡，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上</p></div>
-    ${button('upload',icon('upload')+'上傳截圖','primary')}</div>
+    ${uploadPanel()}
     <div class="divider">${top?'候選卡牌':'或手動選擇卡牌'}</div>
     <div class="slots ${top?'filled':''}">${state.offers.map((item,i)=>slotView(item,i,advice)).join('')}</div>
-    <div class="verdict">${icon('star')}${top?`<b>${advice.skip?'建議跳過本次獎勵':'建議選擇 '+name(top.c,top.plus)}</b>${button('clear','跳過本次','link')}`:'加入候選牌後，將自動分析搭配與優先順序。'}</div>
+    <div class="verdict">${icon('star')}${top?`<b>${advice.skip?'建議跳過本次獎勵':'建議選擇 '+name(top.c,top.plus,true)}</b>${button('clear','跳過本次','link')}`:'加入候選牌後，將自動分析搭配與優先順序。'}</div>
   </section>${camp()}`
 }
 function compare(c){
@@ -108,11 +114,10 @@ function deck(){
     groups.get(key).count++
   })
   return `<section class="panel"><div class="head"><h2>${icon('deck')}卡牌 · ${state.deck.length}</h2>${button('addCard','＋ 新增卡牌','primary')}</div>
-  <div class="notice">貼上牌組截圖，保留頂部狀態列。${button('upload','匯入截圖','link')}</div>
   ${Array.from(groups.values(),({c,plus,count,i})=>`<div class="row"><div><b>${name(c,plus)} × ${count}</b>${meta(c,plus)}<p>${describe(c,plus)}</p></div>
   <div class="actions">${canUpgrade(c)?button('upgrade '+i,plus?'還原':'升級'):''}${button('copy '+i,'＋','','aria-label="增加一張"')}${button('delete '+i,'−','','aria-label="移除一張"')}</div></div>`).join('')||'<p>尚無卡牌</p>'}</section>
   <section class="panel"><div class="head"><h2>${icon('relics')}持有遺物</h2>${button('addRelic','＋ 新增遺物')}</div>
-  ${state.relics.map(id=>`<div class="row"><div><b>${relics.get(id).name}</b><p>${relics.get(id).text}</p></div>${button('deleteRelic '+id,'移除')}</div>`).join('')||'<p>尚無遺物</p>'}</section>${camp()}`
+  ${state.relics.map(id=>`<div class="row"><div><b>${name(relics.get(id))}</b><p>${relics.get(id).text}</p></div>${button('deleteRelic '+id,'移除')}</div>`).join('')||'<p>尚無遺物</p>'}</section>${camp()}`
 }
 function render(){
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'pick'
@@ -123,7 +128,7 @@ function render(){
     searchMode=page
     $('#app').innerHTML=`<section class="panel">${filters()}</section>`
     list()
-  }else $('#app').innerHTML=`<div class="layout">${sidebar()}<div class="content">${undo?'<div class="notice">已更新冒險紀錄'+button('undo','復原這次匯入','link')+'</div>':''}${page==='pick'?pick():deck()}</div></div>`
+  }else $('#app').innerHTML=`${page==='deck'?uploadPanel(true):''}<div class="layout">${sidebar()}<div class="content">${undo?'<div class="notice">已更新冒險紀錄'+button('undo','復原這次匯入','link')+'</div>':''}${page==='pick'?pick():deck()}</div></div>`
 }
 function filters(){
   const isCard=['cards','offer','addCard'].includes(searchMode)
@@ -131,26 +136,55 @@ function filters(){
   <input id="search" placeholder="搜尋繁簡名稱、英文或效果" aria-label="搜尋">
   <select aria-label="職業篩選" id="pool"><option value="">所有職業</option>${options([...heroes,...(isCard?['colorless','event','token','curse','status','quest']:['shared'])],searchMode==='offer'?state.hero:'')}</select>
   <select aria-label="類型篩選" id="type"><option value="">所有類型</option>${options([...new Set((isCard?db.cards:db.relics).map(c=>c.type||c.rarity))])}</select></div>
-  <p id="matches"></p><div id="list"></div>`
+  <p id="matches"></p><div id="list"></div>${searchMode==='addCard'?`<div id="batch">
+  <label><input id="selectedOnly" type="checkbox"> 只看已選</label>
+  ${button('clearBatch','清空','link')}
+  ${button('addBatch','加入牌組（0 張）','primary','disabled aria-live="polite"')}</div>`:''}`
+}
+const pendingCards=new Map()
+function quantityControl(c){
+  const qty=pendingCards.get(c.id)||0
+  return `<div class="quantity">
+    ${button('decrease '+c.id,'−','',`aria-label="減少${c.name}" ${qty?'':'disabled'}`)}
+    <b>${qty}</b>
+    ${button('increase '+c.id,'＋','',`aria-label="增加${c.name}"`)}
+  </div>`
+}
+function changeQuantity(id,delta,target){
+  const qty=(pendingCards.get(id)||0)+delta
+  if(qty>0)pendingCards.set(id,qty)
+  else pendingCards.delete(id)
+  const total=[...pendingCards.values()].reduce((a,b)=>a+b,0)
+  const submit=$('[data-do="addBatch"]')
+  submit.textContent='加入牌組（'+total+' 張）'
+  submit.disabled=!total
+  if(qty===0&&$('#selectedOnly').checked)return list()
+  const entry=target.closest('.entry')
+  entry.classList.toggle('selected',qty>0)
+  entry.querySelector('.quantity b').textContent=qty
+  entry.querySelector('.quantity button').disabled=!qty
 }
 function list(limit=36){
   const pool=$('#pool').value,type=$('#type').value,q=normalize($('#search').value)
   const isCard=['cards','offer','addCard'].includes(searchMode)
-  const all=(isCard?db.cards:db.relics).filter(c=>(!pool||pool===c.color)&&(!type||type===(c.type||c.rarity))&&
+  const selectedOnly=searchMode==='addCard'&&$('#selectedOnly').checked
+  const all=(isCard?db.cards:db.relics).filter(c=>selectedOnly?pendingCards.has(c.id):(!pool||pool===c.color)&&(!type||type===(c.type||c.rarity))&&
     (!q||normalize([c.name,c.cn,c.en,...(c.aliases||[]),describe(c),c.improved].join(' ')).includes(q))&&
     (searchMode!=='offer'||state.team||!c.team))
-  $('#matches').textContent=all.length?'找到 '+all.length+' 筆':'沒有相符項目，請調整篩選條件。'
+  if(limit===36)$('#list').scrollTop=0
+  $('#matches').textContent=selectedOnly&&!all.length?'還沒選卡，請取消「只看已選」繼續挑選。':all.length?'找到 '+all.length+' 筆':'沒有相符項目，請調整篩選條件。'
   $('#list').innerHTML=all.slice(0,limit).map(c=>{
     const owned=!isCard&&state.relics.includes(c.id)
-    const action=button('select '+c.id,owned?'已持有':searchMode==='offer'?'選擇':isCard?'＋ 牌組':'＋ 遺物','',owned?'disabled':'')
-    return `<article class="entry"><div class="head"><h3 class="${c.color}">${name(c)}</h3>${action}</div>
+    const action=searchMode==='addCard'?quantityControl(c):button('select '+c.id,owned?'已持有':searchMode==='offer'?'選擇':isCard?'＋ 牌組':'＋ 遺物','',owned?'disabled':'')
+    return `<article class="entry${searchMode==='addCard'&&pendingCards.has(c.id)?' selected':''}"><div class="head"><h3 class="${c.color}">${name(c,false,true)}</h3>${action}</div>
       ${meta(c)}<p>${describe(c)}</p>
       ${isCard&&canUpgrade(c)?`<details><summary>升級效果</summary>${meta(c,true)}<p>${describe(c,true)}</p></details>`:''}</article>`
   }).join('')+(all.length>limit?button('more '+(limit+36),'顯示更多','more'):'')
 }
 function openList(mode,n){
   searchMode=mode;slot=n
-  show(({offer:'選擇候選牌',addCard:'新增持有卡牌',addRelic:'新增持有遺物'})[mode],filters())
+  pendingCards.clear()
+  show(({offer:'選擇候選牌',addCard:'新增卡牌 · 可多選',addRelic:'新增持有遺物'})[mode],filters())
   list()
   $('#search').focus()
 }
@@ -219,7 +253,7 @@ function review(){
   $('#review').innerHTML=`<h3>${labels[hero]} · ${summary[mode]}</h3>
     ${hero!==state.hero?'<p class="warn">將切換到辨識出的職業，保留目前職業的紀錄。</p>':''}
     <div class="scanGrid">${fields.join('')}</div>
-    ${found.length?'<b>遺物</b><div class="scanGrid">'+found.map((h,i)=>target.relics.includes(h.id)?`<small>${relics.get(h.id).name}（已持有）</small>`:check('relic'+i,relics.get(h.id).name+(h.uncertain?'（待確認）':''),!h.uncertain)).join('')+'</div>':''}
+    ${found.length?'<b>遺物</b><div class="scanGrid">'+found.map((h,i)=>target.relics.includes(h.id)?`<small>${name(relics.get(h.id))}（已持有）</small>`:check('relic'+i,name(relics.get(h.id))+(h.uncertain?'（待確認）':''),!h.uncertain)).join('')+'</div>':''}
     ${mode==='status'?'':`<b>辨識到 ${hits.length} 張牌</b><div class="scanGrid">${groups.map((h,i)=>check('card'+i,name(cards.get(h.id),h.plus)+(h.count>1?' × '+h.count:'')+(h.uncertain?'（待確認）':''),!h.uncertain&&(mode!=='offer'||hits.length<=3))).join('')}</div>`}
     ${!hits.length&&!found.length&&!hp&&!act&&team==null?'<p>尚未找到可套用的資訊。請保留頂部狀態列，或展開修正辨識文字。</p>':''}`
 }
@@ -262,13 +296,30 @@ document.addEventListener('click',e=>{
     case 'act':s.act=n+1;break
     case 'team':s.team=!!n;break
     case 'offer':case 'addCard':case 'addRelic':return openList(action,n)
-    case 'info':return show(relics.get(arg).name,`<p>${relics.get(arg).text}</p>${button('deleteRelic '+arg,'移除此遺物')}`)
+    case 'info':return show(name(relics.get(arg)),`<p>${relics.get(arg).text}</p>${button('deleteRelic '+arg,'移除此遺物')}`)
     case 'more':return list(n)
+    case 'increase':case 'decrease':return changeQuantity(arg,action==='increase'?1:-1,target)
+    case 'clearBatch':
+      pendingCards.clear()
+      $('#batch .primary').textContent='加入牌組（0 張）'
+      $('#batch .primary').disabled=true
+      if($('#selectedOnly').checked)return $('#selectedOnly').click()
+      return list()
+    case 'addBatch':{
+      const before=s.deck.length
+      for(const [id,qty] of pendingCards){
+        for(let i=0;i<qty;i++)s.deck.push({id,plus:false})
+      }
+      toast('已加入 '+pendingCards.size+' 種卡牌，共 '+(s.deck.length-before)+' 張')
+      pendingCards.clear()
+      modal.close()
+      break
+    }
     case 'select':
       if(searchMode==='offer')s.offers[slot]={id:arg,plus:false}
       else if(['addRelic','relics'].includes(searchMode)){
         if(!s.relics.includes(arg))s.relics.push(arg)
-        toast('已加入 '+relics.get(arg).name)
+        toast('已加入 '+name(relics.get(arg)))
       }else{
         s.deck.push({id:arg,plus:false})
         toast('已加入 '+name(cards.get(arg)))
@@ -316,6 +367,10 @@ document.addEventListener('change',e=>{
   if(id==='purpose'||id==='keep')review()
   if(id==='lang')runOCR()
   if(id==='file'&&file.files[0]){showScan(file.files[0]);file.value=''}
+  if(id==='selectedOnly'){
+    for(const field of document.querySelectorAll('#modal .filters input,#modal .filters select'))field.disabled=e.target.checked
+    list()
+  }
   if(['pool','type'].includes(id))list()
   if(id==='style'){state.style=value;update()}
   if(['hp','max'].includes(id)){

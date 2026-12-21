@@ -17,8 +17,80 @@ for(const width of [320,390,768,1024,1360]){
     await p.click('nav a[href="#'+page+'"]')
     await p.waitForFunction(page=>location.hash==='#'+page&&document.querySelector('.current').hash===location.hash,page)
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),page+' '+width)
+    if(page==='cards'||page==='relics'){
+      const [query,expected]=page==='cards'?['痛击','猛擊（痛击）']:['燃烧之血','燃燒之血（燃烧之血）']
+      await p.fill('#search',query)
+      assert((await p.locator('.entry h3').allTextContents()).includes(expected))
+    }
+    if(page==='deck'){
+      const upload=p.getByRole('button',{name:'上傳牌組截圖'})
+      const box=await upload.boundingBox()
+      assert(box&&box.y>=0&&box.y+box.height<=568,'上傳按鈕應在首屏 '+width)
+      const [chooser]=await Promise.all([p.waitForEvent('filechooser'),upload.click()])
+      assert.equal(await chooser.element().getAttribute('id'),'file')
+    }
   }
 }
+await p.click('nav a[href="#deck"]')
+await p.setViewportSize({width:360,height:740})
+await act('addCard')
+await p.fill('#search','痛击')
+await act('increase BASH')
+await act('increase BASH')
+await p.fill('#search','聳肩帶過')
+await act('increase SHRUG_IT_OFF')
+assert(await p.locator('#modal').isVisible())
+assert.equal(await count(),10)
+await p.check('#selectedOnly')
+assert.equal(await p.locator('.entry.selected').count(),2)
+await act('decrease BASH')
+await act('increase SHRUG_IT_OFF')
+assert.equal(await p.innerText('#batch .primary'),'加入牌組（3 張）')
+assert(await p.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth))
+await act('addBatch')
+assert.equal(await count(),13)
+await p.reload()
+await p.waitForSelector('#drop.deckUpload')
+assert.match(await p.innerText('.content'),/聳肩帶過（耸肩无视） × 2/)
+await act('addCard')
+await p.fill('#search','猛擊')
+await act('increase BASH')
+await p.check('#selectedOnly')
+await act('clearBatch')
+assert(await p.isEnabled('#search'))
+assert(await p.isDisabled('#batch .primary'))
+await act('increase BASH')
+await p.keyboard.press('Escape')
+assert.equal(await count(),13)
+p.once('dialog',d=>d.accept())
+await act('reset')
+await p.click('nav a[href="#pick"]')
+await p.waitForSelector('.pick')
+await p.setViewportSize({width:1360,height:900})
+console.log('牌組截圖入口、兩本圖鑑繁簡名稱、多選張數、篩選、清空及取消通過')
+await act('hero regent')
+await p.selectOption('#style','星辰')
+const example=[
+  ['GUIDING_STAR','引路星','引导之星'],
+  ['SUPERMASSIVE','超大質量','超质量体'],
+  ['SOLAR_STRIKE','太陽打擊','太阳打击']
+]
+for(const [i,[id,,cn]] of example.entries()){
+  await act('offer '+i)
+  await p.fill('#search',cn)
+  await act('select '+id)
+}
+for(const width of [320,390,1051,1360]){
+  await p.setViewportSize({width,height:900})
+  assert.deepEqual(await p.locator('.cardName').allTextContents(),example.map(([,tw,cn])=>tw+'（'+cn+'）'))
+  assert.equal(await p.textContent('.verdict b'),'建議選擇 引路星（引导之星）')
+  assert.equal(await p.locator('.cardName span:visible,.verdict b span:visible').count(),4)
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+}
+await act('toggleOffer 0')
+assert.equal(await p.textContent('.cardName'),'引路星＋（引导之星＋）')
+await act('clear')
+console.log('儲君三張候選牌、推薦與升級後繁簡名稱通過')
 for(const id of ['silent','defect','regent','necrobinder','ironclad']){
   await act('hero '+id)
   await act('demo')
@@ -116,7 +188,11 @@ const makeDeckImage=(simplified=false)=>p.evaluate(simplified=>{
 const deckImage=await makeDeckImage()
 const input={name:'deck.png',mimeType:'image/png',buffer:Buffer.from(deckImage,'base64')}
 async function scan(screenshot){
-  await p.setInputFiles('#file',screenshot)
+  if(await p.locator('#drop.deckUpload').count()){
+    const [chooser]=await Promise.all([p.waitForEvent('filechooser'),act('upload')])
+    await chooser.setFiles(screenshot)
+    assert.equal(await p.inputValue('#purpose'),'merge')
+  }else await p.setInputFiles('#file',screenshot)
   await p.waitForFunction(()=>{
     const progress=document.querySelector('#progress')
     return !document.querySelector('#modal').open||/已完成|失敗|逾時/.test(progress?.textContent)
@@ -129,6 +205,8 @@ const simplifiedOffers=await scan({...input,buffer:Buffer.from(await rewardImage
 console.log('簡體選牌',simplifiedOffers)
 for(const label of ['雙重打擊（双重打击）','聳肩帶過（耸肩无视）','燃燒（燃烧）'])assert(simplifiedOffers.includes(label),label)
 await act('close')
+await p.click('nav a[href="#deck"]')
+await p.waitForSelector('#drop.deckUpload')
 const review=await scan(input)
 console.log(review)
 assert.match(review,/合併牌組/)

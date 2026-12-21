@@ -62,6 +62,7 @@ function relicEffect(id,f,c) {
 }
 export function createEngine(db){
   const cards=new Map(db.cards.map(c=>[c.id,c])), relics=new Map(db.relics.map(r=>[r.id,r]))
+  const relicName=id=>relics.get(id).name+'（'+relics.get(id).cn+'）'
   const start=hero=>{
     const h=db.heroes.find(i=>i.id===hero)
     return {hero,style:'均衡',act:1,team:false,hp:h.hp,max:h.hp,deck:h.deck.map(id=>({id,plus:false})),relics:[...h.relics],offers:[null,null,null]}
@@ -91,7 +92,7 @@ export function createEngine(db){
         if(c.rarity==='基本') add(-15,'基礎牌會稀釋牌組')
         const copies=s.deck.filter(e=>e.id===item.id).length
         if(copies) add(-Math.min(20,copies*6),'已有 '+copies+' 張同名牌')
-        if(plus)add(8,bonus?relics.get(egg[c.type]).name+' 讓新牌自動升級':'已升級，可立即發揮')
+        if(plus)add(8,bonus?relicName(egg[c.type])+' 讓新牌自動升級':'已升級，可立即發揮')
       }else{
         if(c.up.cost<c.cost && !s.relics.some(r=>r.endsWith('SNECKO_EYE')))add(17,'耗能從 '+c.cost+' 降至 '+c.up.cost)
         if(c.up.add_innate)add(8,'升級後固有，首回合即可使用')
@@ -118,7 +119,7 @@ export function createEngine(db){
       if(s.team&&(c.team||/盟友|所有玩家|另一名玩家/.test(t)))add(13,'多人戰可搭配隊友')
       for(const id of s.relics){
         const n=relicEffect(id,f,c)
-        if(n)add(n,relics.get(id).name+(n>0?' 可強化這張牌的用途':' 會限制這張牌的發揮'))
+        if(n)add(n,relicName(id)+(n>0?' 可強化這張牌的用途':' 會限制這張牌的發揮'))
       }
       if(!reasons.length)add(0,'目前沒有明顯搭配')
       results.push({index,c,plus,blocked,score:Math.max(0,Math.min(100,score)),reasons:reasons.sort((a,b)=>Math.abs(b.n)-Math.abs(a.n))})
