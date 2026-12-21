@@ -67,6 +67,8 @@ select{width:100%;height:42px;padding:0 12px}
 .art .icon{width:34px;height:34px}
 #drop p{font-size:14px;color:#b1c9d2;margin-top:5px}
 kbd{border-radius:5px;border:1px solid #54717e;padding:1px 5px;font:12px system-ui;color:#dce9f0}
+.captureTips{display:flex;flex-wrap:wrap;gap:4px 18px}
+.captureTips span{white-space:nowrap}
 #drop button{margin-left:auto}
 .divider{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:13px;letter-spacing:1px;margin:21px 0 16px}
 .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
@@ -436,3 +438,9 @@ dialog:has(.expandedCard){width:min(95vw,480px)}
 @media(max-width:700px){
   .handScan{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
 }
+
+#enemyReview{margin:12px 0;padding:12px;background:#101b2b;border-radius:9px}
+#enemyReview .turnFields{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0}
+#enemyReview .enemyLine{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#enemyReview img{height:46px;max-width:100%;object-fit:contain;border-radius:5px}
+#enemyReview input[type=checkbox]{accent-color:var(--green)}
