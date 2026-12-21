@@ -30,6 +30,10 @@ for(const width of [320,390,768,1024,1360]){
       await img.evaluate(el=>el.decode())
       assert(await img.evaluate(el=>el.naturalWidth>0))
     }
+    if(page==='deck'||page==='pick'){
+      const hints=await p.innerText('#drop')
+      assert.match(hints,/Win \+ Shift \+ S 框選截圖\s+Alt \+ PrtSc 擷取目前視窗\s+按 Ctrl \+ V/)
+    }
     if(page==='deck'){
       const upload=p.getByRole('button',{name:'上傳牌組截圖'})
       const box=await upload.boundingBox()
@@ -361,9 +365,9 @@ assert.equal(await p.locator('#pages button').count(),2)
 await act('close')
 assert.equal(await count(),after)
 console.log('連續貼圖、跨頁去重與累加、逐張修正、多檔上傳、移除及取消通過')
+await p.click('nav a[href="#pick"]')
+await p.waitForSelector('#drop:not(.deckUpload)')
 if(process.env.HUD_SCREENSHOT){
-  await p.click('nav a[href="#pick"]')
-  await p.waitForSelector('#drop')
   const status=await scan(process.env.HUD_SCREENSHOT)
   console.log(status)
   for(const word of ['縛亡者','只更新狀態','52/66','禁縛命匣','詛咒珍珠','第 1 章','單人'])assert(status.includes(word),word)
