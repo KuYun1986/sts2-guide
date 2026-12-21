@@ -1,7 +1,7 @@
 import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=9'
 import {routes,builds} from './builds.js?v=8'
 import {styles,recordShopCards,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=8'
-import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=10'
+import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=11'
 import {icon} from './icons.js?v=8'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=8').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
@@ -111,7 +111,7 @@ function camp(){
 function uploadPanel(forDeck=false){
   return `<div id="drop" class="${forDeck?'deckUpload':''}">
     <div class="art">${icon('scan')}</div>
-    <div><h3>${forDeck?'從遊戲截圖匯入牌組':state.combat?'辨識戰鬥手牌 · 可裁切手牌區':state.chapter?'辨識章節獎勵 · 保留三列圖示與名稱':state.shopping?'辨識商店商品、售價與金幣':'辨識選牌、商店與冒險狀態'}</h3>
+    <div><h3>${forDeck?'從遊戲截圖匯入牌組':state.combat?'辨識戰鬥手牌 · 最多 10 張':state.chapter?'辨識章節獎勵 · 保留三列圖示與名稱':state.shopping?'辨識商店商品、售價與金幣':'辨識選牌、商店與冒險狀態'}</h3>
       <p>按 <kbd>Ctrl</kbd> + <kbd>V</kbd> ${forDeck?'可連續貼上多張，也可拖曳或一次選取多張。請保留頂部狀態列。':'直接貼上，或拖曳圖片到這裡。'}</p></div>
     ${button('upload',icon('upload')+(forDeck?'上傳牌組截圖':'上傳截圖'),'primary')}
   </div>`
@@ -542,7 +542,7 @@ function selectFrame(frame){
   $('#artTip').hidden=!frame.visual
   $('#edit summary').textContent=frame.visual?'修正這張圖的牌名與升級':'修正辨識文字'
   if(frame.visual){
-    const {hits}=analyze(frame.text,frame.hud,db,state.hero,'merge',$('#lang').value,frame.visual)
+    const {hits}=analyze(frame.text,frame.hud,db,state.hero,$('#purpose').value==='hand'?'hand':'merge',$('#lang').value,frame.visual)
     $('#raw').value=frame.correction??hits.map(h=>cards.get(h.id).name+(h.plus?'＋':'')).join('\n')
   }else $('#raw').value=frame.text
   $('#raw').disabled=!frame.done
@@ -586,7 +586,8 @@ async function runOCR(){
     }
     message('正在讀取截圖…')
     try{
-      const value=await recognize(frame.file,$('#lang').value,message,signal,$('#contrast').checked)
+      frame.handMode=$('#purpose').value==='hand'
+      const value=await recognize(frame.file,$('#lang').value,message,signal,$('#contrast').checked,frame.handMode)
       if(signal.aborted)return
       Object.assign(frame,value)
     }catch(e){
@@ -604,11 +605,11 @@ async function runOCR(){
 function scanName(h){
   return name(cards.get(h.id),h.plus)+(h.count>1?' × '+h.count:'')+(h.uncertain?'（待確認）':'')
 }
-function scannedCard(h,i,on){
+function scannedCard(h,i,on,hand){
   const c=cards.get(h.id)
   return `<div class="checkCard">
     <label><input type="checkbox" name="card${i}" ${on?'checked':''}>${art(c)}
-      <b id="scanName${i}">${scanName(h)}</b></label>
+      ${hand?`<small>第 ${i+1} 張</small>`:''}<b id="scanName${i}">${scanName(h)}</b></label>
     ${canUpgrade(c)?button('flipScan '+i,h.plus?'還原':'標為已升級','link'):''}</div>`
 }
 function review(){
@@ -638,18 +639,19 @@ function review(){
     scan.stock=marketStock(market,raw,db,scan.hero,$('#lang').value)
   }
   const {hero,hits,hp,act,team,found,mode}=scan
+  $('#preview').classList.toggle('handPreview',mode==='hand'&&current.visual?.aspect<2.6&&current.visual.handArt?.some(h=>h.y>.75))
   const visual=frames.some(f=>f.visual&&f.correction==null)
   const partial=frames.some(f=>f.ocrFailed)
   const target=saved[hero]||start(hero)
   const check=(k,text,on=true)=>`<label><input type="checkbox" name="${k}" ${on?'checked':''}> ${text}</label>`
   const groups=[]
   for(const hit of merchant||chapter?[]:hits){
-    const group=mode==='offer'?null:groups.find(g=>g.id===hit.id&&g.plus===hit.plus&&g.uncertain===hit.uncertain)
+    const group=mode==='offer'||mode==='hand'?null:groups.find(g=>g.id===hit.id&&g.plus===hit.plus&&g.uncertain===hit.uncertain)
     if(group)group.count++
     else groups.push({...hit,count:1})
   }
   checkedScan=groups
-  const summary={hand:'戰鬥手牌 · 只更新本回合，不會加入牌組',chapter:'章節獎勵 · 只匯入候選項目',shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 勾選要一起比較的候選牌',status:'只更新狀態 · 保留牌組與候選牌'}
+  const summary={hand:'戰鬥手牌 · '+hits.length+' / 10 張 · 只更新本回合',chapter:'章節獎勵 · 只匯入候選項目',shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 勾選要一起比較的候選牌',status:'只更新狀態 · 保留牌組與候選牌'}
   const fields=[
     hp?check('life','生命值 '+hp.join('/')):'',
     act?check('chapter','第 '+act+' 章'):'',
@@ -668,8 +670,9 @@ function review(){
       <p>請核對售價。套用後可點商品名稱修正，缺少名稱或售價的商品不計入推薦。</p>
       ${scan.stock.map((item,i)=>`<label class="scanPrice">${art(shopData[item.kind]?.get(item.id))}<span>${stockName(item)}</span><input type="number" min="0" max="99999" data-scan-price="${i}" value="${item.price??''}" placeholder="待補價"></label>`).join('')}
       ${!scan.stock.length?'<p>未辨識到商品。可在下方修正文字，每行輸入「商品名稱 售價」，或套用後手動新增。</p>':''}`:''}
+    ${mode==='hand'?'<small>依畫面從左到右核對，同名牌分開計算。若有遺漏，可在下方修正牌名，每行一張。</small>':''}
     ${partial?'<p class="warn">文字辨識未完成，已保留圖片比對結果。請核對名稱和冒險狀態。</p>':''}
-    ${mode==='status'||merchant||chapter?'':`<b>辨識到 ${hits.length} 張牌</b>${visual?' · 已比對卡圖':''}<div class="scanGrid scanCards">${groups.map((h,i)=>scannedCard(h,i,!h.uncertain)).join('')}</div>`}
+    ${mode==='status'||merchant||chapter?'':`<b>辨識到 ${hits.length} 張牌</b>${visual?' · 已比對卡圖':''}<div class="scanGrid scanCards${mode==='hand'?' handScan':''}">${groups.map((h,i)=>scannedCard(h,i,!h.uncertain,mode==='hand')).join('')}</div>`}
     ${!merchant&&!chapter&&!hits.length&&!found.length&&!hp&&!act&&team==null?'<p>尚未找到可套用的資訊。請保留頂部狀態列，或展開修正辨識文字。</p>':''}`
 }
 function applyScan(){
@@ -688,7 +691,7 @@ function applyScan(){
   if(['offer','shop','chapter','hand'].includes(mode))state.combat=mode==='hand'
   if(mode==='hand'){
     state.chapter=state.shopping=false
-    state.hand=selected
+    if(selected.length)state.hand=selected
   }
   if(mode==='chapter'){
     state.shopping=false
@@ -729,7 +732,7 @@ document.addEventListener('click',e=>{
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入戰鬥截圖或加入手牌。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3><p>預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖或裁切下方整排手牌，最多 10 張。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>進度只儲存在本瀏覽器。重設只影響當前職業。</p>`)
     case 'reset':if(!confirm('要重設'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
@@ -946,6 +949,7 @@ document.addEventListener('change',e=>{
     submit.textContent='加入勾選牌（'+n+'）'
     return
   }
+  if(id==='purpose'&&value==='hand'&&!current.handMode&&!current.edited&&current.correction==null)return retry()
   if(['purpose','keep','sumPages'].includes(id))review()
   if(id==='lang')retry(true)
   if(id==='file'&&file.files[0]){showScan([...file.files]);file.value=''}
