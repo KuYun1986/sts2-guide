@@ -1,0 +1,11 @@
+本工具供非商業遊戲攻略及社群參考。Slay the Spire 2 與遊戲資料 © Mega Crit Games。
+卡牌、遺物和職業資料節錄整理自 Spire Codex，非官方版本，遊戲更新後可能有差異。
+https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/data
+Required Notice: Copyright © 2025-present Peter Lord and Spire Codex contributors.
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+文字辨識使用 Tesseract.js、Tesseract.js-core 及 @tesseract.js-data 的 chi_tra、chi_sim、eng 量化模型。
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+https://github.com/naptha/tessdata
+Apache License 2.0，參閱 ocr/LICENSE.txt 與 ocr/core-LICENSE.txt。
