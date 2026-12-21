@@ -1,5 +1,5 @@
-import {scanHUD} from './vision.js'
-import {canUpgrade} from './engine.js?v=4'
+import {scanHUD,playArea,marketImage} from './vision.js?v=6'
+import {canUpgrade} from './engine.js?v=6'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
   if(Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<3)return false
@@ -93,13 +93,79 @@ function prepare(bitmap,contrast){
   }
   return canvas
 }
+async function readMarket(worker,market,signal,lang){
+  const slots=market.slots||[]
+  for(const slot of slots){
+    signal.throwIfAborted()
+    if(slot.title)slot.label=(await worker.recognize(slot.title)).data.text.trim()
+  }
+  if(slots.length&&lang==='chi_tra+chi_sim'){
+    await worker.reinitialize('chi_sim+chi_tra',1)
+    await worker.setParameters({tessedit_pageseg_mode:'7'})
+    for(const slot of slots){
+      signal.throwIfAborted()
+      if(slot.title)slot.alternate=(await worker.recognize(slot.title)).data.text.trim()
+    }
+  }
+  for(const slot of slots)delete slot.title
+  if(slots.length)await worker.reinitialize('eng',1)
+  await worker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'})
+  async function number(canvas){
+    if(!canvas)return null
+    signal.throwIfAborted()
+    const {data}=await worker.recognize(canvas)
+    const text=data.text.trim()
+    return /^\d{1,5}$/.test(text)&&data.confidence>=65?Number(text):null
+  }
+  const gold=await number(market.gold)
+  for(const slot of slots){
+    slot.price=await number(slot.digits)
+    delete slot.digits
+    if(!slot.price)slot.price=null
+  }
+  return {gold,slots}
+}
+export function marketStock(market,raw,db,hero,lang){
+  if(market?.slots?.length){
+    return market.slots.map(({kind,id,label,alternate,price})=>{
+      if(kind==='card'){
+        const matches=new Set()
+        for(const title of [label,alternate].filter(Boolean)){
+          const hits=matchText(title,db.cards,hero,lang).hits
+          if(hits.length===1&&!hits[0].uncertain)matches.add(hits[0].id)
+        }
+        if(matches.size===1)id=id&&!matches.has(id)?undefined:[...matches][0]
+      }
+      return {kind,id,price}
+    })
+  }
+  const stock=[]
+  for(const line of raw.split('\n')){
+    const m=line.match(/^(.+?)\s*(?:[：:]|\s)\s*(\d{1,5})\s*(?:金幣|金币|G)?$/i)
+    if(!m)continue
+    if(/移除卡牌|移除卡片|刪牌|删牌|card removal/i.test(m[1])){
+      stock.push({kind:'remove',price:+m[2]})
+      continue
+    }
+    for(const kind of ['card','relic','potion']){
+      const [hit]=matchText(m[1],db[kind+'s'],hero,lang).hits
+      if(hit&&!hit.uncertain){
+        stock.push({kind,id:hit.id,price:+m[2]})
+        break
+      }
+    }
+  }
+  return stock
+}
 export async function recognize(file,lang,progress,signal,contrast=true){
   if(!file || !/^image\/(jpeg|png|webp|bmp)$/.test(file.type)||file.size>20000000)throw Error('請使用 20 MB 以內的 PNG、JPEG、WebP 或 BMP 圖片。')
   const bitmap=await createImageBitmap(file)
-  let canvas,hud
+  let canvas,hud,market
   try{
-    canvas=prepare(bitmap,contrast)
-    hud=await scanHUD(bitmap).catch(()=>null)
+    const image=playArea(bitmap)
+    canvas=prepare(image,contrast)
+    hud=await scanHUD(image).catch(()=>null)
+    market=await marketImage(image).catch(()=>null)
   }finally{bitmap.close()}
   signal.throwIfAborted()
   const dir=new URL('ocr/',document.baseURI).href
@@ -116,14 +182,18 @@ export async function recognize(file,lang,progress,signal,contrast=true){
     const lines=data.blocks?.flatMap(b=>b.paragraphs.flatMap(p=>p.lines))||[]
     // Hand cards at the bottom of combat do not represent the whole deck.
     const hand=lines.filter(l=>l.bbox.y0>canvas.height*.76).map(l=>l.text).join('\n')
+    if(market){
+      await worker.setParameters({tessedit_pageseg_mode:'7'})
+      market=await readMarket(worker,market,signal,lang)
+    }
     if(hud){
       await worker.setParameters({tessedit_char_whitelist:'0123456789/',tessedit_pageseg_mode:'7'})
       const header=await worker.recognize(hud.health)
       const hp=parseHP(header.data.text)
       delete hud.health
-      return {text:data.text,hud:{...hud,hp,hand}}
+      return {text:data.text,market,hud:{...hud,hp,hand}}
     }
-    return {text:data.text,hud:null}
+    return {text:data.text,market,hud:null}
   }
   try{
     return await Promise.race([task(),new Promise((_,reject)=>{

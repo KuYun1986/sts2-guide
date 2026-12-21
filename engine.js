@@ -127,5 +127,77 @@ export function createEngine(db){
     results.sort((a,b)=>b.score-a.score)
     return {results,threshold,skip:!upgrade&&results.length>0&&results[0].score<threshold}
   }
-  return {start,evaluate,cards,relics}
+  return {start,evaluate,cards,relics,potions:new Map(db.potions.map(p=>[p.id,p]))}
+}
+
+// Shop utility is relative to saving the gold. Prices already include in-game discounts.
+export function recommendShop(s,engine){
+  const {cards,relics,potions,evaluate}=engine
+  const budget=s.gold,slots=s.relics.includes('SOZU')?0:(s.potionSlots??2)
+  const deck=s.deck.map(e=>cards.get(e.id))
+  const hurt=s.hp/s.max<=.4
+  const items=s.stock||[]
+  const advice=evaluate({...s,offers:items.map(x=>x.kind==='card'&&cards.has(x.id)?{id:x.id,plus:false}:null)})
+  const seen=new Set()
+  const rows=items.map(({id,kind,price},i)=>{
+    const row={i,kind,price,value:0,why:'',blocked:false}
+    const block=why=>({...row,blocked:true,why})
+    const c=({card:cards,relic:relics,potion:potions})[kind]?.get(id)
+    if(kind!=='remove'&&!c)return block('請指定商品名稱')
+    const key=kind+':'+id
+    if(kind!=='potion'&&seen.has(key))return block('清單內已經有這項商品')
+    seen.add(key)
+    if(kind==='card'){
+      const r=advice.results.find(r=>r.index===i)
+      if(r.blocked)return block(r.c.team?'僅限多人模式':'不適合加入牌組')
+      row.value=r.score-advice.threshold+6
+      row.why=r.reasons.slice(0,2).map(r=>r.why).join('，')
+      if(c.id==='ORBIT'){
+        row.value+=hurt?6:18
+        row.why='每消耗 4 能量回復 1 能量，長戰能多打出卡牌'
+      }
+      if(c.id==='THE_GAMBIT'){row.value=-30;row.why='漏防一次就會死亡，風險較高'}
+    }else if(kind==='relic'){
+      if(s.relics.includes(id))return block('已持有')
+      const synergy=deck.reduce((n,c,i)=>n+relicEffect(id,features(c,s.deck[i].plus),c),0)
+      const heal=hurt&&/恢復|最大生命|格擋/.test(c.text)
+      row.value=23+Math.min(25,synergy/2)+(heal?11:0)+(s.act===1?4:0)
+      row.why=synergy>0?'與目前牌組搭配':synergy<0?'可能限制現有牌組':heal?'低血量時有助於生存':'持續效益，請核對遺物效果'
+      if(id==='BREAD'&&hurt){row.value-=16;row.why='低血量時首回合少 2 能量風險高'}
+    }else if(kind==='potion'){
+      if(!slots)return block(s.relics.includes('SOZU')?'添水使你無法取得藥水':'沒有空的藥水欄')
+      const guard=/格擋|生命|虛弱|無實體|敏捷/.test(c.text)
+      const energy=id==='ENERGY_POTION'&&deck.filter(c=>c.cost>=2).length>=2
+      row.value=8+(hurt?(guard?18:5):0)+(energy?6:0)+(s.act===3?4:0)
+      row.why=hurt&&guard?'低血量時可緊急防護':energy?'補足高費牌的能量需求':'一次性戰鬥補給'
+    }else{
+      const curse=deck.findIndex(c=>c.color==='curse'&&!c.keywords.includes('永恆'))
+      const starter=type=>deck.findIndex((c,j)=>c.id.startsWith(type+'_')&&!s.deck[j].plus)
+      const order=deck.filter(c=>c.type==='攻擊').length>deck.length*.4||hurt?['STRIKE','DEFEND']:['DEFEND','STRIKE']
+      row.remove=curse>=0?curse:order.map(starter).find(n=>n>=0)
+      if(row.remove==null)return block('未找到可移除的詛咒或未升級基本打擊、防禦')
+      row.value=curse>=0?48:13+s.act*4
+      const target=deck[row.remove]
+      row.why='移除'+target.name+'（'+target.cn+'），'+(curse>=0?'減少詛咒干擾':'精簡牌組')
+    }
+    if(price!=null)row.value-=price*(s.act===3 ? .035 : .075)
+    return row
+  })
+  // Sparse 0/1 knapsack. Each shop slot can be selected at most once.
+  let plans=[{cost:0,used:0,value:0,picks:[]}]
+  for(const r of rows){
+    if(r.blocked||budget==null||r.value<=0||!Number.isSafeInteger(r.price)||r.price<0)continue
+    const next=[]
+    for(const p of plans){
+      const cost=p.cost+r.price,used=p.used+Number(r.kind==='potion')
+      if(cost<=budget&&used<=slots)next.push({cost,used,value:p.value+r.value,picks:[...p.picks,r.i]})
+    }
+    const best=new Map()
+    plans=plans.concat(next).sort((a,b)=>a.cost-b.cost||b.value-a.value).filter(p=>{
+      if((best.get(p.used)??-1)>=p.value)return false
+      best.set(p.used,p.value)
+      return true
+    })
+  }
+  return {rows,...plans.sort((a,b)=>b.value-a.value||a.cost-b.cost)[0]}
 }
