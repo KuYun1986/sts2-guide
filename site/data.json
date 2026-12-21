@@ -14958,5 +14958,693 @@
    "color": "shared",
    "text": "就是個頭環。"
   }
+ ],
+ "potions": [
+  {
+   "id": "POISON_POTION",
+   "name": "中毒藥水",
+   "rarity": "普通",
+   "en": "Poison Potion",
+   "cn": "毒药水",
+   "color": "silent",
+   "text": "施加 6 層中毒。",
+   "aliases": [
+    "毒藥水",
+    "中毒药水"
+   ]
+  },
+  {
+   "id": "STRENGTH_POTION",
+   "name": "力量藥水",
+   "rarity": "普通",
+   "en": "Strength Potion",
+   "cn": "力量药水",
+   "color": "shared",
+   "text": "獲得 2 層力量。"
+  },
+  {
+   "id": "POTION_OF_DOOM",
+   "name": "惡兆藥水",
+   "rarity": "普通",
+   "en": "Potion of Doom",
+   "cn": "灾厄药水",
+   "color": "necrobinder",
+   "text": "施加 33 層惡兆。",
+   "aliases": [
+    "災厄藥水",
+    "恶兆药水"
+   ]
+  },
+  {
+   "id": "SKILL_POTION",
+   "name": "技能藥水",
+   "rarity": "普通",
+   "en": "Skill Potion",
+   "cn": "技能药水",
+   "color": "shared",
+   "text": "從 3 張隨機技能牌中選擇 1 張加入你的手牌。本回合可免費打出。"
+  },
+  {
+   "id": "ATTACK_POTION",
+   "name": "攻擊藥水",
+   "rarity": "普通",
+   "en": "Attack Potion",
+   "cn": "攻击药水",
+   "color": "shared",
+   "text": "從 3 張隨機攻擊牌中選擇 1 張加入你的手牌。本回合可免費打出。"
+  },
+  {
+   "id": "DEXTERITY_POTION",
+   "name": "敏捷藥水",
+   "rarity": "普通",
+   "en": "Dexterity Potion",
+   "cn": "敏捷药水",
+   "color": "shared",
+   "text": "獲得 2 層敏捷。"
+  },
+  {
+   "id": "VULNERABLE_POTION",
+   "name": "易傷藥水",
+   "rarity": "普通",
+   "en": "Vulnerable Potion",
+   "cn": "易伤药水",
+   "color": "shared",
+   "text": "施加 3 層易傷。"
+  },
+  {
+   "id": "BLOCK_POTION",
+   "name": "格擋藥水",
+   "rarity": "普通",
+   "en": "Block Potion",
+   "cn": "格挡药水",
+   "color": "shared",
+   "text": "獲得 12 點格擋。"
+  },
+  {
+   "id": "FIRE_POTION",
+   "name": "火焰藥水",
+   "rarity": "普通",
+   "en": "Fire Potion",
+   "cn": "火焰药水",
+   "color": "shared",
+   "text": "造成 20 點傷害。"
+  },
+  {
+   "id": "COLORLESS_POTION",
+   "name": "無色藥水",
+   "rarity": "普通",
+   "en": "Colorless Potion",
+   "cn": "无色药水",
+   "color": "shared",
+   "text": "從 3 張隨機無色牌中選擇 1 張加入你的手牌。本回合可免費打出。"
+  },
+  {
+   "id": "EXPLOSIVE_AMPOULE",
+   "name": "爆炸安瓿",
+   "rarity": "普通",
+   "en": "Explosive Ampoule",
+   "cn": "爆炸安瓿",
+   "color": "shared",
+   "text": "對所有敵人造成 10 點傷害。"
+  },
+  {
+   "id": "FLEX_POTION",
+   "name": "肌肉藥水",
+   "rarity": "普通",
+   "en": "Flex Potion",
+   "cn": "肌肉药水",
+   "color": "shared",
+   "text": "獲得 5 層力量。在你的回合結束時，失去 5 層力量。"
+  },
+  {
+   "id": "POWER_POTION",
+   "name": "能力藥水",
+   "rarity": "普通",
+   "en": "Power Potion",
+   "cn": "能力药水",
+   "color": "shared",
+   "text": "從 3 張隨機能力牌中選擇 1 張加入你的手牌。本回合可免費打出。"
+  },
+  {
+   "id": "ENERGY_POTION",
+   "name": "能量藥水",
+   "rarity": "普通",
+   "en": "Energy Potion",
+   "cn": "能量药水",
+   "color": "shared",
+   "text": "獲得 2 能量。"
+  },
+  {
+   "id": "WEAK_POTION",
+   "name": "虛弱藥水",
+   "rarity": "普通",
+   "en": "Weak Potion",
+   "cn": "虚弱药水",
+   "color": "shared",
+   "text": "施加 3 層虛弱。"
+  },
+  {
+   "id": "BLOOD_POTION",
+   "name": "血液藥水",
+   "rarity": "普通",
+   "en": "Blood Potion",
+   "cn": "鲜血药水",
+   "color": "ironclad",
+   "text": "恢復相當於最大生命 20% 的生命。",
+   "aliases": [
+    "鮮血藥水",
+    "血液药水"
+   ]
+  },
+  {
+   "id": "STAR_POTION",
+   "name": "輝星藥水",
+   "rarity": "普通",
+   "en": "Star Potion",
+   "cn": "星星药水",
+   "color": "regent",
+   "text": "獲得 3 星辰。",
+   "aliases": [
+    "星星藥水",
+    "辉星药水"
+   ]
+  },
+  {
+   "id": "SWIFT_POTION",
+   "name": "迅捷藥水",
+   "rarity": "普通",
+   "en": "Swift Potion",
+   "cn": "迅捷药水",
+   "color": "shared",
+   "text": "抽 3 張牌。"
+  },
+  {
+   "id": "SPEED_POTION",
+   "name": "速度藥水",
+   "rarity": "普通",
+   "en": "Speed Potion",
+   "cn": "速度药水",
+   "color": "shared",
+   "text": "獲得 5 層敏捷。在你的回合結束時，失去 5 層敏捷。"
+  },
+  {
+   "id": "FOCUS_POTION",
+   "name": "集中藥水",
+   "rarity": "普通",
+   "en": "Focus Potion",
+   "cn": "集中药水",
+   "color": "defect",
+   "text": "獲得 2 層集中。"
+  },
+  {
+   "id": "RADIANT_TINCTURE",
+   "name": "光輝酊劑",
+   "rarity": "罕見",
+   "en": "Radiant Tincture",
+   "cn": "明耀酊剂",
+   "color": "shared",
+   "text": "獲得 1 能量。接下來 3 回合開始時，額外獲得 1 能量。",
+   "aliases": [
+    "明耀酊劑",
+    "光辉酊剂"
+   ]
+  },
+  {
+   "id": "REGEN_POTION",
+   "name": "再生藥水",
+   "rarity": "罕見",
+   "en": "Regen Potion",
+   "cn": "再生药水",
+   "color": "shared",
+   "text": "獲得 5 層再生。"
+  },
+  {
+   "id": "FORTIFIER",
+   "name": "強固劑",
+   "rarity": "罕見",
+   "en": "Fortifier",
+   "cn": "固化药水",
+   "color": "shared",
+   "text": "使你的格擋變為三倍。",
+   "aliases": [
+    "固化藥水",
+    "强固剂"
+   ]
+  },
+  {
+   "id": "POTION_OF_CAPACITY",
+   "name": "擴容藥水",
+   "rarity": "罕見",
+   "en": "Potion of Capacity",
+   "cn": "扩容药水",
+   "color": "defect",
+   "text": "獲得 2 個充能球欄位。"
+  },
+  {
+   "id": "CLARITY",
+   "name": "明晰萃取物",
+   "rarity": "罕見",
+   "en": "Clarity Extract",
+   "cn": "明晰提取物",
+   "color": "shared",
+   "text": "抽 1 張牌。你的下 3 回合開始時，額外抽 1 張牌。"
+  },
+  {
+   "id": "POWDERED_DEMISE",
+   "name": "消亡粉末",
+   "rarity": "罕見",
+   "en": "Powdered Demise",
+   "cn": "消亡粉末",
+   "color": "shared",
+   "text": "敵人在其每個回合結束時失去 9 點生命。"
+  },
+  {
+   "id": "LIQUID_BRONZE",
+   "name": "液態青銅",
+   "rarity": "罕見",
+   "en": "Liquid Bronze",
+   "cn": "流动铜液",
+   "color": "shared",
+   "text": "獲得 3 層荊棘。",
+   "aliases": [
+    "流動銅液",
+    "液态青铜"
+   ]
+  },
+  {
+   "id": "ASHWATER",
+   "name": "灰燼水",
+   "rarity": "罕見",
+   "en": "Ashwater",
+   "cn": "灰水",
+   "color": "ironclad",
+   "text": "消耗你手牌中任意數量的牌。",
+   "aliases": [
+    "灰烬水"
+   ]
+  },
+  {
+   "id": "CUNNING_POTION",
+   "name": "狡猾藥水",
+   "rarity": "罕見",
+   "en": "Cunning Potion",
+   "cn": "狡诈药水",
+   "color": "silent",
+   "text": "將 3 張已升級的小刀加入你的手牌。",
+   "aliases": [
+    "狡詐藥水",
+    "狡猾药水"
+   ]
+  },
+  {
+   "id": "KINGS_COURAGE",
+   "name": "王者之勇",
+   "rarity": "罕見",
+   "en": "King's Courage",
+   "cn": "王之勇气",
+   "color": "regent",
+   "text": "鑄造 15。",
+   "aliases": [
+    "王之勇氣"
+   ]
+  },
+  {
+   "id": "FYSH_OIL",
+   "name": "異魚油",
+   "rarity": "罕見",
+   "en": "Fysh Oil",
+   "cn": "异鱼之油",
+   "color": "shared",
+   "text": "獲得 1 層力量和 1 層敏捷。",
+   "aliases": [
+    "異魚之油",
+    "异鱼油"
+   ]
+  },
+  {
+   "id": "TOUCH_OF_INSANITY",
+   "name": "瘋狂之觸",
+   "rarity": "罕見",
+   "en": "Touch of Insanity",
+   "cn": "癫狂之触",
+   "color": "shared",
+   "text": "選擇你手牌中的一張牌。該牌在本場戰鬥中可免費打出。",
+   "aliases": [
+    "癲狂之觸",
+    "疯狂之触"
+   ]
+  },
+  {
+   "id": "POTION_OF_BINDING",
+   "name": "禁縛藥水",
+   "rarity": "罕見",
+   "en": "Potion of Binding",
+   "cn": "缚魂药水",
+   "color": "shared",
+   "text": "對所有敵人施加 1 層虛弱和 1 層易傷。",
+   "aliases": [
+    "縛魂藥水",
+    "禁缚药水"
+   ]
+  },
+  {
+   "id": "STABLE_SERUM",
+   "name": "穩定血清",
+   "rarity": "罕見",
+   "en": "Stable Serum",
+   "cn": "稳定血清",
+   "color": "shared",
+   "text": "接下來 2 回合，保留你的手牌。"
+  },
+  {
+   "id": "CURE_ALL",
+   "name": "萬靈藥",
+   "rarity": "罕見",
+   "en": "Cure All",
+   "cn": "痊愈药水",
+   "color": "shared",
+   "text": "獲得 1 能量。抽 2 張牌。",
+   "aliases": [
+    "痊癒藥水",
+    "万灵药"
+   ]
+  },
+  {
+   "id": "DUPLICATOR",
+   "name": "複製劑",
+   "rarity": "罕見",
+   "en": "Duplicator",
+   "cn": "复制药水",
+   "color": "shared",
+   "text": "本回合，你的下一張牌會額外打出一次。",
+   "aliases": [
+    "複製藥水",
+    "复制剂"
+   ]
+  },
+  {
+   "id": "GAMBLERS_BREW",
+   "name": "賭徒特調",
+   "rarity": "罕見",
+   "en": "Gambler's Brew",
+   "cn": "赌徒特酿",
+   "color": "shared",
+   "text": "丟棄任意數量的牌，然後抽取等量的牌。",
+   "aliases": [
+    "賭徒特釀",
+    "赌徒特调"
+   ]
+  },
+  {
+   "id": "HEART_OF_IRON",
+   "name": "鋼鐵之心",
+   "rarity": "罕見",
+   "en": "Heart of Iron",
+   "cn": "铁心药水",
+   "color": "shared",
+   "text": "獲得 7 層鍍甲。",
+   "aliases": [
+    "鐵心藥水",
+    "钢铁之心"
+   ]
+  },
+  {
+   "id": "BLESSING_OF_THE_FORGE",
+   "name": "鑄爐祝福",
+   "rarity": "罕見",
+   "en": "Blessing of the Forge",
+   "cn": "熔炉的祝福",
+   "color": "shared",
+   "text": "在本場戰鬥中升級你手牌中的所有卡牌。",
+   "aliases": [
+    "熔爐的祝福",
+    "铸炉祝福"
+   ]
+  },
+  {
+   "id": "BONE_BREW",
+   "name": "骨釀",
+   "rarity": "罕見",
+   "en": "Bone Brew",
+   "cn": "骨头酿",
+   "color": "necrobinder",
+   "text": "召喚 15。",
+   "aliases": [
+    "骨頭釀",
+    "骨酿"
+   ]
+  },
+  {
+   "id": "SOLDIERS_STEW",
+   "name": "士兵燉湯",
+   "rarity": "稀有",
+   "en": "Soldier's Stew",
+   "cn": "士兵炖汤",
+   "color": "ironclad",
+   "text": "所有名稱中含有打擊的牌在本場戰鬥中獲得重演 1。"
+  },
+  {
+   "id": "COSMIC_CONCOCTION",
+   "name": "宇宙調製劑",
+   "rarity": "稀有",
+   "en": "Cosmic Concoction",
+   "cn": "宇宙药剂",
+   "color": "regent",
+   "text": "將 3 張已升級的無色牌加入你的手牌。",
+   "aliases": [
+    "宇宙藥劑",
+    "宇宙调制剂"
+   ]
+  },
+  {
+   "id": "POT_OF_GHOULS",
+   "name": "屍鬼甕",
+   "rarity": "稀有",
+   "en": "Pot of Ghouls",
+   "cn": "尸鬼瓮",
+   "color": "necrobinder",
+   "text": "將 2 張靈魂加入你的手牌。"
+  },
+  {
+   "id": "LUCKY_TONIC",
+   "name": "幸運補藥",
+   "rarity": "稀有",
+   "en": "Lucky Tonic",
+   "cn": "幸运补剂",
+   "color": "shared",
+   "text": "獲得 1 層緩衝。",
+   "aliases": [
+    "幸運補劑",
+    "幸运补药"
+   ]
+  },
+  {
+   "id": "FRUIT_JUICE",
+   "name": "果汁",
+   "rarity": "稀有",
+   "en": "Fruit Juice",
+   "cn": "果汁",
+   "color": "shared",
+   "text": "獲得 5 點最大生命。"
+  },
+  {
+   "id": "OROBIC_ACID",
+   "name": "歐洛巴斯酸",
+   "rarity": "稀有",
+   "en": "Orobic Acid",
+   "cn": "欧洛巴斯之酸",
+   "color": "shared",
+   "text": "分別將一張隨機攻擊牌、技能牌與能力牌加入你的手牌。這些牌本回合可免費打出。",
+   "aliases": [
+    "歐洛巴斯之酸",
+    "欧洛巴斯酸"
+   ]
+  },
+  {
+   "id": "LIQUID_MEMORIES",
+   "name": "液態記憶",
+   "rarity": "稀有",
+   "en": "Liquid Memories",
+   "cn": "液态记忆",
+   "color": "shared",
+   "text": "將你棄牌堆中的一張牌放入你的手牌。本回合可免費打出。"
+  },
+  {
+   "id": "ENTROPIC_BREW",
+   "name": "熵之釀",
+   "rarity": "稀有",
+   "en": "Entropic Brew",
+   "cn": "混沌药水",
+   "color": "shared",
+   "text": "以隨機藥水填滿所有空的藥水欄位。",
+   "aliases": [
+    "混沌藥水",
+    "熵之酿"
+   ]
+  },
+  {
+   "id": "FAIRY_IN_A_BOTTLE",
+   "name": "瓶中精靈",
+   "rarity": "稀有",
+   "en": "Fairy in a Bottle",
+   "cn": "瓶中精灵",
+   "color": "shared",
+   "text": "當你的生命即將降至 0 時，改為丟棄此藥水，並將生命恢復至最大生命的 30%。"
+  },
+  {
+   "id": "SHIP_IN_A_BOTTLE",
+   "name": "瓶中船",
+   "rarity": "稀有",
+   "en": "Ship in a Bottle",
+   "cn": "瓶中船",
+   "color": "shared",
+   "text": "獲得 10 點格擋。下回合，獲得 10 點格擋。"
+  },
+  {
+   "id": "BOTTLED_POTENTIAL",
+   "name": "瓶裝潛能",
+   "rarity": "稀有",
+   "en": "Bottled Potential",
+   "cn": "瓶装潜能",
+   "color": "shared",
+   "text": "將你的所有牌洗入抽牌堆。抽 5 張牌。"
+  },
+  {
+   "id": "BEETLE_JUICE",
+   "name": "甲蟲汁",
+   "rarity": "稀有",
+   "en": "Beetle Juice",
+   "cn": "甲虫汁",
+   "color": "shared",
+   "text": "敵人的攻擊在下回合傷害減少 30%。"
+  },
+  {
+   "id": "SNECKO_OIL",
+   "name": "異蛇油",
+   "rarity": "稀有",
+   "en": "Snecko Oil",
+   "cn": "异蛇之油",
+   "color": "shared",
+   "text": "抽 7 張牌。本回合隨機改變你手牌中卡牌的耗能。",
+   "aliases": [
+    "異蛇之油",
+    "异蛇油"
+   ]
+  },
+  {
+   "id": "DISTILLED_CHAOS",
+   "name": "精煉混沌",
+   "rarity": "稀有",
+   "en": "Distilled Chaos",
+   "cn": "精炼混沌",
+   "color": "shared",
+   "text": "打出你抽牌堆頂部的 3 張牌。"
+  },
+  {
+   "id": "GHOST_IN_A_JAR",
+   "name": "罐裝幽靈",
+   "rarity": "稀有",
+   "en": "Ghost in a Jar",
+   "cn": "罐装幽灵",
+   "color": "silent",
+   "text": "獲得 1 層無形。"
+  },
+  {
+   "id": "GIGANTIFICATION_POTION",
+   "name": "超巨化藥水",
+   "rarity": "稀有",
+   "en": "Gigantification Potion",
+   "cn": "超巨化药水",
+   "color": "shared",
+   "text": "你打出的下一張攻擊牌會造成三倍傷害。"
+  },
+  {
+   "id": "SHACKLING_POTION",
+   "name": "鐐銬藥水",
+   "rarity": "稀有",
+   "en": "Shackling Potion",
+   "cn": "镣铐药水",
+   "color": "shared",
+   "text": "所有敵人本回合失去 7 層力量。"
+  },
+  {
+   "id": "DROPLET_OF_PRECOGNITION",
+   "name": "預知露滴",
+   "rarity": "稀有",
+   "en": "Droplet of Precognition",
+   "cn": "预知之滴",
+   "color": "shared",
+   "text": "從你的抽牌堆中選擇一張牌，將其加入你的手牌。",
+   "aliases": [
+    "預知之滴",
+    "预知露滴"
+   ]
+  },
+  {
+   "id": "MAZALETHS_GIFT",
+   "name": "馬札勒斯的贈禮",
+   "rarity": "稀有",
+   "en": "Mazaleth's Gift",
+   "cn": "马萨雷斯的赠礼",
+   "color": "shared",
+   "text": "獲得 1 層儀式。",
+   "aliases": [
+    "馬薩雷斯的贈禮",
+    "马札勒斯的赠礼"
+   ]
+  },
+  {
+   "id": "ESSENCE_OF_DARKNESS",
+   "name": "黑暗精華",
+   "rarity": "稀有",
+   "en": "Essence of Darkness",
+   "cn": "黑暗精华",
+   "color": "defect",
+   "text": "你每有一個充能球欄位，就凝聚 1 個黑暗。"
+  },
+  {
+   "id": "GLOWWATER_POTION",
+   "name": "光輝水藥水",
+   "rarity": "事件",
+   "en": "Glowwater Potion",
+   "cn": "发光水",
+   "color": "event",
+   "text": "消耗你的手牌。抽 10 張牌。",
+   "aliases": [
+    "發光水",
+    "光辉水药水"
+   ]
+  },
+  {
+   "id": "FOUL_POTION",
+   "name": "惡臭藥水",
+   "rarity": "事件",
+   "en": "Foul Potion",
+   "cn": "污浊药水",
+   "color": "event",
+   "text": "對所有玩家與敵人造成 12 點傷害。 也可以將其丟向商人，換取 100 枚金幣。",
+   "aliases": [
+    "污濁藥水",
+    "恶臭药水"
+   ]
+  },
+  {
+   "id": "AMBERGRIS",
+   "name": "龍涎香",
+   "rarity": "事件",
+   "en": "Ambergris",
+   "cn": "龙涎香",
+   "color": "event",
+   "text": "恢復相當於最大生命 50% 的生命。若在戰鬥中使用，則額外進行一個回合。"
+  },
+  {
+   "id": "POTION_SHAPED_ROCK",
+   "name": "藥水形狀的石頭",
+   "rarity": "衍生",
+   "en": "Potion-Shaped Rock",
+   "cn": "药水形状的石头",
+   "color": "shared",
+   "text": "造成 15 點傷害。"
+  }
  ]
 }

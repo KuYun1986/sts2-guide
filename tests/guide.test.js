@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import db from '../site/data.json' with {type:'json'}
-import {createEngine,styles,autoUpgrade,canUpgrade,describe,cost} from '../site/engine.js'
+import {createEngine,recommendShop,styles,autoUpgrade,canUpgrade,describe,cost} from '../site/engine.js'
 import {matchText,analyzePages} from '../site/recognition.js'
 const {start,cards,relics,evaluate}=createEngine(db)
 const item=(id,plus=false)=>({id,plus})
@@ -78,7 +78,7 @@ test('辨識繁中、簡中、英文與升級標記，處理空白和同名職�
 import {analyze,mergeDeck,parseHP} from '../site/recognition.js'
 import vision from '../site/vision.json' with {type:'json'}
 test('圖示參照完整，章節依照首領分類',()=>{
-  assert.equal(Object.keys(vision.relics).length,296)
+  assert.equal(Object.keys(vision.relics).length,298)
   assert.equal(Object.keys(vision.bosses).length,12)
   for(const [id,signature] of Object.entries(vision.relics)){
     assert(relics.has(id))
@@ -148,4 +148,42 @@ test('多張截圖合併時辨別升級狀態、最新數值、重疊頁及職�
   assert.equal(read().conflict,true)
   assert.equal(read(true).hero,'ironclad')
   assert.equal(read(true).conflict,false)
+})
+
+import {readFileSync} from 'node:fs'
+import {marketStock} from '../site/recognition.js'
+test('三本圖鑑都有本機圖片、繁簡名稱與比對特徵',()=>{
+  assert.equal(db.potions.length,64)
+  for(const group of ['cards','relics','potions']){
+    for(const c of db[group]){
+      assert(c.name&&c.cn&&c.en)
+      const img=readFileSync(new URL('../site/art/'+group+'/'+c.id.toLowerCase()+'.webp',import.meta.url))
+      assert.equal(img.toString('ascii',8,12),'WEBP',c.id)
+      assert.equal(Buffer.from(vision[group][c.id],'base64').length,324,c.id)
+    }
+  }
+})
+test('商人組合遵守預算、空欄與已持有遺物，不猜測漏掉的價格',()=>{
+  const engine=createEngine(db)
+  const s={...engine.start('regent'),gold:109,potionSlots:2}
+  s.stock=marketStock(null,'引导之星 26\n環繞軌道 72\n攻擊藥水 50\n能量药水 51\n移除卡牌 100',db,s.hero)
+  assert.equal(s.stock.length,5)
+  assert.deepEqual(recommendShop(s,engine).picks,[0,1])
+  assert.equal(recommendShop(s,engine).cost,98)
+  for(const gold of [0,25,26,51,72,97,98,109,500]){
+    for(const potionSlots of [0,1,2]){
+      const plan=recommendShop({...s,gold,potionSlots},engine)
+      assert(plan.cost<=gold&&plan.used<=potionSlots)
+      assert.equal(plan.cost,plan.picks.reduce((n,i)=>n+s.stock[i].price,0))
+    }
+  }
+  s.stock=[{kind:'relic',id:s.relics[0],price:1},{kind:'card',id:'GUIDING_STAR',price:null},{kind:'relic',price:30}]
+  assert.deepEqual(recommendShop(s,engine).picks,[])
+  s.stock=[{kind:'potion',id:'ENERGY_POTION',price:51},{kind:'potion',id:'ATTACK_POTION',price:50}]
+  assert.equal(recommendShop(s,engine).used,2)
+  s.relics.push('SOZU')
+  assert.equal(recommendShop(s,engine).used,0)
+  s.stock=[{kind:'remove',price:100}]
+  s.deck.push(item('ASCENDERS_BANE'),item('CLUMSY'))
+  assert.equal(recommendShop(s,engine).rows[0].remove,s.deck.length-1)
 })

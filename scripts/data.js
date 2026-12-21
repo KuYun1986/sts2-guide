@@ -34,7 +34,7 @@ async function items(type){
     // The OCR model can transliterate one locale instead of using the game's translation.
     const aliases=[...new Set([traditional(item.cn),simplified(name)])].filter(a=>a!==name&&a!==item.cn)
     if(aliases.length)item.aliases=aliases
-    if(type==='relics') return item
+    if(type!=='cards') return item
     let improved=clean(x.upgrade_description)
     // Some localized entries supply only the numeric upgrade delta.
     if(x.upgrade?.calculationbase && !improved)
@@ -44,12 +44,12 @@ async function items(type){
       team:!!x.multiplayer_only, keywords:x.keywords||[], up:x.upgrade, improved}
   })
 }
-const cards=await items('cards'), relics=await items('relics')
+const cards=await items('cards'), relics=await items('relics'), potions=await items('potions')
 for(const h of heroes){
   for(const id of h.deck) assert(cards.some(c=>c.id===id),id)
   for(const id of h.relics) assert(relics.some(c=>c.id===id),id)
 }
 assert.equal(heroes.length,5)
 assert(cards.length>=595 && relics.length>=298)
-await writeFile('site/data.json',JSON.stringify({revision,heroes,cards,relics},null,1)+'\n')
+await writeFile('site/data.json',JSON.stringify({revision,heroes,cards,relics,potions},null,1)+'\n')
 console.log(cards.length,relics.length)

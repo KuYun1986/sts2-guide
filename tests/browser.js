@@ -13,7 +13,7 @@ const act=action=>p.click('[data-do="'+action+'"]')
 const count=async()=>JSON.parse(await p.evaluate(()=>localStorage.getItem('spire-runs-v1'))).ironclad.deck.length
 for(const width of [320,390,768,1024,1360]){
   await p.setViewportSize({width,height:900})
-  for(const page of ['deck','cards','relics','pick']){
+  for(const page of ['deck','cards','relics','potions','pick']){
     await p.click('nav a[href="#'+page+'"]')
     await p.waitForFunction(page=>location.hash==='#'+page&&document.querySelector('.current').hash===location.hash,page)
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),page+' '+width)
@@ -21,6 +21,12 @@ for(const width of [320,390,768,1024,1360]){
       const [query,expected]=page==='cards'?['痛击','猛擊（痛击）']:['燃烧之血','燃燒之血（燃烧之血）']
       await p.fill('#search',query)
       assert((await p.locator('.entry h3').allTextContents()).includes(expected))
+    }
+    if(['cards','relics','potions'].includes(page)){
+      const img=p.locator('.entry img').first()
+      await img.scrollIntoViewIfNeeded()
+      await img.evaluate(el=>el.decode())
+      assert(await img.evaluate(el=>el.naturalWidth>0))
     }
     if(page==='deck'){
       const upload=p.getByRole('button',{name:'上傳牌組截圖'})
@@ -108,7 +114,18 @@ await p.waitForSelector('#drop')
 assert.equal(await count(),11)
 await act('addRelic')
 await p.fill('#search','手裏劍')
-await act('select SHURIKEN')
+await act('increase SHURIKEN')
+await p.fill('#search','苦無')
+await act('increase KUNAI')
+await p.check('#selectedOnly')
+assert.equal(await p.locator('.entry.selected').count(),2)
+assert.equal(await p.innerText('#batch .primary'),'加入遺物（2 件）')
+await act('addBatch')
+await p.waitForSelector('[data-do="info KUNAI"]')
+await act('addRelic')
+await p.fill('#search','苦無')
+assert(await p.isDisabled('[data-do="increase KUNAI"]'))
+await p.keyboard.press('Escape')
 await p.waitForSelector('[data-do="info SHURIKEN"]')
 await p.click('nav a[href="#deck"]')
 await act('delete 10')
@@ -122,7 +139,7 @@ await act('act 2')
 await p.fill('#hp','15')
 await p.keyboard.press('Tab')
 await p.waitForSelector('.warn')
-console.log('五種畫面寬度、四個頁面、五職業、牌組、遺物、升級與本機進度通過')
+console.log('五種畫面寬度、五個頁面、五職業、牌組、遺物、升級與本機進度通過')
 const rewardImage=(simplified=false)=>p.evaluate(simplified=>{
  const canvas=document.createElement('canvas')
  canvas.width=1600;canvas.height=900
@@ -284,5 +301,88 @@ if(process.env.HUD_SCREENSHOT){
   assert.equal(await count(),after)
   console.log('實機截圖與跨職業復原通過')
 }
+const shopImage=await p.evaluate(async()=>{
+  const c=Object.assign(document.createElement('canvas'),{width:1920,height:1230})
+  const g=c.getContext('2d')
+  g.fillStyle='#eee';g.fillRect(0,0,1920,36)
+  g.translate(0,91)
+  g.fillStyle='#486f66';g.fillRect(0,0,1920,1080)
+  g.fillStyle='#253d48';g.fillRect(0,0,1920,80)
+  const dot=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+  dot(147,39,20,'#ed4747')
+  dot(344,39,19,'#f3c256')
+  g.font='bold 30px Arial'
+  g.fillText('109',374,50)
+  g.fillStyle='#fa4949';g.fillText('51/75',180,50)
+  for(const [i,x] of [438,700,961,1221,1481,454,728].entries()){
+    const y=i>=5?641:267
+    const art=new Image()
+    art.src='art/cards/'+['guiding_star','crush_under','begone','cosmic_indifference','orbit','restlessness','the_gambit'][i]+'.webp'
+    await art.decode()
+    g.drawImage(art,x-80,y+12,160,122)
+    g.fillStyle='#263337';g.fillRect(x-91,y-19,182,40)
+    g.fillStyle='#fbfaf1';g.font='bold 22px "Noto Sans CJK TC"';g.textAlign='center'
+    g.fillText(['引导之星','下砸','下去！','宇宙冷漠','环绕轨道','心神不宁','孤注一掷'][i],x,y+8)
+    g.fillStyle='#6ed7ad';g.fillText('拿 95',x,y-61)
+  }
+  g.textAlign='left'
+  for(const [x,y,n] of [[438,544,26],[700,544,52],[1481,541,72],[1410,735,250],[961,544,51],[1221,544,51],[454,917,87],[728,917,173],[961,735,179],[1110,735,178],[1261,735,203],[961,876,50],[1110,876,51],[1261,876,105],[1474,963,100]]){
+    const left=x-(n<100?30:37)
+    dot(left+13,y,12,'#f5c453')
+    g.fillStyle=n===26?'#a4e718':n>109?'#f85050':'#fff5d9'
+    g.font='bold 24px Arial'
+    g.fillText(n,left+32,y+8)
+  }
+  for(const [index,id] of ['gorget','fencing_manual','bread','attack_potion','energy_potion','bottled_potential'].entries()){
+    const image=new Image()
+    image.src='art/'+(index<3?'relics':'potions')+'/'+id+'.webp'
+    await image.decode()
+    const size=index<3?80:64
+    g.drawImage(image,960+150*(index%3)-size/2,(index<3?674:823)-size/2,size,size)
+  }
+  return c.toDataURL().split(',')[1]
+})
+
+await act('hero regent')
+await act('demo')
+const offers=await p.locator('.cardName').allTextContents()
+await act('shopping 1')
+await act('demoShop')
+assert.match(await p.innerText('#shoppingAdvice'),/剩餘 11 金幣/)
+await p.fill('#gold','20')
+assert.equal(await p.locator('.stockRow.best').count(),0)
+await act('clearShop')
+await act('shopRelic')
+await p.fill('#search','手裏劍')
+await act('increase SHURIKEN')
+await act('addBatch')
+assert.equal(await p.locator('.stockRow').count(),1)
+await p.fill('[data-price="0"]','19')
+assert.match(await p.innerText('#shoppingAdvice'),/剩餘 1 金幣/)
+await act('shopping 0')
+assert.deepEqual(await p.locator('.cardName').allTextContents(),offers)
+await p.setInputFiles('#file',{name:'merchant.png',mimeType:'image/png',buffer:Buffer.from(shopImage,'base64')})
+await p.waitForSelector('#progress:text("已完成")',{timeout:65000})
+const labels=await p.innerText('#review')
+for(const name of ['商人選購','引路星','下砸','心神不寧','護頸甲','擊劍手冊','麵包','攻擊藥水','能量藥水','瓶裝潛能'])assert(labels.includes(name),name+' '+labels)
+assert.equal(await p.inputValue('#scanGold'),'109')
+assert.deepEqual(await p.locator('[data-scan-price]').evaluateAll(els=>els.map(el=>+el.value)),[26,52,51,51,72,87,173,179,178,203,250,50,51,105,100])
+await act('apply')
+assert.equal(await p.inputValue('#gold'),'109')
+assert.equal(await p.locator('.stockRow').count(),15)
+assert.match(await p.innerText('#shoppingAdvice'),/剩餘 11 金幣/)
+for(const width of [320,390,768,1024,1360]){
+  await p.setViewportSize({width,height:900})
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+}
+await act('editItem 10')
+await p.fill('#search','苦無')
+await act('replaceItem KUNAI')
+assert.equal(await p.inputValue('[data-price="10"]'),'250')
+await p.reload()
+await p.waitForSelector('#gold')
+assert.equal(await p.inputValue('#gold'),'109')
+assert.match(await p.innerText('.pick'),/苦無/)
+console.log('商人金幣、綠色特價、15 個售價、卡圖與遺物藥水圖示、預算和切換通過')
 assert.deepEqual(errors,[])
 }finally{await b.close()}

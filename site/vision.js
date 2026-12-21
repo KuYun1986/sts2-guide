@@ -3,8 +3,8 @@
 let references
 async function loadReferences(){
   if(references)return references
-  const data=await fetch('./vision.json').then(r=>r.json())
-  for(const key of ['heroes','relics','bosses']){
+  const data=await fetch('./vision.json?v=6').then(r=>r.json())
+  for(const key of ['heroes','relics','bosses','potions','cards']){
     data[key]=Object.entries(data[key]).map(([id,encoded])=>{
       const pixels=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
       const cells=[]
@@ -97,4 +97,85 @@ export async function scanHUD(bitmap){
     }else missed++
   }
   return result
+}
+
+// Normalize the play area, including captures with a Windows title bar.
+export function playArea(bitmap){
+  const aspect=bitmap.width/bitmap.height
+  if(aspect<1.25||aspect>=16/9)return bitmap
+  const extra=Math.round(bitmap.height*1920/bitmap.width-1080)
+  if(extra<4)return bitmap
+  const sample=canvas(1920,extra+90)
+  sample.drawImage(bitmap,0,0,1920,1080+extra)
+  const rows=[]
+  for(let y=17;y<extra+62;y++){
+    if(count(sample,123,y,48,1,red)>10)rows.push(y)
+  }
+  if(rows.length<20||rows.length>50)return bitmap
+  const shift=Math.min(extra,Math.max(0,Math.round((rows[0]+rows.at(-1))/2)-39))
+  const ctx=canvas(1920,1080)
+  ctx.drawImage(bitmap,0,-shift,1920,1080+extra)
+  return ctx.canvas
+}
+const yellow=(r,g,b)=>r>193&&g>136&&g<231&&b<133&&r>g*1.09&&g>b*1.36
+const ivory=(r,g,b)=>r>207&&g>199&&b>155&&r>=b
+function cropDigits(source,x,y,w,h,mask){
+  const data=source.getImageData(x,y,w,h),d=data.data
+  let n=0
+  for(let i=0;i<d.length;i+=4){
+    const show=mask(d[i],d[i+1],d[i+2])
+    if(show)n++
+    d[i]=d[i+1]=d[i+2]=show?0:255
+    d[i+3]=255
+  }
+  if(n<30)return null
+  const input=canvas(w,h),out=canvas(w*3+30,h*3+30)
+  input.putImageData(data,0,0)
+  out.fillStyle='white'
+  out.fillRect(0,0,out.canvas.width,out.canvas.height)
+  out.drawImage(input.canvas,15,15,w*3,h*3)
+  return out.canvas
+}
+function coinLeft(ctx,x,y){
+  for(let left=x-46;left<=x-15;left++){
+    if(count(ctx,left,y-10,3,20,yellow)>=9&&count(ctx,left,y-13,25,26,yellow)>85)return left
+  }
+  return null
+}
+export async function marketImage(image){
+  if(Math.abs(image.width/image.height-16/9)>.045)return null
+  const ctx=canvas(1920,1080)
+  ctx.drawImage(image,0,0,1920,1080)
+  const gold=count(ctx,322,15,46,46,yellow)>120?cropDigits(ctx,371,16,111,46,yellow):null
+  // Price labels sit below the items. Only read digits beside a coin, never scores above.
+  const layout=[
+    ...[438,700,961,1221,1481].map(x=>['card',x,544,267]),
+    ...[454,728].map(x=>['card',x,917,641]),
+    ...[961,1110,1261,1410].map(x=>['relic',x,735,674]),
+    ...[961,1110,1261].map(x=>['potion',x,876,823]),
+    ['remove',1474,963]
+  ]
+  const coins=layout.map(([,x,y])=>coinLeft(ctx,x,y))
+  if(coins.filter(x=>x!=null).length<3)return gold?{gold}:null
+  const ref=await loadReferences()
+  const slots=layout.map(([kind,x,y,cy],i)=>{
+    const left=coins[i]
+    const digits=left==null?null:cropDigits(ctx,left+28,y-13,51,26,(r,g,b)=>red(r,g,b)||ivory(r,g,b)||(g>182&&r>88&&b<75&&g>r*1.21))
+    if(x===1410&&left==null)return null
+    const slot={kind,digits}
+    if(kind==='card'){
+      const crop=canvas(432,96)
+      crop.drawImage(ctx.canvas,x-72,cy-16,144,32,0,0,432,96)
+      slot.title=crop.canvas
+      const art=canvas(180,180)
+      art.drawImage(ctx.canvas,x-90,cy+4,180,137,0,0,180,180)
+      const m=matches(art.canvas,ref.cards,grid(90,90,4,6,2),[140,150,160,168,176])
+      if(m.error<29&&m.gap>7)slot.id=m.id
+    }else if(kind!=='remove'){
+      const m=matches(ctx.canvas,ref[kind+'s'],grid(x,cy,6,9),[56,60,64,68,72,76,80,84,88,92,96,100,104])
+      if(m.error<32&&m.gap>5)slot.id=m.id
+    }
+    return slot
+  })
+  return {gold,slots:slots.filter(Boolean)}
 }
