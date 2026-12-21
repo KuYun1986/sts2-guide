@@ -1,9 +1,9 @@
 import {saveStore,slots} from './saves.js?v=13'
 import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=12'
 import {routes,builds} from './builds.js?v=8'
-import {styles,recordShopCards,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=8'
+import {styles,recordShopCards,recordShopRemoval,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=14'
 import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=12'
-import {icon} from './icons.js?v=8'
+import {icon} from './icons.js?v=14'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=8').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
 const engine=createEngine(db)
@@ -223,12 +223,19 @@ function stockName(item){
 }
 function shop(){
   const items=state.stock||[]
+  const service=items.find(x=>x.kind==='remove')
   return `<div class="budget"><label>持有金幣 <input type="number" min="0" max="99999" id="gold" placeholder="金額" value="${state.gold??''}"></label>
     <label>藥水空欄 <input type="number" min="0" max="10" id="potionSlots" value="${state.potionSlots??2}"></label></div>
     <div id="shoppingAdvice" aria-live="polite"></div>
+    <section class="removalPanel">
+      <div class="head"><h3>${icon('scissors')} 刪牌建議</h3>
+        ${state.shopRemoval?'':service?`<label>刪牌費 <input type="number" min="0" max="99999" id="removalFee" placeholder="金幣" value="${service.price??''}"></label>`:button('addRemoval','＋ 填寫刪牌費','link')}
+      </div>
+      <div id="removalAdvice" aria-live="polite"></div>
+    </section>
     <div class="divider">商店商品</div>
     <div class="stockActions">${Object.entries(shopModes).map(([mode,kind])=>button(mode,'＋ '+kindLabel[kind])).join('')}
-      ${button('addRemoval','＋ 移除卡牌','',items.some(x=>x.kind==='remove')?'disabled':'')}</div>
+      ${button('addRemoval','＋ 移除卡牌','',service||state.shopRemoval?'disabled':'')}</div>
     ${items.map((item,i)=>{
       const c=shopData[item.kind]?.get(item.id)
       return `<article class="stockRow"><div class="stockTitle">
@@ -238,7 +245,7 @@ function shop(){
         ${button('dropItem '+i,'×','link','aria-label="移除商品"')}</div>
         <div class="reason"></div>${c?`<details><summary>查看效果</summary><p>${describe(c)}</p></details>`:''}</article>`
     }).join('')}
-    <p class="shopHint">請填寫折扣後的實際售價。點商品名稱可更換，× 可移除。只記錄勾選的卡牌。其他商品請在遊戲購買後自行更新。</p>`
+    <p class="shopHint">請填寫折扣後的實際售價。點商品名稱可更換，× 可移除。購買卡牌和刪牌需分別記錄，遺物及藥水請自行更新。</p>`
 }
 function selectedValues(selector){
   return [...document.querySelectorAll(selector+':checked')].map(el=>el.value)
@@ -254,8 +261,39 @@ function syncShopping(){
   submit.textContent='加入牌組（'+selected.length+'）'
   $('#chosenTotal').textContent=selected.length?'勾選 '+total+' 金幣 · 加入後剩餘 '+(state.gold-total)+' 金幣':'勾選已購買的卡牌，確認後才扣除本站金幣。'
 }
+function removalAdvice({cost,picks,rows,removals}){
+  const {gold,shopRemoval}=state
+  if(shopRemoval)return `<p class="good">已記錄移除 ${name(cards.get(shopRemoval.id))}，花費 ${shopRemoval.fee} 金幣。</p>
+    <small>到下一間商店時，貼上新截圖或清空商品即可重新估算。</small>`
+  if(!removals.length)return '<p>建議本次略過刪牌。</p><small>沒有合適的移除對象。優先保留核心、已升級與必要的攻防牌，排除永恆牌。</small>'
+  const service=rows.find(r=>r.kind==='remove')
+  const fee=service?.price
+  const included=service&&picks.includes(service.i)
+  const affordable=fee!=null&&gold!=null&&fee<=gold
+  let status
+  if(fee==null)status='請填寫遊戲中的刪牌費，再比較購買與刪牌。'
+  else if(gold==null)status='請填寫持有金幣，再比較購買與刪牌。'
+  else if(!affordable)status='金幣不足，還差 '+(fee-gold)+' 金幣。'
+  else if(included)status='建議刪牌，費用已計入上方推薦。整組買完剩 '+(gold-cost)+' 金幣。'
+  else if(gold-cost<fee)status='建議先買'+(picks.some(i=>rows[i].core)?'缺少的核心牌':'推薦商品')+'。買完剩 '+(gold-cost)+' 金幣，刪牌還差 '+(fee-gold+cost)+' 金幣。'
+  else status='建議本次略過刪牌，保留金幣。'
+  const row=({id,index,copies,why},i)=>{
+    const c=cards.get(id)
+    return `<div class="removalChoice">${portrait(c)}
+      <div><small>${i?'備選 '+i:'優先移除'} · 未升級共 ${copies} 張</small>
+      <b>${name(c,false,true)}</b><p>${why}</p></div>
+      ${button('recordRemoval '+index,'記錄刪牌',!i&&included?'primary':'',`aria-label="記錄刪除一張${c.name}" ${affordable?'':'disabled'}`)}
+    </div>`
+  }
+  return `<p class="removalVerdict ${included?'good':fee!=null&&gold!=null&&!affordable?'warn':''}">${status}</p>
+    ${row(removals[0],0)}
+    ${removals.length>1?`<details><summary>查看其他可刪卡牌（${removals.length-1}）</summary>${removals.slice(1).map((r,i)=>row(r,i+1)).join('')}</details>`:''}
+    ${affordable?`<small>只刪一張後剩 ${gold-fee} 金幣。請在遊戲中刪牌後再記錄。</small>`:''}`
+}
 function priceAdvice(){
-  const {cost,picks,rows}=recommendShop(state,engine)
+  const recommendation=recommendShop(state,engine)
+  const {cost,picks,rows}=recommendation
+  $('#removalAdvice').innerHTML=removalAdvice(recommendation)
   const missing=rows.filter(r=>r.price==null||r.kind!=='remove'&&!state.stock[r.i].id).length
   const gold=state.gold
   const checked=selectedValues('.shopCheck')
@@ -269,7 +307,7 @@ function priceAdvice(){
   $('#shoppingAdvice').innerHTML=`<div class="head"><h3>${icon('star')} 商人購買推薦</h3>${cardsOnly.length>1?button('selectShop','全選卡牌','link'):''}</div>
     ${gold==null?'請輸入持有金幣，或貼上含頂部金幣數字的商店截圖。':!rows.length?'請貼上商店截圖，或在下方新增商品並填寫售價。':
     `${plan}
-    ${extras.length?'<div class="extras">其他推薦　'+extras.map(i=>stockName(state.stock[i])+' · '+state.stock[i].price+' 金幣').join('、')+'</div>':''}
+    ${extras.length?'<div class="extras">其他推薦　'+extras.map(i=>(rows[i].kind==='remove'?'移除 '+name(cards.get(state.deck[rows[i].remove].id)):stockName(state.stock[i]))+' · '+state.stock[i].price+' 金幣').join('、')+'</div>':''}
     ${picks.length?'':missing?'暫無可推薦的已知商品':'建議保留金幣'}
     <div class="estimate">整組花費 ${cost} 金幣　剩餘 ${gold-cost} 金幣</div>
     ${cardsOnly.length?`<div class="shopSubmit"><span id="chosenTotal"></span>${button('buyCards','加入牌組','primary','disabled')}</div>`:''}`}
@@ -285,6 +323,7 @@ function priceAdvice(){
   })
 }
 function shopExample(){
+  delete state.shopRemoval
   state.gold=109
   state.potionSlots=2
   state.stock=[
@@ -478,7 +517,7 @@ function pick(){
   const advice=evaluate(state)
   const top=advice.results[0]
   return `<section class="panel pick"><div class="head"><h2>${icon('pick')}本次選牌</h2>
-    ${state.combat?button('clearHand','清空手牌','link'):state.chapter?(state.rewards?.some(Boolean)?button('clearRewards','清空獎勵','link'):button('demoRewards','載入範例','link')):state.shopping?(state.stock?.length?button('clearShop','清空商品','link'):button('demoShop','載入範例','link')):top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
+    ${state.combat?button('clearHand','清空手牌','link'):state.chapter?(state.rewards?.some(Boolean)?button('clearRewards','清空獎勵','link'):button('demoRewards','載入範例','link')):state.shopping?(state.stock?.length||state.shopRemoval?button('clearShop','清空商品','link'):button('demoShop','載入範例','link')):top?button('clear','清空選項','link'):button('demo','載入範例','link')}</div>
     <div class="switch shopTabs">${['獎勵選牌','商人選購','章節獎勵','出牌順序'].map((t,i)=>{
       const on=(state.shopping?1:state.chapter?2:state.combat?3:0)===i
       return button('shopping '+i,t,on?'on':'',`aria-pressed="${on}"`)
@@ -827,6 +866,7 @@ function applyScan(){
   if(mode==='shop'){
     const amount=el=>el.value===''?null:Math.min(99999,Math.max(0,Math.floor(+el.value)))
     state.shopping=true
+    delete state.shopRemoval
     state.gold=amount($('#scanGold'))
     state.stock=scan.stock.map((item,i)=>({...item,price:amount($('[data-scan-price="'+i+'"]'))}))
   }
@@ -862,7 +902,7 @@ document.addEventListener('click',e=>{
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度只儲存在本瀏覽器。</p>`)
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>商人刪牌</h3><p>先核對刪牌費和持有金幣，在「刪牌建議」查看首選與備選。在遊戲移除一張牌後，按「記錄刪牌」更新本站的牌組和金幣。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度只儲存在本瀏覽器。</p>`)
     case 'reset':if(!confirm('要重設存檔 '+activeSlot+' 中'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
@@ -933,8 +973,22 @@ document.addEventListener('click',e=>{
       return update(true)
     }
     case 'demoShop':shopExample();break
-    case 'clearShop':s.stock=[];break
-    case 'addRemoval':(s.stock??=[]).push({kind:'remove',price:null});break
+    case 'clearShop':s.stock=[];delete s.shopRemoval;break
+    case 'addRemoval':
+      if(s.shopRemoval||s.stock?.some(x=>x.kind==='remove'))return
+      s.stock??=[]
+      s.stock.push({kind:'remove',price:null})
+      update()
+      return $('#removalFee').focus()
+    case 'recordRemoval':{
+      const next=recordShopRemoval(s,engine,n)
+      if(!next)return toast('請重新核對刪牌費、金幣與牌組。')
+      const {id,fee}=next.shopRemoval
+      if(!confirm('已在遊戲中刪除一張未升級的「'+name(cards.get(id))+'」嗎？確認後會從目前存檔移除這張牌，扣除 '+fee+' 金幣，剩餘 '+next.gold+' 金幣。'))return
+      undo={hero:s.hero,previous:s.hero,before:s,label:'復原刪牌'}
+      state=next
+      return update(true)
+    }
     case 'dropItem':s.stock.splice(n,1);break
     case 'editItem':return openList(Object.keys(shopModes).find(k=>shopModes[k]===s.stock[n].kind),n)
     case 'replaceItem':s.stock[slot].id=arg;modal.close();break
@@ -1057,12 +1111,19 @@ document.addEventListener('input',e=>{
     frame=null
     return showTurn()
   }
-  if(el.id==='gold'||el.id==='potionSlots'||el.hasAttribute('data-price')){
+  if(['gold','potionSlots','removalFee'].includes(el.id)||el.hasAttribute('data-price')){
     if(undo){undo=null;$('.notice')?.remove()}
     const value=el.value===''?null:Math.min(+el.max,Math.max(0,Math.floor(+el.value)))
     if(value!=null&&value!==+el.value)el.value=value
-    if(el.id)state[el.id]=value
-    else state.stock[+el.dataset.price].price=value
+    if(el.id==='gold'||el.id==='potionSlots')state[el.id]=value
+    else{
+      const i=el.id==='removalFee'?state.stock.findIndex(x=>x.kind==='remove'):+el.dataset.price
+      state.stock[i].price=value
+      if(state.stock[i].kind==='remove'){
+        const other=el.id==='removalFee'?$('[data-price="'+i+'"]'):$('#removalFee')
+        if(other)other.value=value??''
+      }
+    }
     persist()
     priceAdvice()
   }

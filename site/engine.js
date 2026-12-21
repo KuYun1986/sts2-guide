@@ -144,6 +144,55 @@ export function createEngine(db){
   return {start,evaluate,cards,relics,potions:new Map(db.potions.map(p=>[p.id,p]))}
 }
 
+// One representative per card ID. Rank the actual unupgraded copy so a
+// mixed stack can never lose an upgraded copy when recording the service.
+export function rankRemovals(s,{cards}){
+  if(s.shopRemoval||s.deck.length<2)return []
+  const {focus}=routes(s)
+  const protectedIds=new Set([...focus.core,...focus.support])
+  const deck=s.deck.map(e=>cards.get(e.id))
+  const roles=deck.map((c,i)=>features(c,s.deck[i].plus))
+  const attacks=roles.filter(f=>f.attack).length,guards=roles.filter(f=>f.guard).length
+  const hurt=s.hp/s.max<=.4
+  const keepStrikes=s.relics.some(id=>['STRIKE_DUMMY','FAKE_STRIKE_DUMMY','NUTRITIOUS_SOUP'].includes(id))||
+    deck.some(c=>['PERFECTED_STRIKE','HELLRAISER'].includes(c.id))
+  const seen=new Set(),choices=[]
+  for(const [index,c] of deck.entries()){
+    const id=c.id,f=roles[index]
+    if(seen.has(id)||s.deck[index].plus||c.keywords.includes('永恆')||protectedIds.has(id))continue
+    seen.add(id)
+    const copies=s.deck.filter(x=>x.id===id&&!x.plus).length
+    const add=(value,why)=>choices.push({index,id,copies,value,why})
+    if(c.color==='curse'){
+      if(id==='GUILTY')continue // Removes itself after five combats.
+      if(id==='NORMALITY')add(63,'每回合最多只能出 3 張牌，會限制連打。')
+      else if(hurt&&['REGRET','DECAY'].includes(id))add(60,'目前生命偏低，移除後可避免回合結束時失血。')
+      else if(id==='WRITHE')add(55,'這張詛咒固定占用起手位置。')
+      else if(id==='POOR_SLEEP')add(53,'保留會讓這張詛咒持續占用手牌空間。')
+      else add(id==='CLUMSY'?39:48,c.text||'減少抽到詛咒的機會，讓關鍵牌更快上手。')
+      continue
+    }
+    // Keep scarce damage and mitigation, especially early in the run.
+    if(f.attack&&attacks<=2||f.guard&&(guards<=2||hurt&&guards<=5))continue
+    const strike=id.startsWith('STRIKE_'),defend=id.startsWith('DEFEND_')
+    if(strike||defend){
+      if(strike&&keepStrikes||defend&&hurt)continue
+      const preferStrike=attacks>deck.length*.4||hurt
+      const value=13+4*s.act-(strike===preferStrike?0:6)
+      if(strike)add(value,hurt?'生命偏低，保留防禦牌，先精簡基本攻擊。':
+        '移除後仍有 '+(attacks-1)+' 張攻擊牌，能更快抽到其他攻擊。')
+      else add(value,keepStrikes?'打擊有額外搭配，優先保留。移除後仍有 '+(guards-1)+' 張減傷牌。':
+        '移除後仍有 '+(guards-1)+' 張減傷牌，可保留更多輸出。')
+      continue
+    }
+    // Only consider excess copies of ordinary cards without a clear synergy.
+    if(copies<3||c.rarity!=='普通'||!['攻擊','技能'].includes(c.type)||f.draw||f.energy===0||
+       f.has(s.style)||s.relics.some(r=>relicEffect(r,f,c)>0)||hurt&&f.guard)continue
+    add(8+s.act*3,'已有 '+copies+' 張同名牌，移除一張未升級版可減少重複抽牌。')
+  }
+  return choices.sort((a,b)=>b.value-a.value||a.index-b.index).slice(0,3)
+}
+
 // Shop utility is relative to saving the gold. Prices already include in-game discounts.
 export function recommendShop(s,engine){
   const {cards,relics,potions,evaluate}=engine
@@ -151,6 +200,7 @@ export function recommendShop(s,engine){
   const deck=s.deck.map(e=>cards.get(e.id))
   const hurt=s.hp/s.max<=.4
   const items=s.stock||[]
+  const removals=rankRemovals(s,engine)
   const advice=evaluate({...s,offers:items.map(x=>x.kind==='card'&&cards.has(x.id)?{id:x.id,plus:false}:null)})
   const seen=new Set()
   const rows=items.map(({id,kind,price},i)=>{
@@ -158,7 +208,7 @@ export function recommendShop(s,engine){
     const block=why=>({...row,blocked:true,why})
     const c=({card:cards,relic:relics,potion:potions})[kind]?.get(id)
     if(kind!=='remove'&&!c)return block('請指定商品名稱')
-    const key=kind+':'+id
+    const key=kind==='remove'?'remove':kind+':'+id
     if(kind!=='potion'&&seen.has(key))return block('清單內已經有這項商品')
     seen.add(key)
     if(kind==='card'){
@@ -185,16 +235,14 @@ export function recommendShop(s,engine){
       const energy=id==='ENERGY_POTION'&&deck.filter(c=>c.cost>=2).length>=2
       row.value=8+(hurt?(guard?18:5):0)+(energy?6:0)+(s.act===3?4:0)
       row.why=hurt&&guard?'低血量時可緊急防護':energy?'補足高費牌的能量需求':'一次性戰鬥補給'
-    }else{
-      const curse=deck.findIndex(c=>c.color==='curse'&&!c.keywords.includes('永恆'))
-      const starter=type=>deck.findIndex((c,j)=>c.id.startsWith(type+'_')&&!s.deck[j].plus)
-      const order=deck.filter(c=>c.type==='攻擊').length>deck.length*.4||hurt?['STRIKE','DEFEND']:['DEFEND','STRIKE']
-      row.remove=curse>=0?curse:order.map(starter).find(n=>n>=0)
-      if(row.remove==null)return block('未找到可移除的詛咒或未升級基本打擊、防禦')
-      row.value=curse>=0?48:13+s.act*4
-      const target=deck[row.remove]
-      row.why='移除'+target.name+'（'+target.cn+'），'+(curse>=0?'減少詛咒干擾':'精簡牌組')
-    }
+    }else if(kind==='remove'){
+      const best=removals[0]
+      if(!best)return block('目前建議保留牌組，暫不刪牌')
+      row.remove=best.index
+      row.value=best.value
+      const target=deck[best.index]
+      row.why='移除'+target.name+'（'+target.cn+'）。'+best.why
+    }else return block('未知商品')
     if(price!=null)row.value-=price*(s.act===3 ? .035 : .075)
     return row
   })
@@ -216,7 +264,17 @@ export function recommendShop(s,engine){
       return true
     })
   }
-  return {rows,...plans.sort(compare)[0]}
+  return {rows,removals,...plans.sort(compare)[0]}
+}
+
+// Only record a removal explicitly confirmed by the player, once per visit.
+export function recordShopRemoval(s,engine,index){
+  const fee=s.stock?.find(item=>item.kind==='remove')?.price
+  if(!Number.isSafeInteger(fee)||fee<0||!Number.isSafeInteger(s.gold)||fee>s.gold)return null
+  const choice=rankRemovals(s,engine).find(c=>c.index===index)
+  if(!choice)return null
+  return {...s,gold:s.gold-fee,deck:s.deck.filter((_,i)=>i!==index),
+    stock:s.stock.filter(item=>item.kind!=='remove'),shopRemoval:{id:choice.id,fee}}
 }
 
 // Only apply cards the player explicitly checked in the current recommendation.
