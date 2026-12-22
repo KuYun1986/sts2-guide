@@ -1,8 +1,8 @@
-import {readEnemies} from './enemyVision.js?v=12'
-import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=8'
-import {findHand} from './handVision.js?v=11'
+import {readEnemies} from './enemyVision.js?v=19'
+import {rewardImage,scanHUD,playArea,marketImage,loadReferences} from './vision.js?v=19'
+import {findHand} from './handVision.js?v=19'
 import {findPortraits} from './cardVision.js?v=10'
-import {canUpgrade} from './engine.js?v=8'
+import {canUpgrade} from './engine.js?v=19'
 export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\p{Script=Han}]/gu,'')
 function near(a,b){
   if(Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<3)return false
@@ -160,7 +160,7 @@ export function marketStock(market,raw,db,hero,lang){
   }
   return stock
 }
-export async function recognize(file,lang,progress,signal,contrast=true,handMode=false){
+export async function recognize(file,lang,progress,signal,contrast=true,handMode=false,autoBattle=false){
   if(!file || !/^image\/(jpeg|png|webp|bmp)$/.test(file.type)||file.size>20000000)throw Error('請使用 20 MB 以內的 PNG、JPEG、WebP 或 BMP 圖片。')
   const bitmap=await createImageBitmap(file)
   let canvas,hud,market,prizes,visualTask,aspect,image
@@ -213,16 +213,25 @@ export async function recognize(file,lang,progress,signal,contrast=true,handMode
       hud={...hud,hp,hand}
     }
     let enemies=[]
-    if(handMode){
+    const [portraits,handArt]=await visualTask||[[],[]]
+    const endTurn=/end\s*turn|結束.{0,4}回合|结束.{0,4}回合/i.test(data.text)
+    // Some tilted hands expose no flat portraits or legible End Turn text.
+    // Require a readable enemy bar, then verify the fan before switching modes.
+    const lookForHand=autoBattle&&!market?.slots?.length&&!prizes?.length&&
+      (hud?.hero||hud?.boss||portraits.some(p=>p.y>.79)||endTurn)
+    if(handMode||lookForHand){
       progress('正在核對敵方血條與攻擊意圖…')
-      enemies=await readEnemies(image,worker,signal).catch(()=>[])
+      enemies=await readEnemies(image,worker,signal,lines.map(({text,bbox:b})=>({
+        text,x:(b.x0+b.x1)/2/canvas.width,y:(b.y0+b.y1)/2/canvas.height
+      }))).catch(()=>[])
       signal.throwIfAborted()
     }
-    const [portraits,handArt]=await visualTask||[[],[]]
+    if(lookForHand&&enemies.length)handArt.push(...await loadReferences().then(({cards})=>findHand(image,cards,signal)).catch(()=>[]))
+    const combatDetected=!!(lookForHand&&enemies.length&&(endTurn||handArt.length||portraits.some(p=>p.y>.79)))
     const visual=portraits.length||handArt.length?{portraits,handArt,aspect,lines:lines.map(({text,bbox:b})=>({
       text,x:(b.x0+b.x1)/2/canvas.width,y:(b.y0+b.y1)/2/canvas.height,w:(b.x1-b.x0)/canvas.width
     }))}:null
-    return {text:data.text,market,hud,visual,prizes,enemies}
+    return {text:data.text,market,hud,visual,prizes,enemies,combatDetected}
   }
   try{
     return await Promise.race([task(),new Promise((_,reject)=>{

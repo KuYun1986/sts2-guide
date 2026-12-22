@@ -170,5 +170,19 @@ export async function findHand(image,cards,signal){
     found.push({...hit,id:cards[hit.id].id,plus:titlePlus(ctx,image,hit),uncertain:hit.detail<.67||hit.score<.54,
       x:hit.x/image.width,y:hit.y/image.height,width:hit.width/image.width})
   }
-  return found.sort((a,b)=>a.x-b.x)
+  found.sort((a,b)=>a.x-b.x)
+  // A patch of the turn button can look like a small card. Only drop it
+  // when the remaining full-screen fan is centred and has two clear edges.
+  if(!wide&&found.length>=5){
+    for(const side of [0,found.length-1]){
+      const end=found[side],inside=found[side?side-1:1],opposite=found[side?0:found.length-1]
+      if(end.uncertain&&!inside.uncertain&&!opposite.uncertain&&
+        Math.abs(inside.x+opposite.x-1)<.018&&Math.abs(inside.y-opposite.y)<.025&&
+        end.y<=inside.y&&end.width<inside.width*.92&&end.width<opposite.width*.92){
+        found.splice(side,1)
+        break
+      }
+    }
+  }
+  return found
 }

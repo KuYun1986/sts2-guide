@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Converter} from 'opencc-js'
+import {paths} from './monsterPaths.js'
 import db from '../site/data.json' with {type:'json'}
 
 const raw='https://raw.githubusercontent.com/'
@@ -141,6 +142,7 @@ function passives(a){
   if(a.id==='ROCKET')ps.push(power({power_id:'SURROUNDED',amount:1,target:'player'}))
   return ps
 }
+const sourceById=byId(source)
 const monsters=source.map(a=>{
   const {id,type}=a
   const seg=id.startsWith('DECIMILLIPEDE_SEGMENT_')?parts[id.split('_').at(-1)]:null
@@ -167,7 +169,7 @@ const monsters=source.map(a=>{
     id==='OSTY'?'表列初始值，實際生命隨召喚量變化。':
     a.min_hp===9999?'特殊單位，表列數字為資料庫設定值。':''
   return {id,name,cn:simplified,en:en[id].name,type,artNote:portrait(a),region,encounter,hp:hpBase,high:hpHigh,
-    innate:passives(a),moves,style,first,note,
+    innate:passives(a),moves,style,first,note,next:paths(a,sourceById),
     aliases:[cn(name),tw(simplified),a.name,zh[id].name].filter(n=>n!==name&&n!==simplified)}
 })
 const effects={}

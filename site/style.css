@@ -642,3 +642,50 @@ dialog:has(.mSheet)>.head h2{overflow-wrap:anywhere}
 }
 .mTip .mGoal{color:var(--gold);font-weight:600;display:flex;flex-wrap:wrap;gap:0 16px}
 @media(max-width:440px){.mHint>b{width:100%}}
+/* Adventure scouting */
+.scoutSettings,.needs,.foeChoices{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.scoutSettings{margin-top:14px;grid-column:1/-1}
+.scoutSettings label,.foeBox label,.scanFoe label{font-size:14px;color:#bcd0e8;min-width:0}
+.scoutSettings select,.foeBox select,.scanFoe select{margin-top:5px;color:#e1ebf7;padding:0 8px;font-size:14px}
+.scoutSettings label:first-child:nth-last-child(3){grid-column:1}
+.scoutSettings .bossSelect:last-child:nth-child(3){grid-column:1/-1}
+.bossReport>.head,.foeTitle,.moveChoice,.bossList summary,.forecast{display:flex;align-items:center;gap:12px}
+.bossReport>.head,.foeTitle,.moveChoice,.forecast{flex-wrap:wrap}
+.bossReport>p,.bossReport .foeTitle,.bossList details{margin-top:12px}
+.bossReport p,.foeBox p,.bossList p{margin:4px 0 0;color:#c6d7e9;font-size:14px}
+.bossReport>.head+p{margin-top:10px}
+.foeTitle>div,.moveChoice label{flex:1 1 160px;min-width:0}
+.foeTitle img,.bossList img{width:84px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 3px #0005)}
+.bossList summary{color:var(--cream);border-radius:10px;cursor:pointer}
+.bossList summary:after{content:'＋';margin-left:auto;color:var(--gold)}
+.bossList details[open] summary:after{content:'－'}
+.bossList details{background:#0e1a29;padding:9px 14px;border:1px solid var(--line);border-radius:10px}
+.bossList img{width:64px;height:54px}
+.needs{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.need{border:1px solid #345957;background:#11292e;color:#8fdec9;border-radius:9px;font-size:14px;padding:9px 11px;overflow-wrap:anywhere}
+.need.lack{background:#30291f70;border-color:#795f3a;color:var(--gold)}
+.need small,.foeBox small,.bossList small,.scanFoe small{display:block;margin-top:4px;line-height:1.55;color:#b9cce1;white-space:normal}
+.foeBox{margin:14px 0 12px;padding:14px;border:1px solid #385066;border-radius:12px;background:#0f1c2c}
+.foeBox .moveChoice{align-items:end;margin-top:12px}
+.forecast,.goalText{background:#153238;border:1px solid #305853;color:#a2ead6;border-radius:9px;padding:9px 12px;font-size:14px;margin-top:12px}
+.forecast span{color:#f4e6c6}
+.foeBox details,.foeBox>label{display:block;margin-top:10px}
+.foeBox>label:first-child{margin:0}
+.foeBox summary,.nextMove{color:var(--gold)}
+.foeBox input[type="checkbox"]{accent-color:#7ed7c3}
+.scanFoe{margin:9px 0 13px}
+.foeChoices{margin-top:8px}
+.foeChoices button{white-space:normal;text-align:left;justify-content:start;padding:6px 10px}
+.foeChoices button[aria-pressed=true]{background:#193539;border-color:#70cbb5}
+#enemyReview .foeChoices img{width:45px}
+@media(max-width:625px){
+  .scoutSettings{margin-top:0}.scoutSettings select{font-size:13px}
+  .foeTitle img{width:64px;height:52px}
+  .needs,.foeChoices{grid-template-columns:1fr}
+  .foeBox .foeTitle>div,.moveChoice label{flex-basis:100%;order:2}
+  .foeBox .foeTitle{justify-content:space-between}
+  .moveChoice button{order:3}
+  .foeBox .turnFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bossList img{width:45px}
+  .foeBox{padding:10px}
+}

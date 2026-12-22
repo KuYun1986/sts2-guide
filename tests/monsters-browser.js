@@ -57,7 +57,7 @@ try{
   assert.equal(await dialog.locator('.mMove').count(),7)
   for(const text of ['100 → 200 → 300','111 → 212 → 313','10 × 3 = 30','11 × 3 = 33','激怒','復仇者'])assert((await dialog.innerText()).includes(text),text)
   await shot('detail')
-  const swipe=dialog.locator('.mMove').filter({hasText:'強力撲擊'}).locator('.mDamage')
+  const swipe=dialog.locator('.mMove').filter({has:p.locator('h4',{hasText:'強力撲擊'})}).locator('.mDamage')
   assert.deepEqual(await swipe.locator('span').allTextContents(),['傷害 45'])
   await dialog.locator('[data-players="4"]').click()
   assert.deepEqual(await dialog.locator('.mHealth b').allTextContents(),['520 → 1040 → 1560','577 → 1102 → 1627'])
@@ -65,7 +65,7 @@ try{
   assert.equal(await party(4).getAttribute('aria-pressed'),'true')
   await shot('partyDetail')
   const modalTier=t=>dialog.locator('[data-tier="'+t+'"]').click()
-  const claw=dialog.locator('.mMove').filter({hasText:'多重爪擊'}).locator('.mDamage b')
+  const claw=dialog.locator('.mMove').filter({has:p.locator('h4',{hasText:'多重爪擊'})}).locator('.mDamage b')
   for(const [t,hp,hit] of [[0,'520 → 1040 → 1560','10 × 3 = 30'],[8,'577 → 1102 → 1627','10 × 3 = 30'],[9,'577 → 1102 → 1627','11 × 3 = 33']]){
     await modalTier(t)
     assert.equal(await tier(t).getAttribute('aria-pressed'),'true')
@@ -92,7 +92,7 @@ try{
   assert.equal(await p.locator('.mGrid .mMove').count(),349)
   assert.equal(await p.locator('.mGrid .mDamage').count(),227)
   assert.equal(await p.locator('.mGrid .mDamage span:only-child').count(),25)
-  assert.deepEqual(await p.locator('[data-monster="ENTOMANCER"] + .mDetails .mMove').filter({hasText:'蜜蜂來啦'}).locator('.mDamage b').allTextContents(),['3 × 7 = 21','3 × 8 = 24'])
+  assert.deepEqual(await p.locator('[data-monster="ENTOMANCER"] + .mDetails .mMove').filter({has:p.locator('h4',{hasText:'蜜蜂來啦'})}).locator('.mDamage b').allTextContents(),['3 × 7 = 21','3 × 8 = 24'])
   assert.match(await p.locator('[data-monster="TOUGH_EGG"] + .mDetails').innerText(),/生命 91–105/)
   assert.match(await p.locator('[data-monster="DECIMILLIPEDE_SEGMENT"] + .mDetails').innerText(),/120 點生命復活/)
   for(const width of [320,375,390,412,500,531,624,768,801,921,1024,1181,1360]){

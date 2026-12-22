@@ -13,7 +13,14 @@ export async function handFixture(p,ids,width=1280,crop=false,plus=-1,enemies=[]
     if(enemies.length){
       g.textAlign='center'
       g.font='bold 16px Arial'
-      for(const [x,hp,intent] of [[255,'41/70'],...enemies]){
+      for(const [x,hp,intent,monster] of [[255,'41/70'],...enemies]){
+        if(monster){
+          const art=new Image()
+          art.src='art/monsters/'+monster.toLowerCase()+'.webp'
+          await art.decode()
+          const width=160*art.width/art.height
+          g.drawImage(art,x-width/2,308,width,160)
+        }
         g.fillStyle='#e43240'
         g.fillRect(x-77,496,154,7)
         g.lineWidth=4;g.strokeStyle='#6d0904';g.strokeText(hp,x,505)

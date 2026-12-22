@@ -1,3 +1,4 @@
+import {activeBoss,readiness,matchup} from './bossGuide.js?v=19'
 import {routes,builds} from './builds.js?v=8'
 export const styles = {
   fool:[],
@@ -79,6 +80,7 @@ export function createEngine(db){
   function evaluate(s,upgrade=false){
     const deck=s.deck.map(e=>features(cards.get(e.id),e.plus))
     const {chosen,focus}=routes(s)
+    const boss=activeBoss(s),needs=readiness(s,{cards,relics},boss)
     const ratio=k=>deck.filter(f=>f[k]).length/Math.max(deck.length,1)
     const hurt=s.hp/s.max<=.4
     const threshold=45+Math.max(0,Math.min(15,deck.length-17))
@@ -135,6 +137,8 @@ export function createEngine(db){
         const n=relicEffect(id,f,c)
         if(n)add(n,relicName(id)+(n>0?' 可強化這張牌的用途':' 會限制這張牌的發揮'))
       }
+      const fit=!blocked&&!upgrade&&matchup(boss,needs,c,plus)
+      if(fit)add(fit.n,fit.why)
       if(!reasons.length)add(0,'目前沒有明顯搭配')
       results.push({index,c,plus,blocked,core,score:Math.max(0,Math.min(100,score)),reasons:reasons.sort((a,b)=>Math.abs(b.n)-Math.abs(a.n))})
     }
@@ -201,6 +205,7 @@ export function recommendShop(s,engine){
   const hurt=s.hp/s.max<=.4
   const items=s.stock||[]
   const removals=rankRemovals(s,engine)
+  const boss=activeBoss(s),needs=readiness(s,engine,boss)
   const advice=evaluate({...s,offers:items.map(x=>x.kind==='card'&&cards.has(x.id)?{id:x.id,plus:false}:null)})
   const seen=new Set()
   const rows=items.map(({id,kind,price},i)=>{
@@ -216,7 +221,8 @@ export function recommendShop(s,engine){
       if(r.blocked)return block(r.c.team?'僅限多人模式':'不適合加入牌組')
       row.core=r.core
       row.value=r.score-advice.threshold+6
-      row.why=r.reasons.slice(0,2).map(r=>r.why).join('，')
+      const fit=matchup(boss,needs,c,r.plus)
+      row.why=fit?fit.why:r.reasons.slice(0,2).map(r=>r.why).join('，')
       if(c.id==='ORBIT'){
         row.value+=hurt?6:18
         row.why='每消耗 4 能量回復 1 能量，長戰能多打出卡牌'
@@ -243,6 +249,10 @@ export function recommendShop(s,engine){
       const target=deck[best.index]
       row.why='移除'+target.name+'（'+target.cn+'）。'+best.why
     }else return block('未知商品')
+    if(kind==='relic'||kind==='potion'){
+      const fit=matchup(boss,needs,c)
+      if(fit){row.value+=fit.n;row.why=fit.why+'，'+row.why}
+    }
     if(price!=null)row.value-=price*(s.act===3 ? .035 : .075)
     return row
   })

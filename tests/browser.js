@@ -370,7 +370,7 @@ await p.waitForSelector('#drop:not(.deckUpload)')
 if(process.env.HUD_SCREENSHOT){
   const status=await scan(process.env.HUD_SCREENSHOT)
   console.log(status)
-  for(const word of ['縛亡者','只更新狀態','52/66','禁縛命匣','詛咒珍珠','第 1 章','單人'])assert(status.includes(word),word)
+  for(const word of ['縛亡者','戰鬥手牌','首領 · 墨影幻靈','52/66','禁縛命匣','詛咒珍珠','第 1 章','單人'])assert(status.includes(word),word)
   await act('apply')
   assert.equal(await p.inputValue('#hp'),'52')
   assert.equal(await p.locator('.inventory .pill').count(),2)
