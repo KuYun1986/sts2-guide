@@ -498,3 +498,17 @@ dialog:has(.expandedCard){width:min(95vw,480px)}
   .removalChoice b{font-size:15px}
   #removalFee{width:65px}
 }
+
+.duelling .sky{display:none}
+.duelling main.wrap{margin-top:16px}
+.bar nav{gap:clamp(10px,2vw,26px)}
+.bar nav a{white-space:nowrap}
+@media(max-width:1120px){.bar nav{gap:10px}.bar nav .icon{display:none}}
+@media(max-width:800px){.bar nav{gap:0}}
+@media(max-width:390px){.bar nav{height:auto;display:grid;grid-template-columns:repeat(3,1fr)}.bar nav a{justify-content:center;font-size:13px;height:33px}}
+#cloud p,#cloud .row,#cloud h3,.row:has([data-do="cloud"]){margin:12px 0}
+#cloud h3{color:var(--gold)}
+#compare label{display:block;padding:10px;background:#0e1b2b;border-radius:8px;margin:8px 0}
+#compare input{width:auto;margin-right:9px}
+#versions button{display:inline-block;margin:3px}
+#cloudStatus{color:var(--green)}

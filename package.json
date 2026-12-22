@@ -7,7 +7,7 @@
     "start": "python3 -m http.server 4173 --directory site",
     "data": "node scripts/data.js",
     "vendor": "node scripts/vendor.js",
-    "browser": "node tests/saves-browser.js && node tests/browser.js"
+    "browser": "node tests/saves-browser.js && node tests/duel-browser.js && node tests/cloud-browser.js && node tests/browser.js"
   },
   "devDependencies": {
     "@tesseract.js-data/chi_sim": "^1.0.0",
