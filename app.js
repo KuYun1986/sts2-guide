@@ -10,7 +10,7 @@ const engine=createEngine(db)
 const {cards,relics,potions,start,evaluate}=engine
 const heroes=['ironclad','silent','defect','regent','necrobinder','fool']
 const labels={...Object.fromEntries(db.heroes.map(h=>[h.id,h.name])),shared:'共用',colorless:'無色',event:'事件',curse:'詛咒',token:'衍生',status:'狀態',quest:'任務'}
-const pages={pick:'選牌助手',deck:'我的牌組',cards:'卡牌圖鑑',relics:'遺物圖鑑',potions:'藥水圖鑑'}
+const pages={pick:'選牌助手',deck:'我的牌組',duel:'模擬對戰',cards:'卡牌圖鑑',relics:'遺物圖鑑',potions:'藥水圖鑑'}
 const modal=$('#modal'),file=$('#file')
 let saved={},page,searchMode,slot,controller,toastTimer
 let saves,activeSlot=1
@@ -67,7 +67,7 @@ function manageSaves(message=''){
     </section>`
   })
   show('冒險存檔',`<p>每格獨立保存六個職業的進度。切換後會自動儲存在這個瀏覽器。</p>
-    <div class="saveGrid">${rows.join('')}</div><p id="saveStatus" role="status"></p>`)
+    <div class="row"><button data-do="cloud">雲端存檔與備份</button></div><div class="saveGrid">${rows.join('')}</div><p id="saveStatus" role="status"></p>`)
   for(const id of slots){
     const el=$('[data-save="'+id+'"] .saveName b')
     if(el)el.textContent=previews[id].slotName||'未命名的冒險'
@@ -549,7 +549,17 @@ function render(){
   const sample=location.hash.match(/^#simulate(?:\/([a-z]+))?$/)
   if(sample)page='simulate'
   file.multiple=page==='deck'
-  $('nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a class="${id===page?'current':''}" href="#${id}">${icon(id)}${label}</a>`).join('')
+  $('nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a class="${id===page?'current':''}" href="#${id}">${icon(id==='duel'?'sword':id)}${label}</a>`).join('')
+  document.body.classList.toggle('duelling',page==='duel')
+  if(page==='duel'){
+    const host=document.createElement('star-duel')
+    $('#app').replaceChildren(host)
+    const attacks=state.deck.filter(e=>cards.get(e.id)?.type==='攻擊').length
+    import('./duel/view.js?v=15').then(({mount})=>{
+      if(host.isConnected)mount(host,attacks,state.deck.length)
+    }).catch(()=>{host.textContent='模擬對戰載入失敗，請重新整理。'})
+    return
+  }
   if(sample)return demo(heroes.includes(sample[1])?sample[1]:'fool')
   $('h1').textContent=pages[page]
   $('#sub').textContent=({pick:'依照你的牌組與冒險狀態，找出適合下一戰的卡牌。',deck:'管理持有卡牌、升級與遺物。每個職業的進度會分開儲存。',cards:'收錄 '+db.cards.length+' 張卡牌，可搜尋效果並比較升級前後的差異。',potions:'收錄 '+db.potions.length+' 種藥水，可搜尋名稱與效果。',relics:'收錄 '+db.relics.length+' 件遺物，可搜尋名稱與效果。'})[page]
@@ -892,6 +902,11 @@ document.addEventListener('click',e=>{
   const s=state
   switch(action){
     case 'close':return modal.close()
+    case 'cloud':
+      import('./cloud.js?v=15').then(({openCloud})=>{
+        if(modal.open&&$('#saveStatus'))openCloud(modal,show,db)
+      }).catch(()=>saveError(Error('載入備份功能失敗')))
+      return
     case 'saves':
       if(!persist())return
       return manageSaves()
@@ -902,7 +917,7 @@ document.addEventListener('click',e=>{
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>商人刪牌</h3><p>先核對刪牌費和持有金幣，在「刪牌建議」查看首選與備選。在遊戲移除一張牌後，按「記錄刪牌」更新本站的牌組和金幣。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度只儲存在本瀏覽器。</p>`)
+    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>商人刪牌</h3><p>先核對刪牌費和持有金幣，在「刪牌建議」查看首選與備選。在遊戲移除一張牌後，按「記錄刪牌」更新本站的牌組和金幣。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>模擬對戰</h3><p>《星火渡口》有三章和十階難度。可依助手的攻擊牌比例產生原創牌組。模擬進度獨立儲存，切換分頁後可繼續。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度會自動儲存在本瀏覽器。選「雲端存檔與備份」可以下載存檔或挑選要還原的進度。</p>`)
     case 'reset':if(!confirm('要重設存檔 '+activeSlot+' 中'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
     case 'act':s.act=n+1;break
@@ -1168,6 +1183,7 @@ document.addEventListener('change',e=>{
   }
 })
 document.addEventListener('paste',e=>{
+  if(page==='duel')return
   const images=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'))
   if(images.length){e.preventDefault();showScan(images)}
 })
@@ -1176,11 +1192,12 @@ document.addEventListener('dragleave',()=>$('#drop')?.classList.remove('hover'))
 document.addEventListener('drop',e=>{
   e.preventDefault()
   $('#drop')?.classList.remove('hover')
+  if(page==='duel')return
   showScan([...e.dataTransfer.files])
 })
 window.addEventListener('hashchange',()=>{
   if(demoRun||page!==location.hash.slice(1)){modal.close();render()}
   window.scrollTo(0,0)
 })
-if(location.hash.startsWith('#simulate'))render()
+if(location.hash.startsWith('#simulate')||location.hash==='#duel')render()
 else update()
