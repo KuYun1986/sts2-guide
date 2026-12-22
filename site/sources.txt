@@ -29,3 +29,13 @@ https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f3
 新增插畫與圖示主要由 kaku1130 整理。精密藥水圖示取自 Spire Folio v0.115.0。
 https://github.com/kaku1130/slaythespire2/tree/6332ae0698d18fb24a875627ebd31b1f0ebbd25e/assets
 https://github.com/quality1441/spire-folio/tree/2f87f5017676e74935e3cc062aad676f2d98e884/v0.115.0/potions/fool
+
+怪物圖鑑 · Slay the Spire 2 Beta v0.115.0
+單位、遭遇、繁簡名稱、招式、能力與縮圖主要採用上列 Spire Codex 同一版本的資料。分類包含夥伴及部位，數值為單人基礎資料。遊戲與美術 © Mega Crit Games。
+https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/data-beta/v0.115.0/zht
+https://github.com/ptrlrd/spire-codex/tree/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/backend/static/images/monsters
+部分圖像採用 kaku1130 整理的 Untapped 敵人圖。異鳥亞成鳥、瓦皮以同站的夥伴圖示表示，敵手一至三型沿用 Spire Codex 共用示意圖。
+https://github.com/kaku1130/slaythespire2/tree/6332ae0698d18fb24a875627ebd31b1f0ebbd25e/assets/monsters/images
+https://sts2.untapped.gg/en/enemies
+實驗體的三型態生命、動態攻擊、狀態牌與部分晉階數值另核對下列版本的怪物資料，說明由本站整理。資料可能隨遊戲版本變更。
+https://github.com/Flaaax/STS2-source/tree/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Models/Monsters
