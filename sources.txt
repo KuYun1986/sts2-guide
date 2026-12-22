@@ -47,3 +47,6 @@ https://github.com/Flaaax/STS2-source/blob/838dbced3bf16b02201c549e485af8ba032b5
 https://github.com/Flaaax/STS2-source/blob/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Models/PowerModel.cs
 https://github.com/Flaaax/STS2-source/tree/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Models/Powers
 https://github.com/ptrlrd/spire-codex/blob/4fb7cdf19abd7faf8ab0615ef2bc7c1fd84f30d0/data-beta/v0.115.0/zht/ascensions.json
+
+戰鬥目標的外觀樣本由本站既有縮圖縮小取樣。招式銜接依上述 Spire Codex v0.115.0 attack_pattern，另依同版怪物行動與能力規則補足分歧。選牌、購物與首領備戰為本站的經驗評分。
+https://github.com/Flaaax/STS2-source/tree/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Models/Monsters

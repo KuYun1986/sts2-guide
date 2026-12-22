@@ -1,4 +1,4 @@
-import {cost} from './engine.js?v=8'
+import {cost} from './engine.js?v=19'
 
 // One enemy, one player turn plus its resolution. A simulation never edits the run.
 export function turnDefaults(s){
@@ -75,7 +75,7 @@ function prepare(s,cards){
   v.lightning=Math.max(0,v.lightning)
   v.frost=Math.max(0,v.frost)
   const orbs='L'.repeat(Math.min(slots,v.lightning))+'F'.repeat(Math.min(Math.max(0,slots-v.lightning),v.frost))
-  const initial={...v,slots,orbs,mask:0,hp:s.hp,enemy:v.target||null,notes:'',damage:0,utility:0,
+  const initial={...v,...s.mechanics,stunned:false,slots,orbs,mask:0,hp:s.hp,enemy:v.target||null,notes:'',damage:0,utility:0,
     energySpent:0,freeHand:false,cheap:false,noDraw:false,intangible:false,quiet:1,exposeShot:1,honing:1,claw:0,ostyHits:0,shivs:0,thorns:0,
     reflection:false,remaining:10,plays:0,starTotal:0,after:0,child:0,throne:0,
     rage:0,accuracy:0,calcify:0,blackHole:0,oblivion:0,venom:0,panache:0,
@@ -119,9 +119,14 @@ function reason(p,a,ctx){
 function hit(p,amount,bypass=false){
   if(amount<=0||p.enemy===0)return
   const shield=bypass?0:Math.min(p.enemyBlock,amount)
-  p.damage+=amount
   p.enemyBlock-=shield
-  if(p.enemy!=null)p.enemy=Math.max(0,p.enemy-amount+shield)
+  let loss=amount-shield
+  if(loss&&p.slippery){loss=1;p.slippery--}
+  if(p.perHit)loss=Math.min(loss,p.perHit)
+  if(p.hardShell){loss=Math.min(loss,p.limit);p.limit-=loss}
+  p.damage+=loss+shield
+  if(p.enemy!=null)p.enemy=Math.max(0,p.enemy-loss)
+  if((p.stunShield&&shield>0&&!p.enemyBlock)||(p.stunAt&&loss&&p.enemy>0&&p.enemy<=p.stunAt))p.stunned=true
 }
 function orb(p,type,has,active){
   if(type==='L')hit(p,Math.max(0,(active?8:3)+p.focus+Number(has('INFUSED_CORE'))))
@@ -146,10 +151,15 @@ function attackTriggers(n,has){
   }
 }
 function strike(n,amount,times,has,osty=false){
-  const perHit=Math.max(0,Math.floor((amount+(osty?n.calcify:n.strength+n.vigor))*(n.vulnerable?(has('PAPER_PHROG')?1.75:1.5):1)))
+  const raw=Math.max(0,Math.floor((amount+(osty?n.calcify:n.strength+n.vigor))*(n.vulnerable?(has('PAPER_PHROG')?1.75:1.5):1)))
   for(let k=0;k<times&&n.enemy!==0;k++){
+    const perHit=n.flutter?Math.floor(raw/2):raw
     const priorBlock=n.enemyBlock,unblocked=perHit>priorBlock
     hit(n,perHit)
+    if(unblocked&&n.flutter){
+      n.flutter--
+      if(!n.flutter)n.stunned=true
+    }
     if(unblocked&&n.venom)n.poison+=n.venom+Number(has('SNECKO_SKULL'))
     if(perHit>=30&&has('MIGHTY_WINGS'))n.strength+=2
     if(n.reaper&&unblocked)n.doom+=perHit-Math.min(perHit,priorBlock)
@@ -170,7 +180,7 @@ function play(p,a,ctx){
   if(id==='WRAITH_FORM')n.intangible=true
   if(id==='DOUBLE_ENERGY')n.energy*=2
   if(id==='ENCORE')n.remaining=Math.min(n.remaining,1)
-  if(id==='EXPOSE')n.enemyBlock=0
+  if(id==='EXPOSE'){if(n.stunShield&&n.enemyBlock)n.stunned=true;n.enemyBlock=0}
   if(stars&&!p.starTotal&&has('MINI_REGENT'))n.strength++
   n.starTotal+=stars
   n.block+=p.after+p.child*stars
@@ -241,10 +251,15 @@ function play(p,a,ctx){
   n.strength+=a.strength
   n.dex+=a.dex
   n.focus+=a.focus
-  n.vulnerable+=a.vuln
-  n.weak+=a.weak
-  n.reduction+=a.reduction
-  n.poison+=a.poison?(a.poison+Number(has('SNECKO_SKULL')))*(id==='BOUNCING_FLASK'?Number(a.t.match(/中毒 (\d+)/)?.[1]||1):1):0
+  function debuff(key,amount){
+    if(!amount)return
+    if(n.artifact)n.artifact--
+    else n[key]+=amount
+  }
+  debuff('vulnerable',a.vuln)
+  debuff('weak',a.weak)
+  debuff('reduction',a.reduction)
+  if(a.poison)for(let k=0;k<(id==='BOUNCING_FLASK'?Number(a.t.match(/中毒 (\d+)/)?.[1]||1):1);k++)debuff('poison',a.poison+Number(has('SNECKO_SKULL')))
   if(id==='OUTBREAK'){hit(n,n.poison,true);n.poison=Math.max(0,n.poison-1)}
   n.doom+=a.doom+p.oblivion+(id==='NO_ESCAPE'?Math.floor(p.doom/10)*5:0)
   if(id==='END_OF_DAYS'&&n.enemy!=null&&n.doom>=n.enemy)n.enemy=0
@@ -312,8 +327,9 @@ function settle(p,{has,s,initial}){
   const weakFactor=p.weak&&!alreadyWeak?(has('PAPER_KRANE') ? 0.6 : 0.75):1
   const perHit=Math.min(p.intangible?1:Infinity,Math.floor(Math.max(0,p.incoming-p.reduction)*weakFactor*
     (p.notes.length===3&&has('CONDUCTORS_BATON') ? 0.75 : 1)))
+  const interrupted=n.stunned
   let incoming=0,blocked=0,absorbed=0,received=0
-  for(let k=0;k<p.hits&&p.incoming>0&&n.hp>0&&n.enemy!==0;k++){
+  for(let k=0;!interrupted&&k<p.hits&&p.incoming>0&&n.hp>0&&n.enemy!==0;k++){
     incoming+=perHit
     const guard=Math.min(n.block,perHit)
     blocked+=guard
@@ -328,7 +344,9 @@ function settle(p,{has,s,initial}){
   }
   const doomKill=n.hp>0&&n.enemy>0&&n.doom>=n.enemy
   if(doomKill)n.enemy=0
-  return {block,remainingBlock:n.block,damage:n.damage,extraDamage:n.damage-p.damage,hp:n.hp,enemy:n.enemy,
+  const stunned=n.enemy!==0&&interrupted
+  const interruptedNext=!!(n.enemy!==0&&!interrupted&&(n.stunned||p.imbalance&&incoming>0&&blocked===incoming))
+  return {stunned,interruptedNext,block,remainingBlock:n.block,damage:n.damage,extraDamage:n.damage-p.damage,hp:n.hp,enemy:n.enemy,
     enemyBlock:n.enemyBlock,incoming,blocked,absorbed,received,preKill,doomKill,selfLoss:s.hp-p.hp}
 }
 function effects(p,n,a){
@@ -351,6 +369,8 @@ function effects(p,n,a){
   if(n.cheap&&!p.cheap)list.push('手牌費用降至 1')
   if(a.trigger)list.push(a.c.name+' 生效')
   if(n.enemy===0)list.push('擊倒目標')
+  else if(!p.stunned&&n.stunned)list.push('觸發擊暈')
+  if(p.artifact>n.artifact)list.push('消耗人工製品 '+(p.artifact-n.artifact)+' 層')
   return list.join(' · ')
 }
 
@@ -381,7 +401,7 @@ function grade(p,ctx){
   if(!o.hp)return -1e6+o.damage-o.received*3-o.selfLoss*3
   if(o.enemy===0)return 1e7-lost*1000-p.plays*10+Math.min(99,p.energy)*.01
   const defense=ctx.s.hp<=ctx.s.max*.35?4:1.6
-  return Math.min(o.damage,1e6)-lost*defense+p.utility+Math.min(p.doom,o.enemy??p.doom)*.45-p.plays*.05
+  return (o.stunned?24:o.interruptedNext?8:0)+Math.min(o.damage,1e6)-lost*defense+p.utility+Math.min(p.doom,o.enemy??p.doom)*.45-p.plays*.05
 }
 
 // Keep a bounded group of candidate orders. Different copies have separate bits.
@@ -408,7 +428,7 @@ export function recommendTurn(s,cards){
         if(compare(candidate,best)<0)best=candidate
         if(!n.remaining||n.enemy===0)continue
         const key=[n.mask,n.energy,n.stars,n.aim,n.pierced,n.arrows,n.orbs,n.block,n.osty,n.hp,n.strength,n.dex,
-          n.vigor,n.stretch,n.notes,n.quiet,n.exposeShot,n.poison,n.doom,n.enemyBlock,n.remaining,n.energySpent].join(',')
+          n.vigor,n.stretch,n.notes,n.quiet,n.exposeShot,n.poison,n.doom,n.enemyBlock,n.remaining,n.energySpent,n.stunned,n.artifact,n.flutter,n.limit,n.slippery,n.weak,n.vulnerable,n.reduction].join(',')
         if(!candidates.has(key)||compare(candidate,candidates.get(key))<0)candidates.set(key,candidate)
       }
     }

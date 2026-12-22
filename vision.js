@@ -82,7 +82,7 @@ export async function scanHUD(bitmap){
   const boss=matches(strip.canvas,ref.bosses,grid(910,40,123,3),[39,43,47])
   const result={health:healthImage(strip.canvas),relics:[]}
   if(portrait.error<33&&portrait.gap>5)result.hero=portrait.id
-  if(boss.error<31&&boss.gap>5)result.act=ref.acts[boss.id]
+  if(boss.error<31&&boss.gap>5){result.act=ref.acts[boss.id];result.boss=boss.id}
   // The ascension badge is orange in solo play and blue in co-op. No badge = unknown.
   const orange=count(strip,65,44,28,30,(r,g,b)=>r>170&&g>63&&g<160&&b<50)
   const blue=count(strip,65,44,28,30,(r,g,b)=>b>190&&g>146&&r<105)

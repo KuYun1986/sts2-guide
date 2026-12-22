@@ -1,3 +1,4 @@
+import {matchFoes} from './foeVision.js?v=19'
 // Combat numbers are ivory on dark outlines. Find small components first,
 // then look for a health bar or attack icon next to each group of digits.
 function surface(w,h){
@@ -106,7 +107,7 @@ export function battleLabels(image){
     const intent=intents[0],preview=surface(intent?318:160,64)
     preview.drawImage(ctx.canvas,cx-80,(bar.y+bar.bottom)/2-32,160,64,0,0,160,64)
     if(intent)preview.drawImage(ctx.canvas,intent.right-90,intent.y-37,156,64,162,0,156,64)
-    return {preview:preview.canvas.toDataURL(),split:splitHealth(mask,w,bar),
+    return {x:cx/w,y:bar.y/h,top:intent?intent.bottom/h:.13,preview:preview.canvas.toDataURL(),split:splitHealth(mask,w,bar),
       hp:digits(mask,w,bar),attack:intent?digits(mask,w,intent):null}
   })
 }
@@ -117,7 +118,7 @@ export function parseIntent(text){
   const incoming=Number(match[1]),hits=Number(match[2]??1)
   return hits>=1&&hits<=20?{incoming,hits}:null
 }
-export async function readEnemies(image,worker,signal){
+export async function readEnemies(image,worker,signal,words=[]){
   const labels=battleLabels(image),enemies=[]
   if(!labels.length)return enemies
   await worker.reinitialize('eng',1)
@@ -143,7 +144,10 @@ export async function readEnemies(image,worker,signal){
     }
     if(!hp)continue
     const intent=label.attack?await read(label.attack,'0123456789xX×',parseIntent):null
-    enemies.push({...hp,...intent,preview:label.preview})
+    const nearby=words.filter(w=>Math.abs(w.x-label.x)<.12&&w.y<label.y+.04&&w.y>label.y-.5&&
+      !labels.some(other=>Math.abs(other.x-w.x)<Math.abs(label.x-w.x))).map(w=>w.text)
+    enemies.push({...hp,...intent,preview:label.preview,x:label.x,y:label.y,top:label.top,words:nearby})
   }
+  await matchFoes(image,enemies,signal).catch(()=>{})
   return enemies
 }

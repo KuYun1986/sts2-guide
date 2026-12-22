@@ -59,6 +59,7 @@ function powerRow(a,q,effects){
     <p>${text.replaceAll('#',String(n))}</p></div>`
 }
 function moveRow(a,r,effects,status){
+  const next=[...new Set((a.next?.[a.moves.indexOf(r)]||[]).map(i=>a.moves[i]?.name).filter(Boolean))]
   const d=r.damage
   const normal=d&&hit(d,false),high=d&&hit(d,true)
   const dmg=!d?'':compare(normal,high)?
@@ -84,7 +85,8 @@ function moveRow(a,r,effects,status){
   return `<section class="mMove"><div class="mMoveTitle"><h4>${r.name}</h4><span>${r.intent.join(' · ')}</span></div>
     ${dmg}${buff.map(t=>'<p class="mBlock">'+t+'</p>').join('')}
     ${r.ps.map(q=>powerRow(a,q,effects)).join('')}${note?'<p>'+note+'</p>':''}
-    ${linked.map(([name,text])=>'<p class="mStatus">'+name+' · '+text+'</p>').join('')}</section>`
+    ${linked.map(([name,text])=>'<p class="mStatus">'+name+' · '+text+'</p>').join('')}
+    ${next.length?'<p class="nextMove">可能接續 · '+next.join('、')+'</p>':''}</section>`
 }
 function details(a,db){
   const note=a.id==='AXEBOT'?scaledText(a.note,multiplier(players,3)):a.note
@@ -115,7 +117,7 @@ function tile(a,db,full){
     ${full?details(a,db):''}</article>`
 }
 async function load(){
-  const response=await fetch('./monsters.json?v=18')
+  const response=await fetch('./monsters.json?v=19')
   if(!response.ok)throw Error('讀取失敗')
   return response.json()
 }
@@ -195,4 +197,16 @@ export async function mount(host,group,show){
     })
   }
   render()
+}
+
+// A read-only view from the hand planner uses the run's settings, not the catalog filters.
+export function quickSheet(a,db,count,asc,show){
+  const saved={players,level,region}
+  try{
+    players=count;level=asc;region=''
+    show(title(a),`<section class="mSheet ${a.type}"><div class="mHero"><div>${img(a,false)}</div>
+      <div>${tag(a)}<p>${locationText(a)}</p><small>${count} 人 · 晉階 ${asc}</small>${health(a)}</div></div>
+      ${details(a,db)}</section>`)
+    document.querySelector('#modal').scrollTop=0
+  }finally{({players,level,region}=saved)}
 }

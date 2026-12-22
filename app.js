@@ -1,11 +1,16 @@
+import {adventure,bossPanel,allBosses,foePanel,reviewEnemy,guess,goalText} from './scouting.js?v=19'
+import {bosses} from './bossGuide.js?v=19'
+import {size,tier,mechanics,enemyList,moveAttack} from './foes.js?v=19'
 import {saveStore,slots} from './saves.js?v=13'
-import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=12'
+import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=19'
 import {routes,builds} from './builds.js?v=8'
-import {styles,recordShopCards,recordShopRemoval,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=14'
-import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=12'
+import {styles,recordShopCards,recordShopRemoval,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=19'
+import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=19'
 import {icon} from './icons.js?v=16'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=8').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
+const bestiary=await fetch('./monsters.json?v=19').then(r=>r.json()).catch(()=>({monsters:[]}))
+const foes=new Map(enemyList(bestiary).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).map(a=>[a.id,a]))
 const engine=createEngine(db)
 const {cards,relics,potions,start,evaluate}=engine
 const heroes=['ironclad','silent','defect','regent','necrobinder','fool']
@@ -152,6 +157,7 @@ function sidebar(){
     <select id="style">${options(['均衡',...generic],s.style)}${choices.map(b=>`<option value="${b.style}" ${s.style===b.style?'selected':''}>${b.tier?b.tier+' · ':''}${b.name}</option>`).join('')}</select>
     <div class="field">目前章節</div>${switcher('act',['第一章','第二章','第三章'],[1,2,3])}
     <div class="field">隊伍模式</div>${switcher('team',['單人','多人協作'],[false,true])}
+    ${adventure(s)}
     <div class="field hp"><label for="hp">${icon('heart')} 生命值</label><div><input id="hp" type="number" min="0" max="${s.max}" value="${s.hp}"> / <input aria-label="最大生命值" id="max" type="number" min="1" max="999" value="${s.max}"></div></div>
     <div class="meter"><i style="width:${s.hp/s.max*100}%"></i></div></section>
     <section class="panel inventory"><div class="head"><h2>${icon('deck')}目前牌組 <small>${s.deck.length}</small></h2><a href="#deck">管理 ›</a></div>
@@ -395,6 +401,7 @@ function combatPanel(){
        <div class="head">${canUpgrade(c)?button('handPlus '+i,plus?'還原':'升級','link'):''}${button('dropHand '+i,'移除','link')}</div></div>`
     }).join('')}</div>
     <div class="head"><h3>本回合戰況</h3><a href="#simulate/${state.hero}">查看模擬範例 ›</a></div>
+    ${foePanel(state,foes)}
     ${turnFields(state)}
     <div id="turnPlan" aria-live="polite"></div><small>${disclaimer}</small>`
 }
@@ -462,7 +469,9 @@ function manualPanel(s,plan,rec){
     </div>`
 }
 function showTurn(){
-  const s=demoRun||state,root=$('#turnPlan')
+  const run=demoRun||state,a=foes.get(run.foe?.id)
+  const s=a?{...run,mechanics:mechanics(a,run)}:run
+  const root=$('#turnPlan')
   if(!s.hand?.length){
     root.innerHTML='<h3>單回合模擬</h3>貼上戰鬥截圖，或從牌組點選這回合抽到的牌。'
     return
@@ -475,7 +484,7 @@ function showTurn(){
   const finished=view===end
   const p=view===0?initial:steps[Math.min(view,steps.length)-1]?.after||initial
   const now=finished?o:p
-  const result=o.hp===0?'本回合可能倒下':o.preKill?'敵方行動前擊倒':o.doomKill?'敵方行動後惡兆生效':o.enemy===0?'反擊擊倒目標':o.received?'承受 '+o.received+' 點傷害':initial.incoming?'完全擋下攻擊':'未設定敵方攻擊'
+  const result=o.hp===0?'本回合可能倒下':o.preKill?'敵方行動前擊倒':o.stunned?'擊暈，敵方無法行動':o.doomKill?'敵方行動後惡兆生效':o.enemy===0?'反擊擊倒目標':o.received?'承受 '+o.received+' 點傷害':initial.incoming?'完全擋下攻擊':'未設定敵方攻擊'
   const stage=finished?'回合結算':view===0?'出牌前':'第 '+view+' 張後'
   root.innerHTML=`<div class="planTitle"><h3>${icon('sword')}單回合模擬</h3>
     <div class="switch">${button('autoOrder','推薦順序',!manualOrder?'on':'',`aria-pressed="${!manualOrder}"`)}
@@ -491,8 +500,9 @@ function showTurn(){
       <div class="life"><span>我方生命 <b>${initial.hp} → ${now.hp}</b></span>
         <span>敵方生命 <b>${initial.enemy==null?'未知':initial.enemy+' → '+now.enemy}</b></span>
         <span>敵方格擋 <b>${now.enemyBlock}</b></span></div>
+      ${finished?goalText(s,a,o):''}
       ${finished?`<div class="resolve"><strong class="${!o.hp?'warn':'good'}">${result}</strong>
-      ${o.extraDamage?' · 結算追加傷害 '+o.extraDamage:''}${!o.preKill&&initial.incoming?' · 來襲 '+o.incoming+' · 格擋抵消 '+o.blocked+(o.absorbed?' · 奧斯提承受 '+o.absorbed:''):''}
+      ${o.extraDamage?' · 結算追加傷害 '+o.extraDamage:''}${!o.preKill&&!o.stunned&&initial.incoming?' · 來襲 '+o.incoming+' · 格擋抵消 '+o.blocked+(o.absorbed?' · 奧斯提承受 '+o.absorbed:''):''}
       ${o.selfLoss?' · 出牌失去生命 '+o.selfLoss:''}</div>`:
       `<small>${({fool:'瞄準 '+p.aim+'　可用箭矢 '+p.arrows+'　貫穿 '+p.pierced,regent:'星辰 '+p.stars,necrobinder:'奧斯提 '+p.osty+'　惡兆 '+p.doom,defect:'充能球 '+(p.orbs.replaceAll('L','雷').replaceAll('F','冰')||'無'),silent:'中毒 '+p.poison,ironclad:'力量 '+p.strength})[s.hero]}　敵方易傷 ${p.vulnerable}　虛弱 ${p.weak}</small>`}
     </div>
@@ -524,7 +534,7 @@ function pick(){
     }).join('')}</div>
     ${uploadPanel()}
     ${state.combat?combatPanel():state.chapter?chapterPanel():state.shopping?shop():offerPanel(advice)}
-  </section>${buildPanel()}${camp()}`
+  </section>${bossPanel(state,engine,foes)}${buildPanel()}${camp()}`
 }
 function compare(c){
   return `<p>原版　${meta(c)}<br>${describe(c)}</p>${canUpgrade(c)?`<p class="good">升級　${meta(c,true)}<br>${describe(c,true)}</p>`:''}`
@@ -536,7 +546,7 @@ function deck(){
     if(!groups.has(key))groups.set(key,{c:cards.get(id),plus,i,count:0})
     groups.get(key).count++
   })
-  return `<section class="panel"><div class="head"><h2>${icon('deck')}卡牌 · ${state.deck.length}</h2>${button('addCard','＋ 新增卡牌','primary')}</div>
+  return `${bossPanel(state,engine,foes)}<section class="panel"><div class="head"><h2>${icon('deck')}卡牌 · ${state.deck.length}</h2>${button('addCard','＋ 新增卡牌','primary')}</div>
   ${Array.from(groups.values(),({c,plus,count,i})=>`<div class="row deckCard">${portrait(c,plus)}<div><b>${name(c,plus)} × ${count}</b>${meta(c,plus)}<p>${describe(c,plus)}</p></div>
   <div class="actions">${canUpgrade(c)?button('upgrade '+i,plus?'還原':'升級'):''}${button('copy '+i,'＋','','aria-label="增加一張"')}${button('delete '+i,'−','','aria-label="移除一張"')}</div></div>`).join('')||'<p>尚無卡牌</p>'}</section>
   <section class="panel"><div class="head"><h2>${icon('relics')}持有遺物</h2>${button('addRelic','＋ 新增遺物')}</div>
@@ -560,7 +570,7 @@ function render(){
     host.id='bestiary'
     host.textContent='正在讀取怪物圖鑑…'
     $('#app').replaceChildren(host)
-    import('./monsters.js?v=18').then(module=>module.mount(host,monsterRoute[1]||'all',show))
+    import('./monsters.js?v=19').then(module=>module.mount(host,monsterRoute[1]||'all',show))
       .catch(()=>{host.textContent='怪物圖鑑載入失敗，請重新整理。'})
     return
   }
@@ -749,8 +759,12 @@ async function runOCR(){
     message('正在讀取截圖…')
     try{
       frame.handMode=$('#purpose').value==='hand'
-      const value=await recognize(frame.file,$('#lang').value,message,signal,$('#contrast').checked,frame.handMode)
+      const value=await recognize(frame.file,$('#lang').value,message,signal,$('#contrast').checked,frame.handMode,page==='pick'&&$('#purpose').value==='auto')
       if(signal.aborted)return
+      if(value.combatDetected&&$('#purpose').value==='auto'){
+        frame.handMode=true
+        $('#purpose').value='hand'
+      }
       Object.assign(frame,value)
     }catch(e){
       if(signal.aborted)return
@@ -774,6 +788,10 @@ function scannedCard(h,i,on,hand){
       ${hand?`<small>第 ${i+1} 張</small>`:''}<b id="scanName${i}">${scanName(h)}</b></label>
     ${canUpgrade(c)?button('flipScan '+i,h.plus?'還原':'標為已升級','link'):''}</div>`
 }
+function scanRun(){
+  const s=saved[scan.hero]||start(scan.hero)
+  return {...s,act:scan.act??s.act,team:scan.team??s.team,boss:current.hud?.boss||s.boss}
+}
 function enemyReview(){
   const enemies=current.enemies||[]
   if(!enemies.length)return '<p>未讀到敵方血條，保留原戰況。完整截圖請包含敵人上方的攻擊圖示及下方血條。</p>'
@@ -783,7 +801,7 @@ function enemyReview(){
     <option value="-1">請選擇一名敵人</option>
     ${enemies.map((e,i)=>`<option value="${i}" ${index===i?'selected':''}>第 ${i+1} 名 · 生命 ${e.target}/${e.max} · ${e.incoming!=null?'攻擊 '+e.incoming+' × '+e.hits:'攻擊待確認'}</option>`).join('')}</select></label>`:''
   if(!enemy)return choose
-  return choose+`<div class="enemyLine"><label><input type="checkbox" name="enemy" ${enemy.enabled===false?'':'checked'}> 套用敵方戰況 · 生命 ${enemy.target}/${enemy.max}</label>
+  return choose+reviewEnemy(enemy,scanRun(),foes)+`<div class="enemyLine"><label><input type="checkbox" name="enemy" ${enemy.enabled===false?'':'checked'}> 套用敵方戰況 · 生命 ${enemy.target}/${enemy.max}</label>
     <img src="${enemy.preview}" alt="敵方血條與意圖數字"></div>
     <div class="turnFields">
       ${[['target','敵方生命',9999],['incoming','每擊傷害',9999],['hits','攻擊次數',20]].map(([key,label,max])=>
@@ -831,7 +849,9 @@ function review(){
   }
   checkedScan=groups
   const summary={hand:'戰鬥手牌 · '+hits.length+' / 10 張 · 只更新本回合',chapter:'章節獎勵 · 只匯入候選項目',shop:'商人選購 · 核對後取代商品清單',merge:'合併牌組 · 按可見張數補入，保留其他牌',replace:'取代牌組 · 未勾選的牌會移除',offer:'選牌獎勵 · 勾選要一起比較的候選牌',status:'只更新狀態 · 保留牌組與候選牌'}
+  const mapBoss=bosses.find(b=>b.id===current.hud?.boss&&b.act===act)
   const fields=[
+    mapBoss?check('boss','首領 · '+mapBoss.name):'',
     hp?check('life','生命值 '+hp.join('/')):'',
     act?check('chapter','第 '+act+' 章'):'',
     team!=null?check('team',team?'多人協作':'單人'):''
@@ -873,7 +893,13 @@ function applyScan(){
     state.chapter=state.shopping=false
     if(selected.length)state.hand=selected
     if(checked.has('enemy')){
+      const enemy=current.enemies[current.enemyIndex??0]
+      const {id,move}=guess({...enemy,chosen:$('#scanFoe').value},scanRun(),foes)
+      const same=id&&id===state.foe?.id
       state.turn??={}
+      if(!same)state.turn.enemyBlock=0
+      state.foe=id?{...(same?state.foe:{}),id,move}:null
+      if(id==='CEREMONIAL_BEAST')state.foe.active=move===1
       for(const el of document.querySelectorAll('#review [data-enemy]')){
         state.turn[el.dataset.enemy]=Math.min(+el.max,Math.max(+el.min,Math.floor(+el.value)))
       }
@@ -900,7 +926,8 @@ function applyScan(){
     if(mode==='replace')state.deck=selected
   }
   if(checked.has('life'))[state.hp,state.max]=hp
-  if(checked.has('chapter'))state.act=act
+  if(checked.has('chapter')&&state.act!==act){state.act=act;delete state.boss}
+  if(checked.has('boss')&&bosses.some(b=>b.act===state.act&&b.id===current.hud?.boss))state.boss=current.hud.boss
   if(checked.has('team'))state.team=team
   found.forEach(({id},i)=>{if(checked.has('relic'+i)&&!state.relics.includes(id))state.relics.push(id)})
   modal.close()
@@ -930,10 +957,31 @@ document.addEventListener('click',e=>{
       return show(name(c,plus),`<div class="expandedCard">${art(c)}${meta(c,plus)}<p>${describe(c,plus)}</p>
         ${canUpgrade(c)?`<details><summary>比較升級效果</summary>${compare(c)}</details>`:''}</div>`)
     }
-    case 'help':return show('使用說明',`<h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>商人刪牌</h3><p>先核對刪牌費和持有金幣，在「刪牌建議」查看首選與備選。在遊戲移除一張牌後，按「記錄刪牌」更新本站的牌組和金幣。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>模擬對戰</h3><p>《星火渡口》有三章和十階難度。可依助手的攻擊牌比例產生原創牌組。模擬進度獨立儲存，切換分頁後可繼續。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度會自動儲存在本瀏覽器。選「雲端存檔與備份」可以下載存檔或挑選要還原的進度。</p>`)
+    case 'help':return show('使用說明',`<h3>首領與戰鬥目標</h3><p>先選章節、首領、晉階和人數。首領目標會調整選牌與購物評分，可在「首領備戰」比較所有首領。貼上完整戰鬥截圖後請核對怪物、意圖和剩餘能力。選擇目前招式可看下一招，「帶入基礎意圖」會取代目前的攻擊數字。</p><h3>選牌與升級</h3><p>先選職業與流派，在「我的牌組」調整卡牌和遺物。拖入選牌截圖，或手動選牌。有四張以上時，按「新增候選牌」可一次多選，新增的牌會一起評分。點候選牌名稱可更換。營火升級與加入牌組都只會更新本站紀錄。</p><h3>商人刪牌</h3><p>先核對刪牌費和持有金幣，在「刪牌建議」查看首選與備選。在遊戲移除一張牌後，按「記錄刪牌」更新本站的牌組和金幣。</p><h3>截圖辨識</h3>${captureTips}<p>回到助手按 Ctrl + V 貼上截圖。預設同時辨識繁簡中文，也可以指定簡體、繁體或英文。卡名格式為繁體（簡體）。請保留清晰的牌名，避開提示框。圖片只在本機處理。若結果不完整，可裁切牌名、切換語言或取消強化亮字。保留左上角愛心與遺物列可辨識血量和遺物，章節首領與晉階火焰可用來判斷章節和隊伍。沒有線索的欄位會保留原值。在「我的牌組」按 Ctrl + V 連續貼上多張牌組截圖。預設同名牌取可見的最高張數，畫面沒有重疊時可勾選累加。</p><h3>模擬對戰</h3><p>《星火渡口》有三章和十階難度。可依助手的攻擊牌比例產生原創牌組。模擬進度獨立儲存，切換分頁後可繼續。</p><h3>出牌模擬</h3><p>在「本次選牌」切換到「出牌順序」，貼入完整戰鬥截圖可辨識敵方生命與攻擊意圖。只裁切下方整排手牌時保留原戰況，最多 10 張。同分時優先打出零費虛弱牌。核對時每張同名牌可以分別勾選。核對能量、敵方生命、格擋、每擊傷害與次數。點擊牌名查看該步結果，或切換到「自排順序」比較。範例不會改動你的冒險紀錄。</p><h3>評分方式</h3><p>以 40 分為起點，加減流派、牌組攻防與重複度、特定遺物、血量、章節和多人效果。分數用來比較候選牌，並非勝率。低於 ${evaluate(s).threshold} 分時建議略過，牌組越厚門檻越高。未建模的遺物只會記錄與顯示。</p><p>點頁首「存檔」可切換四個冒險存檔、改名或複製進度。各格的六個職業分開記錄，重設只影響目前存檔的當前職業。進度會自動儲存在本瀏覽器。選「雲端存檔與備份」可以下載存檔或挑選要還原的進度。</p>`)
     case 'reset':if(!confirm('要重設存檔 '+activeSlot+' 中'+labels[s.hero]+'的牌組、遺物與本次選牌嗎？'))return;state=start(s.hero);break
     case 'hero':state=saved[arg]||start(arg);break
-    case 'act':s.act=n+1;break
+    case 'act':if(s.act!==n+1)delete s.boss;s.act=n+1;break
+    case 'allBosses':return show('全首領牌組分析',allBosses(s,engine,foes))
+    case 'prepareBoss':{
+      const b=bosses.find(x=>x.id===arg)
+      if(!b)return
+      s.act=b.act;s.boss=b.id;modal.close();break
+    }
+    case 'seeEnemy':{
+      const a=foes.get(arg)
+      if(a)import('./monsters.js?v=19').then(module=>module.quickSheet(a,bestiary,size(s),tier(s),show))
+      return
+    }
+    case 'chooseEnemy':
+      current.enemies[current.enemyIndex??0].chosen=arg
+      $('#enemyReview').innerHTML=enemyReview()
+      return
+    case 'useIntent':{
+      const m=foes.get(s.foe.id)?.moves[s.foe.move]
+      if(!m)return
+      Object.assign(s.turn??={},moveAttack(m,s),{displayedAttack:false})
+      break
+    }
     case 'team':s.team=!!n;break
     case 'seeRoute':return $('#builds').scrollIntoView({behavior:'smooth'})
     case 'track':s.style=arg;update();return $('#builds').scrollIntoView({block:'nearest'})
@@ -961,7 +1009,7 @@ document.addEventListener('click',e=>{
       if(action==='play')manualOrder.push(n)
       frame=null
       return showTurn()
-    case 'clearHand':s.hand=[];s.turn={};break
+    case 'clearHand':s.hand=[];s.turn={};delete s.foe;break
     case 'dropHand':s.hand.splice(n,1);break
     case 'handPlus':s.hand[n].plus=!s.hand[n].plus;delete s.hand[n].energy;break
     case 'demoRewards':s.rewards=['GLASS_EYE','RADIANT_PEARL','TOUCH_OF_OROBAS'];break
@@ -1128,6 +1176,10 @@ document.addEventListener('input',e=>{
     else (enemy.edits??={})[el.dataset.enemy]=el.value
     return
   }
+  if(el.matches('[data-counter]')&&state.foe){
+    state.foe[el.dataset.counter]=Math.min(9999,Math.max(0,Math.floor(+el.value)))
+    frame=null;persist();return showTurn()
+  }
   if(el.matches('[data-turn],[data-hand-cost]')){
     const run=demoRun||state
     const value=el.type==='checkbox'?el.checked:Math.min(+el.max,Math.max(+el.min,Math.floor(+el.value)))
@@ -1165,6 +1217,26 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const {id,value}=e.target
   if(e.target.type==='number'&&e.target.hasAttribute('data-turn')&&value==='')e.target.value=(demoRun||state).turn[e.target.dataset.turn]
+  if(id==='scanFoe'){
+    current.enemies[current.enemyIndex??0].chosen=value
+    $('#enemyReview').innerHTML=enemyReview()
+    return
+  }
+  if(id==='bossTarget'){state.boss=value;return update()}
+  if(id==='partySize'||id==='ascension'){
+    state[id==='partySize'?'players':'ascension']=Number(value)
+    return update()
+  }
+  if(id==='foeTarget'){
+    state.foe=value?{id:value,move:-1}:null
+    return update()
+  }
+  if(id==='foeMove'){
+    state.foe.move=Number(value)
+    if(state.foe.id==='CEREMONIAL_BEAST')state.foe.active=state.foe.move===1
+    return update()
+  }
+  if(id==='stunActive'){state.foe.active=e.target.checked;return update()}
   if(id==='enemySelect'){
     current.enemyIndex=Number(value)
     $('#enemyReview').innerHTML=enemyReview()
