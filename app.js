@@ -3,14 +3,14 @@ import {turnDefaults,recommendTurn,simulateTurn} from './turn.js?v=12'
 import {routes,builds} from './builds.js?v=8'
 import {styles,recordShopCards,recordShopRemoval,recommendRewards,recommendShop,createEngine,canUpgrade,autoUpgrade,describe,cost} from './engine.js?v=14'
 import {rewardChoices,normalize,analyze,analyzePages,mergeDeck,marketStock,recognize} from './recognition.js?v=12'
-import {icon} from './icons.js?v=14'
+import {icon} from './icons.js?v=16'
 const $=q=>document.querySelector(q)
 const db=await fetch('./data.json?v=8').then(r=>r.json()).catch(()=>{$('#app').textContent='無法讀取圖鑑，請確認網路後重新整理。'})
 const engine=createEngine(db)
 const {cards,relics,potions,start,evaluate}=engine
 const heroes=['ironclad','silent','defect','regent','necrobinder','fool']
 const labels={...Object.fromEntries(db.heroes.map(h=>[h.id,h.name])),shared:'共用',colorless:'無色',event:'事件',curse:'詛咒',token:'衍生',status:'狀態',quest:'任務'}
-const pages={pick:'選牌助手',deck:'我的牌組',duel:'模擬對戰',cards:'卡牌圖鑑',relics:'遺物圖鑑',potions:'藥水圖鑑'}
+const pages={pick:'選牌助手',deck:'我的牌組',duel:'模擬對戰',cards:'卡牌圖鑑',relics:'遺物圖鑑',potions:'藥水圖鑑',monsters:'怪物圖鑑'}
 const modal=$('#modal'),file=$('#file')
 let saved={},page,searchMode,slot,controller,toastTimer
 let saves,activeSlot=1
@@ -546,11 +546,24 @@ function render(){
   updateSaveButton()
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'pick'
   manualOrder=frame=demoRun=null
+  const monsterRoute=location.hash.match(/^#monsters(?:\/(elite|boss|normal))?$/)
+  if(monsterRoute)page='monsters'
   const sample=location.hash.match(/^#simulate(?:\/([a-z]+))?$/)
   if(sample)page='simulate'
   file.multiple=page==='deck'
   $('nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a class="${id===page?'current':''}" href="#${id}">${icon(id==='duel'?'sword':id)}${label}</a>`).join('')
   document.body.classList.toggle('duelling',page==='duel')
+  if(monsterRoute){
+    $('h1').textContent=pages.monsters
+    $('#sub').textContent='查看怪物的生命值、招式傷害與能力效果。'
+    const host=document.createElement('section')
+    host.id='bestiary'
+    host.textContent='正在讀取怪物圖鑑…'
+    $('#app').replaceChildren(host)
+    import('./monsters.js?v=16').then(module=>module.mount(host,monsterRoute[1]||'all',show))
+      .catch(()=>{host.textContent='怪物圖鑑載入失敗，請重新整理。'})
+    return
+  }
   if(page==='duel'){
     const host=document.createElement('star-duel')
     $('#app').replaceChildren(host)
@@ -1183,7 +1196,7 @@ document.addEventListener('change',e=>{
   }
 })
 document.addEventListener('paste',e=>{
-  if(page==='duel')return
+  if(page==='duel'||page==='monsters')return
   const images=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'))
   if(images.length){e.preventDefault();showScan(images)}
 })
@@ -1192,12 +1205,12 @@ document.addEventListener('dragleave',()=>$('#drop')?.classList.remove('hover'))
 document.addEventListener('drop',e=>{
   e.preventDefault()
   $('#drop')?.classList.remove('hover')
-  if(page==='duel')return
+  if(page==='duel'||page==='monsters')return
   showScan([...e.dataTransfer.files])
 })
 window.addEventListener('hashchange',()=>{
-  if(demoRun||page!==location.hash.slice(1)){modal.close();render()}
+  if(demoRun||page==='monsters'||page!==location.hash.slice(1)){modal.close();render()}
   window.scrollTo(0,0)
 })
-if(location.hash.startsWith('#simulate')||location.hash==='#duel')render()
+if(location.hash.startsWith('#simulate')||location.hash==='#duel'||location.hash.startsWith('#monsters'))render()
 else update()
