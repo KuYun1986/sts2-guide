@@ -611,3 +611,24 @@ dialog:has(.mSheet)>.head h2{overflow-wrap:anywhere}
   .expanded .mDetails{padding:0 10px 12px}
 }
 @media(max-width:380px){.mTabs a{font-size:13px;gap:3px}.mTabs a span{font-size:11px}.mMore b{display:none}.mMore{font-size:11px}}
+.mPartyBar,.mParty,.mHint{display:flex;align-items:center;gap:12px}
+.mPartyBar{margin-top:14px;flex-wrap:wrap;justify-content:space-between}
+.mParty{font-size:14px;color:#cfdbed;max-width:100%}
+.mParty .switch{width:248px;flex:1 1 248px}
+.mParty>span{white-space:nowrap}
+.mParty .switch button{font-size:14px;min-height:34px}
+.mHint{color:#afc2d9;font-size:13px;flex-wrap:wrap;gap:4px 15px}
+.mHint b,.mHealth strong{color:#8be2cf}
+.mHealth strong,.mSame,.mPhases span{grid-column:1/-1}
+.mHealth strong{font-size:12px;font-weight:500}
+.mHealth+.mHealth{margin-top:5px}
+.mPhases span+span{border:0}
+.mPhases b{font-size:15px}
+.mSheet .mParty{width:fit-content;margin-top:8px}
+@media(max-width:625px){
+  .mPartyBar{gap:6px;margin-top:10px}
+  .mParty,.mSheet .mParty{width:100%;gap:7px}
+  .mParty .switch button{font-size:13px}
+  .mHint{font-size:12px;gap:3px 10px}
+  .mPhases b{font-size:12px}
+}

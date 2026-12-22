@@ -39,3 +39,6 @@ https://github.com/kaku1130/slaythespire2/tree/6332ae0698d18fb24a875627ebd31b1f0
 https://sts2.untapped.gg/en/enemies
 實驗體的三型態生命、動態攻擊、狀態牌與部分晉階數值另核對下列版本的怪物資料，說明由本站整理。資料可能隨遊戲版本變更。
 https://github.com/Flaaax/STS2-source/tree/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Models/Monsters
+多人敵方生命換算依據同一版本的 Creature.ScaleHpForMultiplayer 與 MultiplayerScalingModel.GetMultiplayerScaling。事件章節另參照 Spire Codex 的 acts 資料。
+https://github.com/Flaaax/STS2-source/blob/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Entities/Creatures/Creature.cs
+https://github.com/Flaaax/STS2-source/blob/838dbced3bf16b02201c549e485af8ba032b5f57/src/Core/Models/MultiplayerScalingModel.cs

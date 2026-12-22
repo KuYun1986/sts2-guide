@@ -13,10 +13,12 @@
 
 ## 怪物圖鑑
 
-[全部](https://kuyun1986.github.io/sts2-guide/?v=16#monsters) · [一般](https://kuyun1986.github.io/sts2-guide/?v=16#monsters/normal) · [精英](https://kuyun1986.github.io/sts2-guide/?v=16#monsters/elite) · [首領](https://kuyun1986.github.io/sts2-guide/?v=16#monsters/boss)
+[全部](https://kuyun1986.github.io/sts2-guide/?v=17#monsters) · [一般](https://kuyun1986.github.io/sts2-guide/?v=17#monsters/normal) · [精英](https://kuyun1986.github.io/sts2-guide/?v=17#monsters/elite) · [首領](https://kuyun1986.github.io/sts2-guide/?v=17#monsters/boss)
 
 - Beta v0.115.0 依 Spire Codex 的單位分類收錄 117 筆，一般 84、精英 18、首領 15，共 349 筆招式。包含召喚物、夥伴、特殊單位及分段資料。例如帝皇蟹分為碾碎者和火箭，殘殺千足蟲有共用與三個部位的資料。筆數不同於獨立遭遇戰數。
-- 搜尋繁簡名稱、英文、招式或效果，可按密林、暗港、蟲巢、榮耀等區域篩選。點擊單位可看大圖、能力和招式，或勾選「展開全部效果」對照所有符合的結果。表列為單人基礎數值，生命比較晉階 8 前後，攻擊比較晉階 9 前後。多段傷害不含臨時狀態，條件招式可能依回合、隊伍或戰況變化。
+- 搜尋繁簡名稱、英文、招式或效果，可按密林、暗港、蟲巢、榮耀等區域篩選。點擊單位可看大圖、能力和招式，或勾選「展開全部效果」對照所有符合的結果。生命比較晉階 8 前後，攻擊比較晉階 9 前後。相同的數值只顯示一次，連擊次數有變化時仍分列。多段傷害不含臨時狀態，條件招式可能依回合、隊伍或戰況變化。
+- 在圖鑑或詳情切換單人、2 人、3 人、4 人，瀏覽器會記住上次的人數，與冒險存檔分開。多人生命為單人值乘以隊伍總人數，再乘以章節係數，最後捨去小數。第一章為 1.1，第二、三章為 1.2，第三章首領戰為 1.3。生命範圍兩端和多個型態分別換算。跨章節敵人依章節分列，選擇區域後只顯示該區域的數值。
+- 夥伴、單人限定事件與沒有對應戰鬥章節的特殊單位保留基礎值。瀑布巨獸與知識惡魔的治療量按玩家人數計算。攻擊、格擋與其他能力仍列基礎值。
 - 怪物圖鑑為非商業攻略，與星火渡口的原創對戰分開。圖像及文字來源見 site/sources.txt。異鳥亞成鳥與瓦皮使用對應的夥伴圖示，敵手三型使用來源提供的共用示意圖。
 - 執行 node scripts/monsters.js 更新 site/monsters.json 與缺少的 WebP 圖片，需要 curl 和 ImageMagick。以 REBUILD_MONSTERS=1 重建全部圖片。升版時一併核對腳本的效果補充、型態血量、別名、替代圖與測試筆數。執行 npm test 和 npm run browser 驗證資料及網站，單獨測圖鑑可在網站啟動後執行 node tests/monsters-browser.js。
 

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import db from '../site/monsters.json' with {type:'json'}
-import {hit} from '../site/monsters.js'
+import {hit,healthRows} from '../site/monsters.js'
 
 const {monsters,effects}=db
 const monster=id=>monsters.find(a=>a.id===id)
@@ -47,5 +47,35 @@ test('分段與重生血量、連擊次數、動態傷害與特殊弱化',()=>{
     const a=monster('DECIMILLIPEDE_SEGMENT_'+part)
     assert.equal(a.hp,'40–46')
     assert.equal(a.innate[0].id,'REATTACH')
+  }
+})
+test('隊伍生命按章節和首領房換算，最後才捨去小數',()=>{
+  for(const a of monsters){
+    assert.deepEqual(healthRows(a,1),[{label:'',hp:a.hp,high:a.high}])
+    for(const n of [2,3,4])for(const row of healthRows(a,n)){
+      assert(row.label)
+      for(const hp of [row.hp,row.high])assert.match(hp,/^\d+(?:(?:–| → )\d+)*$/)
+    }
+  }
+  const values=id=>[2,3,4].map(n=>healthRows(monster(id),n)[0].hp)
+  assert.deepEqual(values('WATERFALL_GIANT'),['528','792','1056'])
+  assert.deepEqual(values('DECIMILLIPEDE_SEGMENT'),['96–110','144–165','192–220'])
+  assert.deepEqual(values('BATTLE_FRIEND_V1'),['180','270','360'])
+  assert.deepEqual(values('QUEEN'),['1040','1560','2080'])
+  assert.deepEqual(healthRows(monster('TEST_SUBJECT'),4),[
+    {label:'4 人 ×5.2',hp:'520 → 1040 → 1560',high:'577 → 1102 → 1627'}])
+  assert.equal(healthRows(monster('TORCH_HEAD_AMALGAM'),3)[0].high,'822')
+})
+test('跨章節敵人分列，篩選區域時只列該章，夥伴與單人事件不放大',()=>{
+  const cubex=monster('CUBEX_CONSTRUCT')
+  assert.deepEqual(healthRows(cubex,3),[
+    {label:'第一章 ×3.3',hp:'214',high:'231'},{label:'第三章 ×3.6',hp:'234',high:'252'}])
+  assert.equal(healthRows(cubex,3,'榮耀')[0].hp,'234')
+  assert.equal(healthRows(monster('PUNCH_CONSTRUCT'),2,'事件')[0].hp,'121')
+  assert.equal(healthRows(monster('WRIGGLER'),2).length,1)
+  for(const id of ['BYRDPIP','OSTY','ARCHITECT','THE_ADVERSARY_MK_ONE','FAKE_MERCHANT_MONSTER']){
+    const a=monster(id),[row]=healthRows(a,4)
+    assert.equal(row.hp,a.hp)
+    assert.match(row.label,/基礎值|限單人/)
   }
 })
