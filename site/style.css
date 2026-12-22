@@ -612,19 +612,19 @@ dialog:has(.mSheet)>.head h2{overflow-wrap:anywhere}
 }
 @media(max-width:380px){.mTabs a{font-size:13px;gap:3px}.mTabs a span{font-size:11px}.mMore b{display:none}.mMore{font-size:11px}}
 .mPartyBar,.mParty,.mHint{display:flex;align-items:center;gap:12px}
-.mPartyBar{margin-top:14px;flex-wrap:wrap;justify-content:space-between}
+.mPartyBar{margin-top:14px;flex-wrap:wrap;justify-content:space-between;gap:8px 18px}
 .mParty{font-size:14px;color:#cfdbed;max-width:100%}
 .mParty .switch{width:248px;flex:1 1 248px}
 .mParty>span{white-space:nowrap}
 .mParty .switch button{font-size:14px;min-height:34px}
-.mHint{color:#afc2d9;font-size:13px;flex-wrap:wrap;gap:4px 15px}
+.mHint{margin-top:8px;color:#afc2d9;font-size:13px;flex-wrap:wrap;gap:4px 15px}
 .mHint b,.mHealth strong{color:#8be2cf}
 .mHealth strong,.mSame,.mPhases span{grid-column:1/-1}
 .mHealth strong{font-size:12px;font-weight:500}
 .mHealth+.mHealth{margin-top:5px}
 .mPhases span+span{border:0}
 .mPhases b{font-size:15px}
-.mSheet .mParty{width:fit-content;margin-top:8px}
+.mSheet .mPartyBar{margin-top:8px}
 @media(max-width:625px){
   .mPartyBar{gap:6px;margin-top:10px}
   .mParty,.mSheet .mParty{width:100%;gap:7px}
@@ -632,3 +632,13 @@ dialog:has(.mSheet)>.head h2{overflow-wrap:anywhere}
   .mHint{font-size:12px;gap:3px 10px}
   .mPhases b{font-size:12px}
 }
+.mTip{margin:12px 0;padding:12px 15px;border:1px solid #386763;border-radius:10px;background:linear-gradient(105deg,#183638,#132630)}
+.mTip b{color:#9ce8d8;letter-spacing:.07em}
+.mTip p{color:#dae9eb;margin:3px 0 0}
+.mParty .switch .on:hover{color:var(--gold);background:#493f30}
+@media(max-width:760px){
+  .mParty{width:100%}
+  .mTip{padding:9px 11px}
+}
+.mTip .mGoal{color:var(--gold);font-weight:600;display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:440px){.mHint>b{width:100%}}

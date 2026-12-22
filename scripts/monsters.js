@@ -40,6 +40,9 @@ const parts={BACK:['後段','后段'],MIDDLE:['中段','中段'],FRONT:['前段'
 const acts={'Act 1 - Overgrowth':'密林','Act 1 - Underdocks':'暗港','Act 2 - Hive':'蟲巢','Act 3 - Glory':'榮耀'}
 const summoner={GUARDBOT:'組裝師',NOISEBOT:'組裝師',STABBOT:'組裝師',ZAPBOT:'組裝師'}
 const glossary={
+  RAMPART:'玩家回合開始時，砲塔操手獲得 # 點格擋。',
+  REATTACH:'若其他部位仍然存活，則在 2 回合後以 # 點生命復活。',
+  PERSONAL_HIVE:'每次受到攻擊牌命中時，每層會將 1 張暈眩加入攻擊者的抽牌堆。',
   STRENGTH:'每擊傷害依力量層數增加。',DEXTERITY:'從卡牌獲得的格擋依敏捷層數增加。',
   THORNS:'每次受到攻擊時，依荊棘層數反擊。',RITUAL:'回合結束時，依儀式層數獲得力量。',
   RAVENOUS:'有敵人死亡時，立刻吞食、被擊暈並獲得對應層數的力量。',
@@ -78,7 +81,7 @@ const notes={
  TWIG_SLIME_M:{STICKY_SHOT:'棄牌堆加入 1 張黏液覆體。'},TWO_TAILED_RAT:{CALL_FOR_BACKUP:'有空位時召喚雙尾鼠。'},
  VANTOM:{DISMEMBER:'棄牌堆加入 3 張傷口。',PREPARE:'自身獲得 2 層力量。'},
  WATERFALL_GIANT:{PRESSURE_GUN:'每次施放後，下一次壓力砲傷害 +5。',EXPLODE:'依死亡時累積的蒸汽噴發層數造成傷害。',ABOUT_TO_BLOW:'死亡後進入倒數，下回合結束時爆炸。'},
- WRIGGLER:{WRIGGLE:'棄牌堆加入 1 張感染。'},QUEEN:{BURN_BRIGHT_FOR_ME:'強化友方，獲得 1 層力量。',DREAD_INITIAL:'特殊模式開場。'}
+ WRIGGLER:{WRIGGLE:'棄牌堆加入 1 張感染。'},QUEEN:{BURN_BRIGHT_FOR_ME:'其他友方各獲得 1 層力量。',DREAD_INITIAL:'特殊模式開場。'}
 }
 function move(a,r){
   const id=a.id
@@ -95,7 +98,7 @@ function move(a,r){
     ps[1].when='第三型態'
     note='進入第三型態時失去適應性與疼痛戳刺。'
   }
-  if(id==='CEREMONIAL_BEAST'&&r.id==='PLOW')ps.push(power({power_id:'STRENGTH',amount:2,target:'self'}))
+  if(id==='CEREMONIAL_BEAST'&&r.id==='PLOW')ps.push({id:'STRENGTH',n:2,target:'self',when:'仍有犁擊時 · 自身'})
   if(id==='ENTOMANCER'&&r.id==='PHEROMONE_SPIT'){
     ps.length=0
     note='個人蜂巢未滿 3 層時，個人蜂巢和力量各 +1。已滿 3 層或沒有蜂巢時，力量 +2。'
@@ -108,7 +111,7 @@ function move(a,r){
   if(id==='TEST_SUBJECT'&&r.id==='MULTI_CLAW')damage={...damage,hit_count:3}
   if(id.startsWith('DECIMILLIPEDE_')&&r.id==='REATTACH')note='其他部位仍存活時，2 回合後以 25 點生命復活。'
   for(const q of ps){
-    if(q.id==='STRENGTH'&&highStrength[id])q.high=highStrength[id]
+    if(q.id==='STRENGTH'&&highStrength[id]&&!(id==='CEREMONIAL_BEAST'&&r.id==='PLOW'))q.high=highStrength[id]
     if(q.id==='PLOW')q.high=160
     if(q.id==='RITUAL'&&id==='DAMP_CULTIST')q.high=6
     if(q.id==='VITAL_SPARK')q.high=3

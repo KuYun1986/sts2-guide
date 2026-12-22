@@ -560,7 +560,7 @@ function render(){
     host.id='bestiary'
     host.textContent='正在讀取怪物圖鑑…'
     $('#app').replaceChildren(host)
-    import('./monsters.js?v=17').then(module=>module.mount(host,monsterRoute[1]||'all',show))
+    import('./monsters.js?v=18').then(module=>module.mount(host,monsterRoute[1]||'all',show))
       .catch(()=>{host.textContent='怪物圖鑑載入失敗，請重新整理。'})
     return
   }
